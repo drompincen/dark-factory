@@ -4,6 +4,17 @@ An interactive presentation on AI-driven software engineering maturity, based on
 
 **[View Presentation](https://drompincen.github.io/dark-factory/)**
 
+## Executive Animation
+
+A one-minute, plain-English animation of autonomous delivery for C-level audiences: **[Watch it](https://drompincen.github.io/dark-factory/executive-animation.html)** (source: [`executive-animation.html`](executive-animation.html), self-contained, click anywhere to replay).
+
+1. **The idea.** "What if software could build itself, safely?"
+2. **Four ingredients.** The Brain (our principles and decisions), The Rulebook (dot files: hard rules it cannot break), The Finish Line (what good looks like), The Test Track (where we prove it works).
+3. **The loop.** Claude builds, tests, checks against the finish line, and repeats until it gets there. No human needed in the middle.
+4. **The human gate.** A Functional Owner reviews the evidence and says go or no-go.
+5. **Two factories.** The Software Factory builds the tools. The Agent Factory builds the workers who use them. Same ingredients, different proof: tests for software, grades for agents.
+6. **The payoff.** "Faster delivery. Proven quality. Humans decide."
+
 ## The Five Levels
 
 | Level | Name | Who does the work |
