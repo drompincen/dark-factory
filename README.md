@@ -15,6 +15,10 @@ A one-minute, plain-English animation of autonomous delivery for C-level audienc
 5. **Two factories.** The Software Factory builds the tools. The Agent Factory builds the workers who use them. Same ingredients, different proof: tests for software, grades for agents.
 6. **The payoff.** "Faster delivery. Proven quality. Humans decide."
 
+## Autonomous Delivery Walkthrough
+
+A step-by-step written walkthrough of the same model, in the form of a short concept paper: **[Read it](https://drompincen.github.io/dark-factory/autonomous-delivery.html)** (source: [`autonomous-delivery.html`](autonomous-delivery.html), self-contained). It covers the premise, the four components (knowledge base, enforcement layer, exit criteria, verification environment), the iteration loop, the human gate and evidence pack, roles and runbooks, CLI-first tool access, agent evaluation with holdout sets, the two factories, and principal risks. Navigate with Next and Back, the arrow keys, or by swiping on a phone. Individual steps can be linked as `#step-N`.
+
 ## The Five Levels
 
 | Level | Name | Who does the work |

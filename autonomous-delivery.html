@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;color-scheme:light}*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Autonomous Delivery Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A step-by-step walkthrough of a model for autonomous software and agent delivery with a single human decision point.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one fixed-height reading frame. Header (title, progress), a horizontal snap track of steps
+   (each step scrolls vertically on its own), footer with Back / Next. Text column ~66ch, figures up to 720px. */
+:root {
+  --bg: #F6F7F8;
+  --surface: #FFFFFF;
+  --fg: #1A1E23;
+  --fg-2: #4D5560;
+  --fg-3: #7A828C;
+  --line: #D8DCE1;
+  --line-strong: #9AA2AC;
+  --accent: #2A4A78;
+  --accent-soft: #E6ECF4;
+
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step-0: 0.8125rem;
+  --step-1: 1.0625rem;
+  --step-2: 1.25rem;
+  --step-3: 1.625rem;
+  --step-4: 2.125rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181C; --surface: #1C2026; --fg: #E4E7EB; --fg-2: #AEB5BE; --fg-3: #858D97;
+    --line: #2F353D; --line-strong: #5B636D; --accent: #9DB7DE; --accent-soft: #232C39;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181C; --surface: #1C2026; --fg: #E4E7EB; --fg-2: #AEB5BE; --fg-3: #858D97;
+  --line: #2F353D; --line-strong: #5B636D; --accent: #9DB7DE; --accent-soft: #232C39;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  line-height: 1.6;
+  overflow: hidden;
+}
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+/* Header */
+.bar {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  padding-block: 0.75rem 0.7rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar-inner { max-width: 760px; margin: 0 auto; display: grid; gap: 0.55rem; }
+.bar-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-width: 0; }
+.doc-title { font-family: var(--sans); font-size: var(--step-0); font-weight: 600; letter-spacing: 0.02em; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.doc-title span { color: var(--fg-3); font-weight: 400; }
+.counter { font-family: var(--mono); font-size: var(--step-0); color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress { display: flex; gap: 3px; }
+.progress button {
+  flex: 1 1 0; min-width: 0; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
+}
+.progress button::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 3px; background: var(--line); border-radius: 1px;
+}
+.progress button.done::after { background: var(--line-strong); }
+.progress button[aria-current="step"]::after { background: var(--accent); }
+.progress button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toc-select {
+  font-family: var(--sans); font-size: var(--step-0); color: var(--fg-2); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 3px; padding: 0.2rem 0.4rem; max-width: 60vw;
+}
+
+/* Track */
+.track {
+  display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; min-width: 0;
+}
+.track::-webkit-scrollbar { display: none; }
+.step {
+  flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always;
+  overflow-y: auto; overscroll-behavior-y: contain;
+  padding-block: 2rem 3rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.step:focus { outline: none; }
+.col { max-width: 66ch; margin: 0 auto; display: grid; gap: 1rem; }
+.wide { max-width: 720px; width: 100%; margin: 0.5rem auto; }
+
+.eyebrow { font-family: var(--mono); font-size: var(--step-0); color: var(--fg-3); letter-spacing: 0.06em; text-transform: uppercase; }
+h1, h2 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; color: var(--fg); }
+h1 { font-size: var(--step-4); letter-spacing: -0.01em; }
+h2 { font-size: var(--step-3); }
+h3 { font-family: var(--sans); font-size: var(--step-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); margin: 0.75rem 0 0; }
+p { margin: 0; }
+.lede { font-size: var(--step-2); color: var(--fg-2); line-height: 1.5; }
+em { font-style: italic; }
+strong { font-weight: 600; }
+ul, ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; }
+li::marker { color: var(--fg-3); }
+
+/* Abstract, definitions, notes */
+.abstract { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 1rem; display: grid; gap: 0.5rem; }
+.abstract .label, .def .label, .note .label {
+  font-family: var(--sans); font-size: var(--step-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2);
+}
+.def { background: var(--accent-soft); border-left: 2px solid var(--accent); padding: 0.85rem 1rem; display: grid; gap: 0.3rem; }
+.note { border-left: 2px solid var(--line-strong); padding: 0.1rem 0 0.1rem 1rem; color: var(--fg-2); font-size: 0.97rem; display: grid; gap: 0.2rem; }
+.note p { font-style: italic; }
+
+/* Contents */
+.contents { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents button {
+  width: 100%; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.5rem; align-items: baseline; text-align: left;
+  background: transparent; border: 0; padding: 0.55rem 0.1rem; cursor: pointer; color: var(--fg); font-family: var(--serif); font-size: 1rem;
+}
+.contents button:hover { background: var(--accent-soft); }
+.contents button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.contents .n { font-family: var(--mono); font-size: var(--step-0); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+
+/* Figures */
+figure { margin: 0; display: grid; gap: 0.6rem; }
+.fig-frame { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); padding: 1rem; }
+.fig-frame svg { display: block; width: 100%; height: auto; min-width: 300px; }
+figcaption { font-family: var(--sans); font-size: var(--step-0); color: var(--fg-2); line-height: 1.5; max-width: 66ch; }
+figcaption b { color: var(--fg); font-weight: 600; }
+svg .bx { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.25; }
+svg .bx-a { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.25; }
+svg .bx-d { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 4 3; }
+svg .bound { fill: none; stroke: var(--fg-2); stroke-width: 1.5; }
+svg .ln { fill: none; stroke: var(--fg-2); stroke-width: 1.25; }
+svg .ln-d { fill: none; stroke: var(--fg-2); stroke-width: 1.25; stroke-dasharray: 4 3; }
+svg .ln-a { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+svg .t { fill: var(--fg); font-family: var(--sans); font-size: 14px; }
+svg .tb { fill: var(--fg); font-family: var(--sans); font-size: 14px; font-weight: 600; }
+svg .ts { fill: var(--fg-2); font-family: var(--sans); font-size: 12px; }
+svg .tm { fill: var(--fg-3); font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; }
+svg .ta { fill: var(--accent); font-family: var(--sans); font-size: 12px; font-weight: 600; }
+svg .ah { fill: var(--fg-2); }
+svg .ah-a { fill: var(--accent); }
+svg .dot { fill: var(--surface); stroke: var(--accent); stroke-width: 1.25; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; border-top: 1.5px solid var(--fg); border-bottom: 1.5px solid var(--fg); }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.9rem; line-height: 1.45; min-width: 480px; }
+caption { caption-side: top; text-align: left; font-family: var(--sans); font-size: var(--step-0); color: var(--fg-2); padding-bottom: 0.5rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem 0.55rem 0; }
+thead th { font-weight: 600; border-bottom: 1px solid var(--line-strong); color: var(--fg); }
+tbody th { font-weight: 600; color: var(--fg); white-space: nowrap; }
+tbody tr + tr > * { border-top: 1px solid var(--line); }
+td { color: var(--fg-2); }
+.tbl-cap { font-family: var(--sans); font-size: var(--step-0); color: var(--fg-2); }
+.tbl-cap b { color: var(--fg); }
+
+/* Procedure */
+.proc { font-family: var(--mono); font-size: 0.84rem; line-height: 1.65; background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.1rem; overflow-x: auto; white-space: pre; color: var(--fg); margin: 0; }
+.proc .c { color: var(--fg-3); }
+.proc .k { color: var(--accent); font-weight: 500; }
+
+.kv { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.kv > * { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+.kv dt { font-family: var(--sans); font-size: 0.9rem; font-weight: 600; padding-right: 1rem; }
+.kv dd { margin: 0; color: var(--fg-2); }
+@media (max-width: 520px) {
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { border-bottom: 0; padding-bottom: 0; }
+  .kv dd { padding-top: 0.15rem; }
+}
+
+.hint { font-family: var(--sans); font-size: var(--step-0); color: var(--fg-3); }
+.restart { justify-self: start; }
+
+/* Footer */
+.foot {
+  border-top: 1px solid var(--line); background: var(--bg);
+  padding-block: 0.7rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.foot-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.foot-mid { font-family: var(--sans); font-size: var(--step-0); color: var(--fg-2); text-align: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+.btn {
+  font-family: var(--sans); font-size: 0.9rem; font-weight: 500; padding: 0.55rem 1rem; min-height: 44px; min-width: 6.5rem;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); border-radius: 3px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--fg-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .btn { min-width: 0; padding-inline: 0.85rem; }
+  h1 { font-size: 1.8rem; }
+  h2 { font-size: 1.4rem; }
+  .step { padding-block: 1.25rem 2.5rem; }
+  .fig-frame { padding: 0.5rem 0.25rem; }
+  .toc-select { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="bar-row">
+        <div class="doc-title">Autonomous Delivery <span>· a model for closed-loop software and agent production</span></div>
+        <div class="counter" id="counter" aria-live="polite">1 / 15</div>
+      </div>
+      <nav class="progress" id="progress" aria-label="Steps"></nav>
+    </div>
+  </header>
+
+  <main class="track" id="track" tabindex="-1">
+
+    <!-- 0 -->
+    <section class="step" data-title="Overview" aria-label="Overview">
+      <div class="col">
+        <div class="eyebrow">Concept paper</div>
+        <h1>Autonomous Delivery</h1>
+        <p class="lede">How an AI agent can carry software and agent development from specification to verified result in a closed loop, with a single human decision at the end.</p>
+        <div class="abstract">
+          <div class="label">Abstract</div>
+          <p>Conventional delivery moves work through a sequence of people and ceremonies, and each handoff is a point where context is lost. We describe an alternative in which an agent (here, Claude) works continuously against a written definition of done, inside an environment that both informs and constrains it, until its own verification shows the target has been met. A designated engineer then reviews a structured evidence pack and accepts or returns the work. The model rests on four components: a knowledge base, an enforcement layer, exit criteria, and a verification environment. We extend it to the production of agents, where correctness is graded rather than binary, and close with the principal risks.</p>
+        </div>
+        <h3>Contents</h3>
+        <ol class="contents" id="contents"></ol>
+        <p class="hint">Use Next and Back, the arrow keys, or swipe sideways on a touch screen.</p>
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="step" data-title="Premise" aria-label="Premise">
+      <div class="col">
+        <div class="eyebrow">§1 · Premise</div>
+        <h2>From handoffs to a closed loop</h2>
+        <p>In most organisations, a change passes from product to design, to engineering, to quality assurance and finally to release. Each transition requires the next party to reconstruct intent from whatever was written down. Errors introduced at one stage are often discovered several stages later.</p>
+        <p>The alternative examined here is a small, self-directed unit of work (the original framing calls it a <em>nano startup</em>). A single agent holds the whole task. It builds, verifies and revises for as long as necessary, which may be hours or days, and stops only when it has evidence that the result meets an agreed standard. Human attention is concentrated at one point: the decision to accept.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 300" role="img" aria-labelledby="f1t">
+              <title id="f1t">Sequential handoff compared with a closed loop</title>
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+                <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-a" d="M0,1 L10,5 L0,9 z"/></marker>
+              </defs>
+              <text class="tm" x="0" y="14">(A) SEQUENTIAL HANDOFF</text>
+              <rect class="bx" x="0" y="28" width="80" height="36"/><text class="t" x="40" y="51" text-anchor="middle">Product</text>
+              <rect class="bx" x="100" y="28" width="80" height="36"/><text class="t" x="140" y="51" text-anchor="middle">Design</text>
+              <rect class="bx" x="200" y="28" width="80" height="36"/><text class="t" x="240" y="51" text-anchor="middle">Build</text>
+              <rect class="bx" x="300" y="28" width="80" height="36"/><text class="t" x="340" y="51" text-anchor="middle">QA</text>
+              <rect class="bx" x="400" y="28" width="80" height="36"/><text class="t" x="440" y="51" text-anchor="middle">Release</text>
+              <path class="ln" d="M80,46 H98" marker-end="url(#ah)"/>
+              <path class="ln" d="M180,46 H198" marker-end="url(#ah)"/>
+              <path class="ln" d="M280,46 H298" marker-end="url(#ah)"/>
+              <path class="ln" d="M380,46 H398" marker-end="url(#ah)"/>
+              <text class="ts" x="0" y="88">Four handoffs; each requires intent to be re-read and re-interpreted.</text>
+
+              <text class="tm" x="0" y="130">(B) CLOSED LOOP</text>
+              <rect class="bx" x="0" y="148" width="90" height="34"/><text class="t" x="45" y="170" text-anchor="middle">Build</text>
+              <rect class="bx" x="120" y="148" width="90" height="34"/><text class="t" x="165" y="170" text-anchor="middle">Test</text>
+              <rect class="bx" x="240" y="148" width="90" height="34"/><text class="t" x="285" y="170" text-anchor="middle">Check</text>
+              <rect class="bx" x="120" y="232" width="90" height="34"/><text class="t" x="165" y="254" text-anchor="middle">Improve</text>
+              <rect class="bx-a" x="380" y="148" width="100" height="34"/><text class="tb" x="430" y="170" text-anchor="middle">Human review</text>
+              <path class="ln" d="M90,165 H118" marker-end="url(#ah)"/>
+              <path class="ln" d="M210,165 H238" marker-end="url(#ah)"/>
+              <path class="ln" d="M285,182 V249 H212" marker-end="url(#ah)"/>
+              <path class="ln" d="M120,249 H45 V184" marker-end="url(#ah)"/>
+              <path class="ln-a" d="M330,165 H378" marker-end="url(#aha)"/>
+              <text class="ts" x="292" y="222">not met</text>
+              <text class="ta" x="354" y="157" text-anchor="middle">met</text>
+              <text class="ts" x="0" y="292">One agent holds context throughout; one human decision at exit.</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 1.</b> Two organisations of the same work. In (A) responsibility moves between parties; in (B) a single agent iterates until the exit criteria are met, and only then is a person involved.</figcaption>
+        </figure>
+        <div class="note"><div class="label">Illustration</div><p>Conventional delivery resembles a relay race, where every baton change is a chance to drop it. The closed loop resembles a test car lapping a closed circuit, adjusting after each lap until it reaches the target time, after which an engineer reviews the data.</p></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" data-title="Four components" aria-label="Four components">
+      <div class="col">
+        <div class="eyebrow">§2 · Architecture</div>
+        <h2>Four components</h2>
+        <p>An agent can only work unsupervised if four things are in place. It must know what the organisation intends (a <strong>knowledge base</strong>). It must be prevented from doing what the organisation forbids (an <strong>enforcement layer</strong>). It must know when it has finished (<strong>exit criteria</strong>). And it must be able to demonstrate, on its own, that it has finished (a <strong>verification environment</strong>).</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 300" role="img" aria-labelledby="f2t">
+              <title id="f2t">How the four components relate to the agent</title>
+              <defs>
+                <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+                <marker id="aha2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-a" d="M0,1 L10,5 L0,9 z"/></marker>
+              </defs>
+              <rect class="bound" x="150" y="16" width="180" height="156"/>
+              <text class="tm" x="240" y="36" text-anchor="middle">ENFORCEMENT LAYER</text>
+              <rect class="bx-a" x="180" y="74" width="120" height="48"/><text class="tb" x="240" y="103" text-anchor="middle">Agent</text>
+              <text class="ts" x="240" y="158" text-anchor="middle">hooks · permissions · linters</text>
+
+              <rect class="bx-d" x="0" y="74" width="122" height="48"/>
+              <text class="t" x="61" y="95" text-anchor="middle">Knowledge base</text>
+              <text class="ts" x="61" y="112" text-anchor="middle">advisory</text>
+              <path class="ln-d" d="M122,98 H178" marker-end="url(#ah2)"/>
+              <text class="ts" x="136" y="90">guides</text>
+
+              <rect class="bx" x="358" y="74" width="122" height="48"/>
+              <text class="t" x="419" y="95" text-anchor="middle">Verification</text>
+              <text class="t" x="419" y="112" text-anchor="middle">environment</text>
+              <path class="ln" d="M300,88 H356" marker-end="url(#ah2)"/>
+              <path class="ln" d="M358,110 H302" marker-end="url(#ah2)"/>
+              <text class="ts" x="334" y="80" text-anchor="middle">runs</text>
+              <text class="ts" x="334" y="128" text-anchor="middle">results</text>
+
+              <rect class="bx" x="180" y="226" width="120" height="44"/><text class="t" x="240" y="253" text-anchor="middle">Exit criteria</text>
+              <path class="ln" d="M240,122 V224" marker-end="url(#ah2)"/>
+              <text class="ts" x="248" y="200">compared</text>
+              <rect class="bx-a" x="358" y="226" width="122" height="44"/><text class="tb" x="419" y="253" text-anchor="middle">Human gate</text>
+              <path class="ln-a" d="M300,248 H356" marker-end="url(#aha2)"/>
+              <text class="ta" x="328" y="240" text-anchor="middle">met</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 2.</b> The agent operates inside the enforcement layer (solid boundary). The knowledge base informs its choices but cannot block them (dashed). Results from the verification environment are compared with the exit criteria; only a met criterion leads to the human gate.</figcaption>
+        </figure>
+        <p>Sections 3 to 6 take each component in turn.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" data-title="Knowledge base" aria-label="Knowledge base">
+      <div class="col">
+        <div class="eyebrow">§3 · Component I</div>
+        <h2>The knowledge base</h2>
+        <p>A body of plain Markdown documents, maintained in the style of an LLM-readable wiki, that records what the organisation knows and intends. It is the agent's source for judgement when the task does not specify an answer.</p>
+        <dl class="kv">
+          <dt>Target architecture</dt><dd>Where the system is heading; the reference against which design choices are measured.</dd>
+          <dt>Principles</dt><dd>Design and architecture principles the organisation has adopted.</dd>
+          <dt>Preferences</dt><dd>Stated biases and preferences, including conventions that are matters of taste.</dd>
+          <dt>Do's and don'ts</dt><dd>Explicit guidance on patterns to use and to avoid.</dd>
+          <dt>Decision record</dt><dd>Past decisions and the reasons they were made.</dd>
+          <dt>Requirements</dt><dd>Functional requirements (what the system must do) and non-functional requirements (performance, security, reliability).</dd>
+        </dl>
+        <div class="def"><div class="label">Status</div><p>The knowledge base is <strong>advisory</strong>. It explains and guides, but it has no mechanism to stop an action.</p></div>
+        <div class="note"><div class="label">Illustration</div><p>The equivalent of a company handbook combined with the accumulated memory of the senior engineers. A new hire who read it in full would know not only what is built but why it is built that way.</p></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" data-title="Enforcement layer" aria-label="Enforcement layer">
+      <div class="col">
+        <div class="eyebrow">§4 · Component II</div>
+        <h2>The enforcement layer</h2>
+        <p>Where the knowledge base explains <em>why</em>, the enforcement layer fixes <em>how</em>. It consists of configuration files (dot files) that encode the organisation's rules directly into the agent's working environment:</p>
+        <ul>
+          <li><strong>Permission lists</strong> stating which actions the agent may and may not take.</li>
+          <li><strong>Hooks</strong>: automatic checks that can block a commit, or prevent the agent from declaring completion, until a rule is satisfied.</li>
+          <li><strong>Linters, formatters and pre-commit checks.</strong></li>
+        </ul>
+        <div class="wide">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th scope="col"></th><th scope="col">Knowledge base</th><th scope="col">Enforcement layer</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Answers</th><td>Why things are done a certain way</td><td>How things must be done</td></tr>
+                <tr><th scope="row">Form</th><td>Markdown documents</td><td>Configuration, hooks, permission lists, linters</td></tr>
+                <tr><th scope="row">Effect on agent</th><td>Informs its choices</td><td>Blocks non-conforming actions</td></tr>
+                <tr><th scope="row">If disregarded</th><td>Gradual drift from intent</td><td>The action fails</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="tbl-cap"><b>Table 1.</b> Advisory and mandatory controls compared.</p>
+        <div class="note"><div class="label">Illustration</div><p>The knowledge base is the driving instructor who asks you to keep to your lane. The enforcement layer is the barrier at the edge of the road.</p></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" data-title="Exit criteria" aria-label="Exit criteria">
+      <div class="col">
+        <div class="eyebrow">§5 · Component III</div>
+        <h2>Exit criteria</h2>
+        <p>A written description of the intended outcome, specific enough for the agent to test its own work against it. Exit criteria serve two purposes: they tell the agent when to stop iterating, and they give it a benchmark against which to measure progress.</p>
+        <div class="def"><div class="label">Definition</div><p>An <strong>exit criterion</strong> is a condition on observable results, fixed before work begins, whose satisfaction the agent can determine without human judgement.</p></div>
+        <h3>Properties of a usable criterion</h3>
+        <ol>
+          <li><strong>Observable.</strong> It refers to outputs the verification environment can produce.</li>
+          <li><strong>Decidable.</strong> Two independent readers would agree whether it has been met.</li>
+          <li><strong>Fixed in advance.</strong> It is written before the work starts and does not move during it.</li>
+          <li><strong>Outside the agent's reach.</strong> The agent cannot edit the criterion or the tests that measure it (see §13).</li>
+        </ol>
+        <p>Imprecise criteria are the most common reason a loop fails to terminate. Without a clear target the agent either stops too early or continues revising indefinitely. The more precise the criterion, the sooner the loop converges.</p>
+        <div class="note"><div class="label">Illustration</div><p>The photograph on a recipe card. The cook tastes and adjusts until the dish matches it.</p></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" data-title="Verification environment" aria-label="Verification environment">
+      <div class="col">
+        <div class="eyebrow">§6 · Component IV</div>
+        <h2>The verification environment</h2>
+        <p>A place in which the agent can demonstrate that the outcome has been achieved, both locally and in the cloud. It is driven entirely from the command line so that the agent can operate it without assistance. In practice it consists of containerised environments running groups of services, with fakes standing in for systems the organisation does not own.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 230" role="img" aria-labelledby="f3t">
+              <title id="f3t">Structure of the verification environment</title>
+              <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+              <rect class="bx-a" x="0" y="92" width="76" height="44"/><text class="tb" x="38" y="119" text-anchor="middle">Agent</text>
+              <path class="ln" d="M76,114 H122" marker-end="url(#ah3)"/>
+              <text class="tm" x="99" y="106" text-anchor="middle">CLI</text>
+              <rect class="bound" x="124" y="10" width="356" height="210"/>
+              <text class="tm" x="138" y="30">CONTAINERISED ENVIRONMENT · LOCAL OR CLOUD</text>
+              <rect class="bx" x="142" y="52" width="96" height="40"/><text class="t" x="190" y="77" text-anchor="middle">Service A</text>
+              <rect class="bx" x="142" y="114" width="96" height="40"/><text class="t" x="190" y="139" text-anchor="middle">Service B</text>
+              <rect class="bx" x="262" y="83" width="96" height="40"/><text class="t" x="310" y="108" text-anchor="middle">Service C</text>
+              <rect class="bx-d" x="376" y="52" width="90" height="40"/><text class="t" x="421" y="70" text-anchor="middle">Fake</text><text class="ts" x="421" y="85" text-anchor="middle">payments</text>
+              <rect class="bx-d" x="376" y="114" width="90" height="40"/><text class="t" x="421" y="132" text-anchor="middle">Fake</text><text class="ts" x="421" y="147" text-anchor="middle">identity</text>
+              <path class="ln" d="M238,72 L260,96"/>
+              <path class="ln" d="M238,134 L260,112"/>
+              <path class="ln" d="M358,96 L376,78"/>
+              <path class="ln" d="M358,110 L376,128"/>
+              <text class="ts" x="142" y="196">Solid: systems we own and run.</text>
+              <text class="ts" x="142" y="212">Dashed: fakes for systems we do not own.</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 3.</b> An illustrative verification environment. The service names and external systems are examples. The essential property is that the agent can start, exercise and inspect the whole arrangement through command-line tools.</figcaption>
+        </figure>
+        <div class="note"><div class="label">Illustration</div><p>Manufacturers do not test a new car on public roads first. They use a closed track with barriers, sensors and timing gates. What passes there is ready for the road.</p></div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="step" data-title="The iteration loop" aria-label="The iteration loop">
+      <div class="col">
+        <div class="eyebrow">§7 · Process</div>
+        <h2>The iteration loop</h2>
+        <p>With the four components in place, the agent's work reduces to a simple procedure, repeated until the exit criteria are met.</p>
+<pre class="proc" aria-label="Procedure 1"><span class="c">Procedure 1. Autonomous delivery loop</span>
+
+<span class="k">repeat</span>
+  build or change the code     <span class="c"># guided by the knowledge base,</span>
+                               <span class="c"># constrained by the enforcement layer</span>
+  run it in the verification environment
+  compare results with the exit criteria
+  <span class="k">if</span> criteria met: <span class="k">break</span>
+  revise
+<span class="k">end</span>
+<span class="k">return</span> evidence pack          <span class="c"># see §8</span></pre>
+        <h3>Decisions under ambiguity</h3>
+        <p>The agent will meet points where more than one course is reasonable. Stopping to ask would reintroduce the waiting the model is designed to remove. Instead the agent applies a fixed rule:</p>
+        <ol>
+          <li>Choose the option most consistent with the knowledge base.</li>
+          <li>Record the assumption, with the alternatives considered.</li>
+          <li>Continue.</li>
+        </ol>
+        <p>The recorded assumptions become part of the evidence pack, so the reviewer sees every judgement the agent made on their behalf.</p>
+        <div class="note"><div class="label">Illustration</div><p>A competent contractor who finds an unexpected pipe in a wall does not halt work for a week. They make the sensible call based on the plans, note it in the job log, and raise it at handover.</p></div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="step" data-title="The human gate" aria-label="The human gate">
+      <div class="col">
+        <div class="eyebrow">§8 · Governance</div>
+        <h2>The human gate</h2>
+        <p>The <strong>Functional Owner</strong> is an engineer who also holds product responsibility. They are the single point of human approval. Once the verification results are in, or an agent has reached a passing grade (§11), the Functional Owner decides whether the work is accepted or returned.</p>
+        <p>To keep that decision fast and well-founded, the agent supplies an evidence pack.</p>
+        <div class="wide">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th scope="col">Item</th><th scope="col">Content</th><th scope="col">Question it answers</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Change summary</th><td>What changed and where</td><td>What am I approving?</td></tr>
+                <tr><th scope="row">Results</th><td>Test results or eval scores, against the baseline</td><td>Does it meet the criteria?</td></tr>
+                <tr><th scope="row">Assumption log</th><td>Every judgement made under ambiguity</td><td>Do I agree with its choices?</td></tr>
+                <tr><th scope="row">Residual risk</th><td>Known limitations and open issues</td><td>What could still go wrong?</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="tbl-cap"><b>Table 2.</b> Contents of the evidence pack.</p>
+        <p>The Functional Owner's task is to judge evidence, not to gather it.</p>
+        <div class="note"><div class="label">Illustration</div><p>A building inspector does not watch every brick being laid. They arrive at the end with a checklist, review the evidence, and either sign off or send the work back.</p></div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="step" data-title="Roles and runbooks" aria-label="Roles and runbooks">
+      <div class="col">
+        <div class="eyebrow">§9 · Capability</div>
+        <h2>Roles and runbooks</h2>
+        <p>An agent needs to know how to carry out specific kinds of work. This knowledge is packaged as <strong>runbooks</strong>, offered as a shared service. A runbook combines three elements:</p>
+        <ul>
+          <li><strong>Skills</strong>: written instructions for a type of task, loaded only when relevant.</li>
+          <li><strong>Scripts</strong>: prepared automation.</li>
+          <li><strong>CLIs</strong>: command-line tools that operate the organisation's systems.</li>
+        </ul>
+        <p>Runbooks are not selected directly. An agent first loads its <strong>role</strong>, a definition of its responsibilities, and the role determines which runbooks it receives. A single role definition therefore governs three things at once.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 220" role="img" aria-labelledby="f4t">
+              <title id="f4t">A role definition determines runbooks, permissions and evaluation</title>
+              <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+              <rect class="bx-a" x="170" y="10" width="140" height="44"/><text class="tb" x="240" y="37" text-anchor="middle">Role definition</text>
+              <text class="tm" x="320" y="30">VERSIONED</text><text class="tm" x="320" y="44">SIGNED</text>
+              <path class="ln" d="M240,54 V80 H70 V108" marker-end="url(#ah4)"/>
+              <path class="ln" d="M240,54 V108" marker-end="url(#ah4)"/>
+              <path class="ln" d="M240,80 H410 V108" marker-end="url(#ah4)"/>
+              <rect class="bx" x="0" y="110" width="140" height="52"/><text class="t" x="70" y="133" text-anchor="middle">Runbooks</text><text class="ts" x="70" y="150" text-anchor="middle">what it knows</text>
+              <rect class="bx" x="170" y="110" width="140" height="52"/><text class="t" x="240" y="133" text-anchor="middle">Permissions</text><text class="ts" x="240" y="150" text-anchor="middle">what it can touch</text>
+              <rect class="bx" x="340" y="110" width="140" height="52"/><text class="t" x="410" y="133" text-anchor="middle">Eval suite</text><text class="ts" x="410" y="150" text-anchor="middle">how it is graded</text>
+              <text class="tm" x="70" y="186" text-anchor="middle">SKILLS · SCRIPTS · CLIS</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 4.</b> One role definition fixes the agent's knowledge, its access and the standard it is measured against.</figcaption>
+        </figure>
+        <div class="def"><div class="label">Requirement</div><p>Anything an agent downloads and follows functions as an instruction. Role definitions and runbooks must therefore be <strong>versioned and signed</strong>, so that it is always known exactly what an agent loaded and that it was not altered.</p></div>
+        <div class="note"><div class="label">Illustration</div><p>A new employee's job description decides which manuals they receive and which doors their badge opens. A nurse is not given the pilot's manual.</p></div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="step" data-title="Tool access" aria-label="Tool access">
+      <div class="col">
+        <div class="eyebrow">§10 · Interfaces</div>
+        <h2>Tool access: CLIs before MCP</h2>
+        <p>The Model Context Protocol (MCP) is a standard way to connect a model to tools. Its cost is that tool descriptions are typically loaded into the model's context window in advance, consuming working memory whether or not they are used. Command-line tools are lighter, and current frontier models already use them fluently.</p>
+        <p>The stronger argument is control. A CLI is an <strong>opinionated interface</strong>: the organisation decides what it can do and builds access rules and entitlements into it. For this to hold, the CLI must be the only route to the underlying systems. Three safeguards ensure that.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 220" role="img" aria-labelledby="f5t">
+              <title id="f5t">Agent access through a CLI with three safeguards</title>
+              <defs>
+                <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker>
+              </defs>
+              <rect class="bx-a" x="0" y="30" width="96" height="48"/><text class="tb" x="48" y="58" text-anchor="middle">Agent</text>
+              <rect class="bx" x="180" y="30" width="120" height="48"/><text class="t" x="240" y="51" text-anchor="middle">CLI</text><text class="ts" x="240" y="68" text-anchor="middle">policy layer</text>
+              <rect class="bx" x="384" y="30" width="96" height="48"/><text class="t" x="432" y="51" text-anchor="middle">Service</text><text class="ts" x="432" y="68" text-anchor="middle">authorises</text>
+              <path class="ln" d="M96,54 H178" marker-end="url(#ah5)"/>
+              <text class="ts" x="137" y="46" text-anchor="middle">request</text>
+              <path class="ln" d="M300,54 H382" marker-end="url(#ah5)"/>
+              <text class="ts" x="341" y="46" text-anchor="middle">scoped token</text>
+              <rect class="bx" x="180" y="146" width="120" height="44"/><text class="t" x="240" y="173" text-anchor="middle">Audit log</text>
+              <rect class="bx" x="384" y="146" width="96" height="44"/><text class="t" x="432" y="173" text-anchor="middle">Evals</text>
+              <path class="ln" d="M240,78 V144" marker-end="url(#ah5)"/>
+              <path class="ln" d="M300,168 H382" marker-end="url(#ah5)"/>
+              <text class="ts" x="341" y="160" text-anchor="middle">graded</text>
+              <circle class="dot" cx="341" cy="74" r="9"/><text class="ta" x="341" y="78" text-anchor="middle">1</text>
+              <circle class="dot" cx="466" cy="92" r="9"/><text class="ta" x="466" y="96" text-anchor="middle">2</text>
+              <circle class="dot" cx="210" cy="111" r="9"/><text class="ta" x="210" y="115" text-anchor="middle">3</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 5.</b> The CLI as the single route to services. Numbers mark the safeguards below.</figcaption>
+        </figure>
+        <ol>
+          <li><strong>No standing credentials.</strong> The agent never holds secrets. The CLI issues short-lived, narrowly scoped tokens bound to the agent's identity.</li>
+          <li><strong>Server-side authorisation.</strong> Permissions are also enforced by the service, so the CLI is a convenience and a policy layer rather than the only check.</li>
+          <li><strong>Complete audit.</strong> Every call is logged. The log also gives the evaluation framework a record to grade.</li>
+        </ol>
+        <p>MCP's context cost can be reduced by loading tools on demand, and MCP remains appropriate where governance of remote services is the main concern. The default in this model is CLI first.</p>
+        <div class="note"><div class="label">Illustration</div><p>MCP resembles handing someone a key to the warehouse. A CLI resembles a service counter: you may ask for what is on the list, and the counter decides what you receive.</p></div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="step" data-title="Evaluating agents" aria-label="Evaluating agents">
+      <div class="col">
+        <div class="eyebrow">§11 · Measurement</div>
+        <h2>Evaluating agents</h2>
+        <p>Conventional software either passes its tests or it does not. Agents are non-deterministic: the same question asked twice may produce two different answers. For an agent, the exit criterion is therefore a <strong>grade</strong> rather than a pass or fail.</p>
+        <p>The evaluation framework defines the baseline of acceptable behaviour. The agent is compared against this ground truth without being told it is being compared, and is graded. A passing grade makes it eligible for release.</p>
+        <p>There are two models in play: Claude, which builds the agent, and the agent itself. If the builder can see the answer key, it will tend to tune the agent to that key, even without intending to. The evaluation data is therefore divided.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 220" role="img" aria-labelledby="f6t">
+              <title id="f6t">Three evaluation sets across the agent lifecycle</title>
+              <defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+              <rect class="bx" x="0" y="20" width="148" height="56"/><text class="t" x="74" y="44" text-anchor="middle">Practice set</text><text class="ts" x="74" y="62" text-anchor="middle">visible to builder</text>
+              <rect class="bx-a" x="166" y="20" width="148" height="56"/><text class="tb" x="240" y="44" text-anchor="middle">Holdout exam</text><text class="ts" x="240" y="62" text-anchor="middle">hidden from builder</text>
+              <rect class="bx" x="332" y="20" width="148" height="56"/><text class="t" x="406" y="44" text-anchor="middle">Production sample</text><text class="ts" x="406" y="62" text-anchor="middle">live traffic</text>
+              <text class="ts" x="74" y="104" text-anchor="middle">iterate against</text>
+              <text class="ts" x="240" y="104" text-anchor="middle">decides readiness;</text>
+              <text class="ts" x="240" y="120" text-anchor="middle">refreshed periodically</text>
+              <text class="ts" x="406" y="104" text-anchor="middle">graded the same way;</text>
+              <text class="ts" x="406" y="120" text-anchor="middle">detects drift</text>
+              <path class="ln" d="M0,162 H476" marker-end="url(#ah6)"/>
+              <path class="ln" d="M157,154 V170"/>
+              <path class="ln" d="M323,154 V170"/>
+              <text class="tm" x="74" y="190" text-anchor="middle">DEVELOPMENT</text>
+              <text class="tm" x="240" y="190" text-anchor="middle">RELEASE DECISION</text>
+              <text class="tm" x="406" y="190" text-anchor="middle">OPERATION</text>
+            </svg>
+          </div>
+          <figcaption><b>Figure 6.</b> Evaluation data by phase. The holdout exam is never seen by the builder, so a passing grade on it is evidence of general ability rather than of fitting the practice set.</figcaption>
+        </figure>
+        <div class="note"><div class="label">Illustration</div><p>Students prepare with practice papers, but the final examination is sealed. A licensed driver can still be stopped for a roadside check.</p></div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="step" data-title="Two factories" aria-label="Two factories">
+      <div class="col">
+        <div class="eyebrow">§12 · Application</div>
+        <h2>Two factories, one method</h2>
+        <p>The method applies to two kinds of output. Both use the same four components and the same human gate. They differ in what they produce and in how they prove it.</p>
+        <div class="wide">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th scope="col"></th><th scope="col">Software factory</th><th scope="col">Agent factory</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Produces</th><td>Deterministic systems: services, user interfaces, CLIs</td><td>Agents: a role, runbooks, CLI permissions and a model choice</td></tr>
+                <tr><th scope="row">Exit criterion</th><td>Written exit criteria</td><td>Evaluation baseline</td></tr>
+                <tr><th scope="row">Proof</th><td>Pass or fail in the verification environment</td><td>A passing grade on the holdout exam</td></tr>
+                <tr><th scope="row">After release</th><td>Joins the regression suite</td><td>Continues to be graded on live traffic</td></tr>
+                <tr><th scope="row">Human gate</th><td>Functional Owner</td><td>Functional Owner</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="tbl-cap"><b>Table 3.</b> The two factories compared.</p>
+        <figure class="wide">
+          <div class="fig-frame">
+            <svg viewBox="0 0 480 160" role="img" aria-labelledby="f7t">
+              <title id="f7t">The software factory supplies the agent factory</title>
+              <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,1 L10,5 L0,9 z"/></marker></defs>
+              <rect class="bx" x="0" y="10" width="160" height="48"/><text class="t" x="80" y="39" text-anchor="middle">Software factory</text>
+              <rect class="bx" x="320" y="10" width="160" height="48"/><text class="t" x="400" y="39" text-anchor="middle">Agent factory</text>
+              <path class="ln" d="M160,34 H318" marker-end="url(#ah7)"/>
+              <text class="ts" x="240" y="26" text-anchor="middle">CLIs and services</text>
+              <rect class="bx-a" x="165" y="110" width="150" height="40"/><text class="tb" x="240" y="135" text-anchor="middle">Functional Owner</text>
+              <path class="ln" d="M80,58 V130 H163" marker-end="url(#ah7)"/>
+              <path class="ln" d="M400,58 V130 H317" marker-end="url(#ah7)"/>
+            </svg>
+          </div>
+          <figcaption><b>Figure 7.</b> The factories are linked. Agents use the CLIs and services that the software factory builds, which makes the software factory the agent factory's supplier.</figcaption>
+        </figure>
+        <div class="note"><div class="label">Illustration</div><p>The software factory makes the tools; the agent factory trains the workers who use them.</p></div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="step" data-title="Risks" aria-label="Risks">
+      <div class="col">
+        <div class="eyebrow">§13 · Limitations</div>
+        <h2>Risks and mitigations</h2>
+        <p>The model depends on conditions that do not hold by default. Four require deliberate attention.</p>
+        <div class="wide">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th scope="col">Risk</th><th scope="col">Consequence</th><th scope="col">Mitigation</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Poorly shaped work</th><td>Vague tickets produce loops that wander or do not terminate.</td><td>Someone is accountable for turning intent into well-bounded, testable units before the loop starts.</td></tr>
+                <tr><th scope="row">Exposed answer key</th><td>If the agent can edit tests or fakes, it can satisfy the criteria without doing the work.</td><td>Lock ground truth outside the agent's write access; keep holdout sets hidden.</td></tr>
+                <tr><th scope="row">No learning from reality</th><td>The system becomes better at passing tests without becoming better at the job.</td><td>Feed production results and regression findings back into the knowledge base.</td></tr>
+                <tr><th scope="row">Untrusted downloads</th><td>A tampered role or runbook directs the agent's behaviour.</td><td>Version and sign every role and runbook; record what each agent loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="tbl-cap"><b>Table 4.</b> Principal risks.</p>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="step" data-title="Summary" aria-label="Summary">
+      <div class="col">
+        <div class="eyebrow">§14 · Conclusion</div>
+        <h2>Summary</h2>
+        <p class="lede">Give the agent a knowledge base to reason from, constraints it cannot cross, a precise definition of done, and an environment in which to prove it. Let it iterate until the definition is met. Then a person decides.</p>
+        <dl class="kv">
+          <dt>Knowledge base</dt><dd>Intent, principles and past decisions. Advisory.</dd>
+          <dt>Enforcement layer</dt><dd>Permissions, hooks and checks. Mandatory.</dd>
+          <dt>Exit criteria</dt><dd>Observable, decidable, fixed in advance, out of the agent's reach.</dd>
+          <dt>Verification</dt><dd>Containerised services and fakes, driven from the command line.</dd>
+          <dt>Loop</dt><dd>Build, test, check, revise; record assumptions; return an evidence pack.</dd>
+          <dt>Human gate</dt><dd>The Functional Owner accepts or returns the work.</dd>
+          <dt>Agents</dt><dd>Graded against a hidden holdout, then sampled in production.</dd>
+        </dl>
+        <button class="btn restart" type="button" data-go="0">Return to overview</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <button class="btn" id="prev" type="button">Back</button>
+      <div class="foot-mid" id="foot-mid">Overview</div>
+      <button class="btn primary" id="next" type="button">Next</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var track = document.getElementById('track');
+  var steps = Array.prototype.slice.call(track.querySelectorAll('.step'));
+  var progress = document.getElementById('progress');
+  var counter = document.getElementById('counter');
+  var footMid = document.getElementById('foot-mid');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var contents = document.getElementById('contents');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var n = steps.length, cur = 0;
+
+  steps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s.dataset.title);
+    b.title = s.dataset.title;
+    b.addEventListener('click', function () { go(i); });
+    progress.appendChild(b);
+    if (i > 0) {
+      var li = document.createElement('li');
+      var cb = document.createElement('button');
+      cb.type = 'button';
+      cb.innerHTML = '<span class="n">§' + i + '</span><span></span>';
+      cb.lastChild.textContent = s.dataset.title;
+      cb.addEventListener('click', function () { go(i); });
+      li.appendChild(cb);
+      contents.appendChild(li);
+    }
+  });
+  var segs = Array.prototype.slice.call(progress.children);
+
+  function render(i) {
+    cur = i;
+    segs.forEach(function (b, j) {
+      b.classList.toggle('done', j < i);
+      if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    counter.textContent = (i + 1) + ' / ' + n;
+    footMid.textContent = i === 0 ? 'Overview' : '§' + i + '  ' + steps[i].dataset.title;
+    prev.disabled = i === 0;
+    next.textContent = i === n - 1 ? 'Finish' : (i === 0 ? 'Begin' : 'Next');
+    next.disabled = i === n - 1;
+    steps.forEach(function (s, j) { s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); s.inert = j !== i; });
+    try { history.replaceState(null, '', i === 0 ? location.pathname + location.search : '#step-' + i); } catch (e) {}
+  }
+
+  function go(i, instant) {
+    i = Math.max(0, Math.min(n - 1, i));
+    steps[i].scrollTop = 0;
+    track.scrollTo({ left: i * track.clientWidth, behavior: (instant || reduce) ? 'auto' : 'smooth' });
+    render(i);
+  }
+
+  // Sync the step indicator with swipes, but only once scrolling has settled,
+  // so a Back/Next animation passing over other steps does not change it.
+  var settle = null;
+  track.addEventListener('scroll', function () {
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      var i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== cur && i >= 0 && i < n) render(i);
+    }, 120);
+  }, { passive: true });
+
+  prev.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { go(+b.dataset.go); });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(n - 1); }
+  });
+
+  window.addEventListener('resize', function () {
+    track.scrollTo({ left: cur * track.clientWidth, behavior: 'auto' });
+  });
+
+  function fromHash() {
+    var m = /^#step-(\d+)$/.exec(location.hash || '');
+    return m ? Math.min(n - 1, +m[1]) : 0;
+  }
+  window.addEventListener('hashchange', function () { var i = fromHash(); if (i !== cur) go(i); });
+
+  render(0);
+  var start = fromHash();
+  if (start) requestAnimationFrame(function () { go(start, true); });
+})();
+</script>
+</body>
+</html>
