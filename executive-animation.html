@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Autonomous Delivery</title>
+<style>
+body{margin:0;background:#0b1220;color:#fff;font-family:Segoe UI,Arial,sans-serif;height:100vh;overflow:hidden;cursor:pointer}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .8s}
+.scene.on{opacity:1}
+h1{font-size:52px;margin:0 0 16px;text-align:center}
+p{font-size:24px;color:#9fb3d1;margin:6px;text-align:center;max-width:900px}
+.row{display:flex;gap:24px;margin-top:30px}
+.card{width:200px;padding:24px;border-radius:16px;background:#16233d;text-align:center;opacity:0;transform:translateY(30px);transition:all .6s}
+.on .card{opacity:1;transform:none}
+.card b{display:block;font-size:22px;margin:10px 0 6px}
+.card span{font-size:15px;color:#9fb3d1}
+.ico{font-size:44px}
+.loop{width:320px;height:320px;border-radius:50%;border:6px dashed #3b82f6;position:relative;animation:spin 6s linear infinite}
+.loop div{position:absolute;background:#16233d;padding:10px 16px;border-radius:10px;font-size:18px;animation:spin 6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gate{font-size:110px}
+.ok{color:#22c55e}.no{color:#ef4444}
+</style></head><body>
+
+<div class="scene"><h1>What if software could build itself, safely?</h1><p>A simple model for autonomous delivery</p></div>
+
+<div class="scene"><h1>Four ingredients</h1><div class="row">
+<div class="card" style="transition-delay:.2s"><div class="ico">🧠</div><b>The Brain</b><span>Our principles, designs and past decisions</span></div>
+<div class="card" style="transition-delay:.6s"><div class="ico">📏</div><b>The Rulebook</b><span>Hard rules it cannot break</span></div>
+<div class="card" style="transition-delay:1s"><div class="ico">🏁</div><b>The Finish Line</b><span>What good looks like</span></div>
+<div class="card" style="transition-delay:1.4s"><div class="ico">🏎️</div><b>The Test Track</b><span>Where we prove it works</span></div>
+</div></div>
+
+<div class="scene"><h1>It works in a loop</h1><div class="loop">
+<div style="top:-22px;left:120px">Build</div><div style="top:140px;right:-40px">Test</div>
+<div style="bottom:-22px;left:110px">Check</div><div style="top:140px;left:-50px">Improve</div>
+</div><p style="margin-top:40px">Repeating until it reaches the finish line. No one needs to babysit it.</p></div>
+
+<div class="scene"><div class="gate">🧑‍💼</div><h1>Then a human decides</h1><p>The Functional Owner reviews the evidence: what changed, the results, the risks.</p><p><span class="ok">✔ Go</span> &nbsp; or &nbsp; <span class="no">✘ Not yet</span></p></div>
+
+<div class="scene"><h1>Two factories, one recipe</h1><div class="row">
+<div class="card" style="width:340px;transition-delay:.2s"><div class="ico">🏭</div><b>Software Factory</b><span>Builds the tools.<br>Proof: it passes the tests.</span></div>
+<div class="card" style="width:340px;transition-delay:.8s"><div class="ico">🤖</div><b>Agent Factory</b><span>Builds the workers who use the tools.<br>Proof: it earns a passing grade.</span></div>
+</div></div>
+
+<div class="scene"><h1>Faster delivery. Proven quality.</h1><p style="font-size:34px;color:#fff">Humans make the final call.</p></div>
+
+<script>
+const s=[...document.querySelectorAll('.scene')],t=[4000,7000,7000,6000,7000,6000];let i=0,h;
+function play(){s.forEach(x=>x.classList.remove('on'));i=0;step()}
+function step(){if(i>0)s[i-1].classList.remove('on');if(i<s.length){s[i].classList.add('on');h=setTimeout(step,t[i++])}}
+document.body.onclick=()=>{clearTimeout(h);play()};play();
+</script></body></html>
