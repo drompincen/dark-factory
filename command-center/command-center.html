@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command center: lay of the land</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f6f4ef; color: #1c1b19; }
+    header { padding: 28px 32px 12px; }
+    h1 { font-size: 28px; font-weight: 500; margin: 0 0 8px; }
+    .sub { margin: 0; max-width: 62ch; line-height: 1.45; color: #3d3a34; }
+    nav { display: flex; gap: 8px; padding: 16px 32px 0; flex-wrap: wrap; }
+    nav a { text-decoration: none; color: #1c1b19; border: 1px solid #cfc8ba; background: #fff; padding: 8px 14px; border-radius: 999px; }
+    nav a:target, nav a.here { background: #1c1b19; color: #f6f4ef; }
+    main { padding: 20px 32px 48px; display: grid; gap: 20px; }
+    section { background: #fff; border: 1px solid #e2dccf; border-radius: 12px; padding: 20px 22px; }
+    h2 { margin: 0 0 6px; font-size: 22px; font-weight: 500; }
+    .kicker { margin: 0 0 14px; color: #5c564c; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #ece7dc; }
+    th { font-weight: 600; color: #3d3a34; }
+    .note { margin: 14px 0 0; color: #5c564c; font-size: 14px; line-height: 1.45; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Command center</h1>
+    <p class="sub">The lay of the land is two views. M2M is progress: what moved. GPS is direction: where each mission is headed. Example below is the pet-store mission M-31. The numbers are synthetic, not a measurement from a real store.</p>
+  </header>
+  <nav>
+    <a href="#m2m">M2M · progress</a>
+    <a href="#gps">GPS · direction</a>
+    <a href="#cli">CLI</a>
+  </nav>
+  <main>
+    <section id="m2m">
+      <h2>M2M · progress</h2>
+      <p class="kicker">Which journey outcomes moved, which business outcome was unlocked, and which constraint limits flow.</p>
+      <table>
+        <thead>
+          <tr><th>Mission</th><th>Outcome moved</th><th>Business lead indicator</th><th>NN-1</th><th>Limiting constraint</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M-31 Puppy Starter Kit</td>
+            <td>J1 completion 62% → 100%</td>
+            <td>Members rewarded, lead indicator for repeat purchase</td>
+            <td>0 violations</td>
+            <td>Rework from proof failures</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Read with <code>cc tab m2m</code>.</p>
+    </section>
+
+    <section id="gps">
+      <h2>GPS · direction</h2>
+      <p class="kicker">The directive and north star the mission is aimed at, the destination, and whether it is on course.</p>
+      <table>
+        <thead>
+          <tr><th>Mission</th><th>Aimed at</th><th>Destination</th><th>Course</th><th>What is pulling it</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M-31 Puppy Starter Kit</td>
+            <td>DIR-7 grow repeat purchases</td>
+            <td>J1 observed outcomes O1 to O6, each seen through that system's own interface</td>
+            <td>On course: the work still serves DIR-7</td>
+            <td>Proof failures slow progress. They do not change the direction.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Read with <code>cc tab gps</code>.</p>
+    </section>
+
+    <section id="cli">
+      <h2>Command center CLI</h2>
+      <p class="kicker">Specified here in HTML and in the design markdown. This page is not a program, and the repository does not include an executable for it.</p>
+      <table>
+        <thead>
+          <tr><th>Command</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>cc mission list</code></td><td>Lists missions, directive, remit, and state.</td></tr>
+          <tr><td><code>cc mission show &lt;mission&gt;</code></td><td>Shows one mission.</td></tr>
+          <tr><td><code>cc mission record</code></td><td>Records a mission: directive, non-negotiables, journeys, remit. Does not approve delivery.</td></tr>
+          <tr><td><code>cc journey show &lt;journey&gt;</code></td><td>Shows stages, systems, features, and observed outcomes.</td></tr>
+          <tr><td><code>cc question ask &lt;mission&gt;</code></td><td>Puts a crew question on the mission queue. Does not answer it.</td></tr>
+          <tr><td><code>cc question queue</code></td><td>Lists questions from builders, checkers, and scribes.</td></tr>
+          <tr><td><code>cc question review &lt;id&gt;</code></td><td>Shows whether the question is in mission scope and whether a recorded answer matches.</td></tr>
+          <tr><td><code>cc question answer &lt;id&gt;</code></td><td>Releases a recorded answer only when the mission owner or platform ops rule matches one.</td></tr>
+          <tr><td><code>cc question escalate &lt;id&gt;</code></td><td>Moves the question to the next level: platform ops, then the CoS. Does not answer.</td></tr>
+          <tr><td><code>cc proposal list</code></td><td>Lists CoS proposed answers in the review window.</td></tr>
+          <tr><td><code>cc proposal disagree &lt;id&gt;</code></td><td>Records David's disagreement, edit, or rejection.</td></tr>
+          <tr><td><code>cc tab m2m</code></td><td>Prints the progress view.</td></tr>
+          <tr><td><code>cc tab gps</code></td><td>Prints the direction view.</td></tr>
+          <tr><td><code>cc shot &lt;mission&gt; &lt;journey&gt; &lt;stage&gt; &lt;system&gt;</code></td><td>Takes a PNG shot of that system's own interface to verify UX and look and feel. Evidence only.</td></tr>
+          <tr><td><code>cc proof status &lt;mission&gt;</code></td><td>Shows proof-ladder position and exit criteria.</td></tr>
+          <tr><td><code>cc evidence &lt;mission&gt;</code></td><td>Shows the evidence pack. Acceptance stays with the remit lead.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Every CLI command stays on the approval path. A question is answered by the mission owner when it is in scope and a recorded answer matches, otherwise by platform ops under the same rule, otherwise by a CoS proposal that David can disagree with during the review window. If the window ends with no disagreement, deterministic code releases that proposal under the review rule for the queue.</p>
+    </section>
+  </main>
+</body>
+</html>

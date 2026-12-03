@@ -19,6 +19,10 @@ A one-minute, plain-English animation of autonomous delivery for C-level audienc
 
 A step-by-step written walkthrough of the same model, in the form of a short concept paper: **[Read it](https://drompincen.github.io/dark-factory/autonomous-delivery.html)** (source: [`autonomous-delivery.html`](autonomous-delivery.html), self-contained). It covers the premise, the four components (knowledge base, enforcement layer, exit criteria, verification environment), the iteration loop, the human gate and evidence pack, roles and runbooks, CLI-first tool access, agent evaluation with holdout sets, the two factories, and principal risks. Navigate with Next and Back, the arrow keys, or by swiping on a phone. Individual steps can be linked as `#step-N`.
 
+## Command center
+
+Design v0.4 of the delivery system with a command center: [`command-center/DESIGN.md`](command-center/DESIGN.md). Static page for the M2M progress tab, the GPS direction tab, and the CLI specification: [`command-center/command-center.html`](command-center/command-center.html).
+
 ## The Five Levels
 
 | Level | Name | Who does the work |
