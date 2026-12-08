@@ -16,6 +16,7 @@ Start with [`architecture/BRIEF.md`](architecture/BRIEF.md). It defines the two 
 | `questions/` | Dated open questions, answers and owner feedback | Review record |
 | `reviews/` | Dated assessments of the design | Review record |
 | `command-center-explainer.html` | Animated explainer of the whole system | Current |
+| `data-model.html` | Entity-relationship view of concepts, stores, tabs and dialogs | Current, in review |
 | `INDEX.md` | Index for expert review, simulation results and known failures | Reference |
 | `index.html`, `executive-animation.html`, `autonomous-delivery.html` | Concept pages for the site | Published |
 | Branch `add-proof-driven-delivery-system` | v0.3.1 operating detail. It is unmerged and predates the owner's premises | Reference only |
@@ -39,7 +40,7 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - The command center ingests conversations, meaning the Claude sessions themselves, with their handovers, and indexes them by reference-data ID with a distilled summary, in DuckDB, so prior ones can be found easily. Agents get summaries and pointers, not transcripts.
 - The command center is the only store shared across sessions for scratch and working data. It runs on DuckDB, which backs both the reference data and conversation ingestion. Durable records stay in the delivery record, Atlas, Compass and the evidence store.
 - The command center is the manager's tool alone. Leads do not use it: they have their own delivery systems, and anything needed from a lead reaches them through their own channels or in M2M.
-- The manager talks to the DS-CoS, Ops and the M2M agent through a message dialog on the CoS tab, through a dialog on the M2M tab with the M2M agent, and to each mission owner through a mission board. All take instructions and file drops. GPS shows how the organisation is doing against directives and non-negotiables; M2M shows how each lead is doing.
+- The manager talks to the DS-CoS, Ops and the M2M agent through a message dialog on the CoS tab, through a dialog on the M2M tab with the M2M agent, and to each mission owner through a mission board. All take instructions and file drops. GPS is read-only and shows, per mission and per directive, how work is doing against directives and non-negotiables. M2M is the per-lead view. The mission board is the mission owner view, with a dialog per owner.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 
 ## Conventions

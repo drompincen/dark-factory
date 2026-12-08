@@ -66,7 +66,7 @@ These are summarised from REQUIREMENTS.md §1.
 - **RD-06.** Reference data also holds an outcome definition for every directive (the business outcome) and every objective (the contributing outcome): metric, baseline, target, horizon, measurement window, expected effect, source and attribution method. Definitions live in reference data; dated measured values live in Atlas.
 - **PF-01, PF-02, PF-05.** There will be hundreds of missions, most of them asleep. The manager tells Ops to create missions, and asks the DS-CoS for help with directives and with leads (MX-00). Mission requests are resolved against existing missions first: resume, add, merge, and create only when nothing matches. They also sweep asleep and idle missions, using scribe output, M2M and GPS, and propose merges and closures. The design must keep the cost of an asleep mission to storage and the cost of resolution to the registry index and checkpoints.
 - **P-12.** The command center is the only store shared across sessions for scratch and working data. It runs on DuckDB, which backs the reference data and conversation ingestion. Durable records stay in their own stores.
-- **MX-08.** GPS shows how the organisation is doing against directives and non-negotiables. M2M shows how each lead is doing, and its tab has its own dialog with the M2M agent.
+- **MX-08.** GPS is read-only, per mission and per directive, against directives and non-negotiables. M2M is the per-lead view, with a dialog with the M2M agent. The mission board is the mission owner view, with a dialog with each owner.
 - **P-13.** The command center is the manager's tool alone. Leads do not use it; they run their own delivery systems, and anything needed from a lead reaches them through their own channels or in M2M.
 - **MX-01, MX-02.** The manager talks to the DS-CoS, Ops and the M2M agent through a message dialog on the CoS tab. He talks to each mission owner through a mission board. Both dialogs take instructions and file drops.
 - **CV-01.** The command center includes a conversation ingestion service. The conversations are the Claude sessions themselves; each session transcript, with its handover records, is indexed by reference-data ID and summarised, so that prior conversations can be found easily. It uses DuckDB. Agents get summaries and pointers, never transcripts.
@@ -104,7 +104,7 @@ Use these sections in this order:
 2. **Stakeholders and their questions.** Cover the manager, remit leads, delegates, the platform and harness team, and the agent roles. For each, state the questions the system must answer for them, taken from FB and M-07.
 3. **System context.** A C4 level 1 diagram showing people, the command center and delivery system, the leads' own tools (trackers, repositories, release records, dashboards), the L0 systems, Compass and Atlas.
 4. **Containers.** A C4 level 2 diagram. At least these:
-   - command center web UI and CLI, including the CoS tab dialog, the M2M tab dialog and the mission board (MX-01, MX-01a, MX-02), with GPS for directives and NNs and M2M for leads (MX-08)
+   - command center web UI and CLI, including the CoS tab dialog, the M2M tab dialog and the mission board (MX-01, MX-01a, MX-02), with GPS read-only per mission and per directive, M2M per lead, and the mission board per mission owner (MX-08)
    - messaging and file drop service, storing in the command center (MX-05, P-12)
    - command center API, the single signed writer
    - Atlas
