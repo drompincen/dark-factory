@@ -58,6 +58,12 @@ erDiagram
     EXTERNAL_LINK }o--|| DIRECTIVE : "initiative to"
     EXTERNAL_LINK }o--|| OBJECTIVE : "epic or story to"
     GIT_COMMIT }o--|| SYSTEM : "in repository of"
+    MEMBER ||--o{ MEMBERSHIP : has
+    MEMBERSHIP }o--|| LEAD : "works with"
+    MEMBERSHIP }o--|| REMIT : "works in"
+    MEMBER ||--o{ ALIAS : "known as"
+    ALIAS |o--o{ JIRA_ISSUE : "assignee of"
+    ALIAS |o--o{ GIT_COMMIT : "author of"
 ```
 
 ## 3. Reference data (DuckDB DDL)
@@ -378,6 +384,45 @@ CREATE VIEW lead_spotlight_untraced AS
 | Git commit | Evidence: attribution, changes by others, untraced work | DuckDB staging | Never progress (M-02) |
 | Weekly report | Dated record per lead and portfolio | Atlas | EX-05 |
 
+## 6b. Team roster (DuckDB DDL)
+
+```sql
+CREATE TABLE member (
+  id VARCHAR,                 -- MEM-044
+  name VARCHAR NOT NULL,
+  level VARCHAR,              -- e.g. junior, senior (Q14)
+  /* versioning columns */);
+
+CREATE TABLE membership (     -- who works with which lead, in which remit (RS-01)
+  id VARCHAR,
+  member_id VARCHAR NOT NULL,
+  lead_id VARCHAR NOT NULL,
+  remit_id VARCHAR NOT NULL,
+  is_primary BOOLEAN NOT NULL,        -- one primary membership per member at a time
+  share_pct INTEGER,                  -- optional allocation (Q15)
+  /* versioning columns */);
+
+CREATE TABLE member_alias (   -- links extracts to members (RS-02)
+  member_id VARCHAR NOT NULL,
+  kind VARCHAR NOT NULL CHECK (kind IN ('jira_assignee','git_author','git_email')),
+  value VARCHAR NOT NULL,
+  PRIMARY KEY (kind, value));
+
+-- Who is working on what, per lead (RS-03). Working view, not a record.
+CREATE VIEW lead_team_work AS
+  SELECT ms.lead_id, m.id AS member_id, m.name, ms.remit_id AS member_remit,
+         j.issue_key, j.issue_type, j.status, l.ref_id AS objective_id,
+         o.remit_id AS work_remit, (o.remit_id <> ms.remit_id) AS cross_remit
+  FROM membership ms
+  JOIN member m ON m.id = ms.member_id AND m.valid_to IS NULL
+  JOIN member_alias a ON a.member_id = m.id AND a.kind = 'jira_assignee'
+  JOIN ext_jira_issue j ON j.assignee = a.value
+  LEFT JOIN external_link l ON l.external_kind = 'jira' AND l.external_ref = j.issue_key
+                           AND l.ref_kind = 'objective' AND l.state = 'confirmed'
+  LEFT JOIN objective o ON o.id = l.ref_id AND o.valid_to IS NULL
+  WHERE ms.valid_to IS NULL;
+```
+
 ## 7. Clarifying questions for the owner
 
 | # | Question | Current assumption in this sample |
@@ -388,13 +433,15 @@ CREATE VIEW lead_spotlight_untraced AS
 | Q4 | Is a delegate always another lead, or can it be anyone? | Any named person, recorded against the lead. |
 | Q5 | What is the period for objectives and for directives? | Objectives monthly; directives quarterly (I-01). |
 | Q6 | Are non-negotiables always global, or can some apply to one remit or system only? | Global by default, with an optional scope. |
-| Q7 | Should people other than leads be stored, for example contributors seen in watcher mode? | Only as attribution and contact on progress items; no person table. |
+| Q7 | Should people other than leads be stored? | Resolved 2026-12-08: yes, as the team roster (§6b, RS-01). |
 | Q8 | Where should dropped files and transcripts be kept: inside DuckDB, or in a file store that DuckDB points to? | A file store, with DuckDB holding the pointer, hash and summary. |
 | Q9 | What ID format should be used: readable prefixes (`MIS-142`) or opaque IDs? | Readable prefixes, unique and never reused. |
 | Q10 | Is Atlas a git repository of dated files, or should its records also be queryable in DuckDB? | A repository of files, mirrored read-only into DuckDB for queries. |
 | Q11 | Should the presentation view types sit in the domain module or in a separate module (§8)? | A separate presentation module that depends on the domain. |
 | Q12 | Are directives also initiatives in Jira today, or will Jira initiatives be created from directives? | Initiatives exist and are imported as candidate directives for you to confirm. |
 | Q13 | Do all leads use the same Jira hierarchy (initiative, epic, story)? | No; the mapping rule is set per lead. |
+| Q14 | Should member level (for example junior or senior) be recorded? | Optional, for context only; never used for ranking. |
+| Q15 | Should the roster record how a member's time is split across remits? | Optional percentage; when absent, primary membership only. |
 
 ## 8. Presentation layer contracts
 

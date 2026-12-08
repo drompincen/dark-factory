@@ -126,6 +126,16 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | EX-05 | **Weekly reports go to Atlas.** A weekly report per lead, and one for the portfolio, is generated from DuckDB and written to Atlas as a dated record. The report names the extract dates and the mapping-rule version it was built from. | David, 2026-12-08; I-05 | Settled |
 | EX-06 | **The lead spotlight stays in DuckDB.** The manager's lead-focused spotlight is a set of DuckDB views per lead: their Jira hierarchy mapped to directives and objectives, recent commits by system, untraced work and outcome status. It is working data, not a record, and it feeds the M2M tab. It is called the **lead spotlight** to keep it distinct from the spotlight rung of the proof ladder (T-01). | David, 2026-12-08; P-12 | Settled |
 
+## 2f. Team roster
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| RS-01 | **Roster in reference data.** Reference data holds the team roster: each team member, and the lead and remit each works with. A member usually works in one remit with one lead (the **primary** membership), and may also work across other remits. Memberships are versioned with effective dates (RD-02). | David, 2026-12-08 | Settled |
+| RS-02 | **Identity across sources.** Each member has aliases: Jira assignee, git author names and emails. These link extracted Jira items and commits to the member (EX-02). An unknown alias is listed for the manager to map. It is never guessed. | EX-02 | Owner concern |
+| RS-03 | **Who is working on what.** The M2M tab shows, for each lead, the members working with them and what each is working on: Jira items and commits mapped to objectives and missions, and cross-remit work shown with the other remit named. The lead spotlight (EX-06) includes the same view. | David, 2026-12-08 | Settled |
+| RS-04 | **Not a productivity score.** The roster view shows assignment and attribution only. It does not rank members, and it never counts commits or items as individual output (M-02). Leads remain accountable for their remits (P-01). | M-02, P-01 | Owner concern |
+| RS-05 | **Roster changes.** The manager maintains the roster, from the team's own roster source if one is registered. A member who appears in a lead's sources without a membership is flagged as unmapped. | RD-03 | Owner concern |
+
 ## 3. Delivery loop
 
 | ID | Requirement | Source | Status |
