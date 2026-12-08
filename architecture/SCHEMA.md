@@ -552,6 +552,12 @@ CREATE TABLE system_repository (        -- imported from the Compass system cata
   system_id VARCHAR NOT NULL, repo_id VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL,
   /* versioning columns */);
 
+CREATE TABLE pipeline_target (          -- imported from the track runbook (JM-14, JM-15b); a declared input to TT-04
+  repo_id VARCHAR NOT NULL, pipeline VARCHAR NOT NULL, track_id VARCHAR NOT NULL,
+  compass_ref VARCHAR NOT NULL,
+  /* versioning columns */);
+-- A deployment seen on an instance with no matching row is flagged on the Ops tab (JM-15).
+
 CREATE TABLE feature (                  -- F-id, owned by one system
   id VARCHAR, system_id VARCHAR NOT NULL, name VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL,
   /* versioning columns */);
