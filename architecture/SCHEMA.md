@@ -318,3 +318,92 @@ The CLI (`cc`) maps one command per noun onto these types, for example `cc lead 
 | Q8 | Where should dropped files and transcripts be kept: inside DuckDB, or in a file store that DuckDB points to? | A file store, with DuckDB holding the pointer, hash and summary. |
 | Q9 | What ID format should be used: readable prefixes (`MIS-142`) or opaque IDs? | Readable prefixes, unique and never reused. |
 | Q10 | Is Atlas a git repository of dated files, or should its records also be queryable in DuckDB? | A repository of files, mirrored read-only into DuckDB for queries. |
+| Q11 | Should the presentation view types sit in the domain module or in a separate module (§8)? | A separate presentation module that depends on the domain. |
+
+## 8. Presentation layer contracts
+
+The command center is a strongly typed Java model from end to end (David, 2026-12-08). Directives, objectives, outcomes, leads, remits, missions and sessions are domain types. Each tab, session view and dialog has its own **view type**. The UI receives that type serialised to JSON, and the CLI prints the same JSON.
+
+**Rules**
+
+| Rule | Reason |
+|---|---|
+| View types are separate from domain types. A view is a read-only projection computed by code from the stores (C-04); it is never edited and saved back. | The domain can change without breaking pages, and the reverse. |
+| Every view carries `dataAsOf` and the reference-data version it was built from. | A page never presents stale data as current (M2M agent rules). |
+| A view carries IDs and pointers, not payloads. Transcripts and files are opened by a separate, bounded request. | Context discipline (P-11, CV-04). |
+| The JSON Schema for each view is generated from its Java type, never written by hand. | The Java type is the single source of truth, and the UI and CLI validate against the same contract. |
+| Actions offered on a view are listed in the view, each with the CLI command it maps to. The UI shows only what the view lists. | Every action stays on the approval path (C-03), and the UI cannot offer an action the writer would refuse. |
+
+**View types (illustrative)**
+
+```java
+public record ViewMeta(Instant dataAsOf, int refDataVersion, List<String> warnings) {}
+public record Action(String label, String cliCommand, boolean needsManagerWords) {}
+
+// Home (M-07)
+public record HomeView(ViewMeta meta, List<DecisionItem> decideToday,
+                       List<RemitRow> areWeMoving, List<LeadSummary> leads) {}
+
+// GPS: read only, per mission and per directive (MX-08)
+public record GpsView(ViewMeta meta, List<DirectiveStatus> directives, List<NnStatus> nonNegotiables) {}
+public record DirectiveStatus(DirectiveId id, String statement, int rank, OutcomeStatus outcome,
+                              Course course, List<MissionCourse> missions) {}
+public record OutcomeStatus(OutcomeId id, String metric, double baseline, Double latest,
+                            double target, LocalDate horizonEnd, Trend trend) {}
+public record MissionCourse(MissionId id, String purpose, Course course, String reason) {}
+public record NnStatus(NnId id, String statement, NnState state, List<MissionId> atRiskFrom) {}
+
+// M2M: per lead, with a dialog (MX-01a)
+public record LeadView(ViewMeta meta, LeadId id, String name, List<CommitmentRow> commitments,
+                       List<OutcomeStatus> results, Flow flow, Optional<String> runningInPlaceReason,
+                       BriefRef nextBrief, DialogThread dialog) {}
+
+// Mission board: the mission owner view, with a dialog per owner (MX-02)
+public record MissionBoardView(ViewMeta meta, List<MissionRow> rows, Filters filters) {}
+public record MissionRow(MissionId id, String purpose, MissionKind kind, MissionMode mode,
+                         MissionState state, ObjectiveId objective, RemitId remit, Course course,
+                         Instant lastActivity, int unreadMessages) {}
+public record MissionView(ViewMeta meta, MissionRow mission, SignalSummary latestSignal,
+                          List<SessionRow> sessions, DialogThread ownerDialog, List<Action> actions) {}
+
+// Sessions and dialogs
+public record SessionRow(SessionId id, RoleName role, Instant startedAt, Optional<Instant> endedAt,
+                         Optional<CheckpointRef> lastCheckpoint, ConversationRef conversation) {}
+public record DialogThread(DialogKind dialog, Recipient with, List<MessageView> messages, boolean waking) {}
+public record MessageView(MessageId id, String sender, String body, Instant sentAt,
+                          List<FileDropView> files, Optional<ResolutionRef> resolution,
+                          Optional<DecisionRef> decision) {}
+public record FileDropView(FileDropId id, String filename, String summary, String scanResult) {}
+```
+
+**Sample JSON: a mission board row and its dialog**
+
+```json
+{
+  "meta": { "dataAsOf": "2026-12-08T20:15:00Z", "refDataVersion": 412, "warnings": [] },
+  "mission": {
+    "id": "MIS-142", "purpose": "Cut settlement exceptions on transfers",
+    "kind": "QUALITY", "mode": "DELIVERY", "state": "ASLEEP",
+    "objective": "OBJ-2027M01-17", "remit": "REM-03", "course": "ON_COURSE",
+    "lastActivity": "2026-11-21T16:02:00Z", "unreadMessages": 0
+  },
+  "ownerDialog": {
+    "dialog": "MISSION_BOARD", "with": "MISSION_OWNER", "waking": true,
+    "messages": [
+      { "id": "MSG-20261208-0042", "sender": "manager",
+        "body": "Pick this up again; the new exception report is attached.",
+        "sentAt": "2026-12-08T20:14:10Z",
+        "files": [ { "id": "FIL-0193", "filename": "exceptions-nov.csv",
+                     "summary": "412 exceptions in November, 61% from two counterparties", "scanResult": "clean" } ] }
+    ]
+  },
+  "actions": [
+    { "label": "Put to sleep", "cliCommand": "cc mission sleep MIS-142", "needsManagerWords": false },
+    { "label": "Merge into…", "cliCommand": "cc mission merge MIS-142 --into <id>", "needsManagerWords": false }
+  ]
+}
+```
+
+The figures in the sample are synthetic.
+
+Open question **Q11**: should view types live in the same Java module as the domain types, or in a separate presentation module that depends on it? The sample assumes a separate module, so the domain never depends on the UI.
