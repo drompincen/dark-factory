@@ -202,8 +202,9 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <section class="step" data-title="Intent">
 <div class="col">
 <p class="kicker">Intent <span class="tag design">Design v0.4</span></p>
-<h2>From a directive to outcomes that can be observed</h2>
-<p>A <strong>directive</strong> is a business intent from the manager or a lead. A <strong>mission</strong> serves one directive. It names the journeys it will change and the remit lead who is accountable for it. Each journey breaks down into <strong>observed outcomes</strong>, which are the finish line. <strong>Non-negotiables</strong> apply at every step.</p>
+<h2>From a directive to a finish line</h2>
+<p>A <strong>directive</strong> is a business intent from the manager or a lead. A <strong>mission</strong> serves a directive or an objective under it, and it names the remit lead who is accountable for it. Every mission has a <strong>finish line</strong>: the observable result that tells everyone it is done. <strong>Non-negotiables</strong> apply to every mission, whatever it produces.</p>
+<p>Not every mission changes a customer journey. Improving tests, refactoring, writing documentation and planning all serve directives without changing what a customer sees. Each kind of mission has its own finish line.</p>
 <div class="fig">
 <svg viewBox="0 0 720 260" role="img" aria-label="Directive DIR-7 leads to mission M-31, which leads to journey J1, which leads to six observed outcomes. Non-negotiables apply throughout.">
   <g class="a-pop" style="--d:0ms"><rect class="boxa" x="250" y="10" width="220" height="44" rx="5"/><text x="360" y="30" text-anchor="middle" class="tb">DIR-7 Directive</text><text x="360" y="46" text-anchor="middle" class="t3">grow repeat purchases</text></g>
@@ -220,7 +221,18 @@ svg .badt { fill: var(--bad); font-weight: 600; }
   <g class="a-pop" style="--d:2650ms"><rect class="boxok" x="595" y="214" width="80" height="30" rx="4"/><text x="635" y="234" text-anchor="middle" class="tb">O6</text></g>
   <g class="a-fade" style="--d:2900ms"><rect class="boxw" x="10" y="10" width="200" height="112" rx="5"/><text x="22" y="32" class="tb">Non-negotiables</text><text x="22" y="54" class="t2">NN-1 no charge without a</text><text x="22" y="70" class="t2">confirmed reservation</text><text x="22" y="92" class="t2">NN-2 systems integrate only</text><text x="22" y="108" class="t2">through APIs and events</text></g>
 </svg>
-<p class="cap">Pet-store example used throughout the design. Every story must name the outcome it moves. A story that cannot do so is challenged.</p>
+<p class="cap">The pet-store example from the design shows one kind of mission: one that changes a journey and finishes when the journey's outcomes are observed.</p>
+</div>
+<p class="kicker">Kinds of mission <span class="tag review">In review</span></p>
+<div class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="Five kinds of mission, each with its own finish line.">
+  <g class="a-rise" style="--d:0ms"><rect class="boxa" x="10" y="10" width="700" height="48" rx="4"/><text x="26" y="39" class="tb">Journey change</text><text x="200" y="31" class="t2">Finish line: the journey's outcomes change as intended, observed through</text><text x="200" y="47" class="t2">each system's own interface.</text></g>
+  <g class="a-rise" style="--d:250ms"><rect class="box" x="10" y="66" width="700" height="48" rx="4"/><text x="26" y="95" class="tb">Quality</text><text x="200" y="87" class="t2">Finish line: targets for tests and proofs are met (coverage by flow, flake rate,</text><text x="200" y="103" class="t2">suite speed), and every journey outcome is unchanged.</text></g>
+  <g class="a-rise" style="--d:500ms"><rect class="box" x="10" y="122" width="700" height="48" rx="4"/><text x="26" y="151" class="tb">Refactor</text><text x="200" y="143" class="t2">Finish line: the structural target is met (for example a boundary, a dependency</text><text x="200" y="159" class="t2">or latency), and every journey outcome is unchanged.</text></g>
+  <g class="a-rise" style="--d:750ms"><rect class="box" x="10" y="178" width="700" height="48" rx="4"/><text x="26" y="207" class="tb">Documentation</text><text x="200" y="199" class="t2">Finish line: the named readers can complete the named tasks, and the documents</text><text x="200" y="215" class="t2">match the running systems.</text></g>
+  <g class="a-rise" style="--d:1000ms"><rect class="box" x="10" y="234" width="700" height="48" rx="4"/><text x="26" y="263" class="tb">Planning</text><text x="200" y="255" class="t2">Finish line: a decision-ready plan, decomposition or estimate that the remit</text><text x="200" y="271" class="t2">lead accepts, with each part traced to a directive or objective.</text></g>
+</svg>
+<p class="cap">For a mission that does not change a journey, the existing journeys act as a regression guard: their outcomes must stay exactly as they were. Design v0.4 assumes every story names a journey outcome it moves, so PR 6 asks for this distinction to be added.</p>
 </div>
 </div>
 </section>
@@ -230,7 +242,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <div class="col">
 <p class="kicker">Ground truth <span class="tag design">Design v0.4</span></p>
 <h2>A journey crosses several systems, and each outcome is observed where a person would see it</h2>
-<p>Ground truth is not a unit test of internal state. It is an outcome observed through the interface of the system where the customer would see it. Each outcome is tied to one feature in one system. A failed observation therefore points to exactly one place.</p>
+<p>For missions that change a journey, ground truth is not a unit test of internal state. It is an outcome observed through the interface of the system where the customer would see it. Each outcome is tied to one feature in one system. A failed observation therefore points to exactly one place.</p>
 <div class="fig">
 <svg viewBox="0 0 760 200" role="img" aria-label="Journey J1 moves across six systems; each outcome is observed in turn.">
   <path class="ln" d="M50 70 H 710"/>
@@ -370,7 +382,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <div class="col">
 <p class="kicker">Working with remit leads <span class="tag review">In review</span></p>
 <h2>The manager steers through remit leads, using mark to market</h2>
-<p>Remit leads are accountable for progress in their areas. Most of that progress comes from their own teams, working in their own trackers, repositories and release processes, not through the delivery system. The proposal therefore reads progress from those sources and maps it to directives and objectives. Only released changes with observed results count, and each one is labelled with its source.</p>
+<p>Remit leads are accountable for progress in their areas. Most of that progress comes from their own teams, working in their own trackers, repositories and release processes, not through the delivery system. The proposal therefore reads progress from those sources and maps it to directives and objectives. Only finished work counts: a released change with its observed result, or a non-journey mission that has met its own finish line. Each item is labelled with its source.</p>
 <div class="fig">
 <svg viewBox="0 0 720 300" role="img" aria-label="Sources from leads' own structures and the delivery system feed progress against directives, which feeds the monthly M2M meeting with five agenda items.">
   <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="20" width="170" height="36" rx="4"/><text x="95" y="43" text-anchor="middle">Leads' trackers</text></g>

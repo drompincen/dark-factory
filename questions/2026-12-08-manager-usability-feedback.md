@@ -79,6 +79,22 @@ Everything else goes to the digest. The ranking rule is visible on the page, so 
 
 These measures use all sources described in item 0, not only delivery-system missions. Show the flag on the portfolio view and in the lead's brief.
 
+### 7. Missions that do not change a journey
+
+**Concern (David).** Not every mission produces a change to a journey. A mission may improve tests, refactor without changing journeys, write documentation, or plan.
+
+**Current state.** §3 requires every story to name the journey outcome it moves, and challenges any story that cannot. §9 drops any ask that has no observed journey outcome. Exit criteria are written as observed journey outcomes (§3). As written, v0.4 would challenge or drop legitimate quality, refactoring, documentation and planning work.
+
+**Proposed change.** Give each mission a kind, and give each kind its own finish line:
+
+- **Journey change:** the journey's outcomes change as intended.
+- **Quality:** targets for tests and proofs are met, such as coverage by flow, flake rate and suite speed.
+- **Refactor:** a structural target is met, such as a boundary, a dependency or latency.
+- **Documentation:** named readers can complete named tasks, and the documents match the running systems.
+- **Planning:** the remit lead accepts a decision-ready plan, decomposition or estimate.
+
+For every kind except journey change, the existing journeys act as a regression guard: their outcomes must remain unchanged. Change the challenge rule in §9 from "names a journey outcome" to "names its directive or objective and a finish line appropriate to its kind". M2M counts a non-journey mission as delivered when its finish line is met, and labels it by kind. The manager can then see how effort splits between changing journeys and improving the systems underneath them.
+
 ## Recommendation
 
 Give the manager one home page, generated from the record by rule, with three bands:
