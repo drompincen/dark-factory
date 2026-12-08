@@ -197,6 +197,7 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | R-03 | An agent can flag a wrong match, which moves the question up one level. A revoke action withdraws a bad answer and reopens every question and check derived from it. A flag never stops track work. | ANS Q2, REV#5 | Agreed |
 | R-04 | Answers released by silence on an NN, exit-criteria, spend or decision-rights topic are flagged and listed in the evidence pack. | REV#5 | Agreed |
 | R-05 | Lead escalations go directly to the manager, are never released by silence, and use a set format: decision needed, options, recommendation, needed-by date. | REV#17, Q5 B | Agreed |
+| R-06 | **The answer queue is on the CoS tab.** The CoS tab shows the CoS proposal queue: each proposed answer with its question, mission, topic, the recorded answers it relies on, and the time left in its review window. Each item has a **disagree** action (edit or reject). When the window expires without disagreement, deterministic code releases the answer, and the tab records the release. Proposals on a right, an NN or a directive are never released by expiry (P-09). They are marked as needing the manager and also appear on Home under Decide today. A mission's own open questions and their position in the routing are shown on that mission's page on the mission board. | David, 2026-12-08; D§11 | Settled |
 
 ## 7. Progress, M2M and the manager's view
 

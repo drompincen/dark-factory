@@ -128,7 +128,7 @@ Every command has the form `cc <noun> <verb> [<id>] [--flags]`. Nouns are the an
 | `cc report weekly [--lead <id> \| --portfolio] [--publish]` | Read / Write | M2M agent; `--publish` writes to Atlas | | EX-05 |
 | `cc spotlight <LEAD-id>` | Read | | The lead spotlight views in DuckDB | EX-06 |
 | `cc question queue` / `review` / `answer` / `escalate` / `ask` | As v0.4 | As v0.4 | Unchanged from design v0.4 | D§13 |
-| `cc proposal list` / `disagree` | As v0.4 | As v0.4 | | D§13 |
+| `cc proposal list [--expiring <minutes>] [--needs-manager]` / `show <id>` / `disagree <id> --edit "<text>" \| --reject` | Read / Write | Manager for `disagree` | The answer queue on the CoS tab. Release on expiry is by code, never by this command | D§13, R-06 |
 
 ## 8. Dialogs, sessions and conversations
 
@@ -156,7 +156,7 @@ The v0.4 `cc tab <name>` commands become `cc view <name>`, and `cc tab` remains 
 | `cc view home` | `HomeView`: Decide today, Are we moving, Leads | M-07 |
 | `cc view gps [--directive <id>] [--mission <id>]` | `GpsView`, read only | MX-08 |
 | `cc view m2m [--lead <id>]` | `LeadView` | MX-01a, M-04 |
-| `cc view cos` | Decisions, escalations and the CoS dialog | MX-01 |
+| `cc view cos` | `CosView`: the answer queue with time left in each review window, decisions, escalations and the CoS dialog | MX-01, R-06 |
 | `cc view board [--state asleep]` | `MissionBoardView` | MX-02 |
 | `cc view ops` | Tracks, leases, sessions, sweeps | TT-06, PF-05 |
 
