@@ -405,7 +405,8 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 </svg>
 </div>
 <p>The meeting tests three things. First, what each lead delivered against what they committed to. Second, whether that work produced a measured business result against the directive's target. Third, what the lead will focus on next month and next quarter. Leads submit their objectives in whatever form suits their own structure, and the manager accepts or edits them in the meeting.</p>
-<p>A mission can also run in <strong>watcher mode</strong>. In that mode, a lead's team delivers with its own system. The delivery system does not build or test anything. A watcher agent monitors the team's repositories, changes and contributors, and reports progress against the mission's objective in the same form as any other mission.</p>
+<p>A mission can also run in <strong>watcher mode</strong>. In that mode, a lead's team delivers with its own system. The delivery system does not build or test anything. A watcher agent monitors the team's repositories, changes and contributors, and reports progress against the mission's objective in the same form as any other mission. A mission can also start with many builders in delivery mode, be handed over to the lead's team, and then continue in watcher mode without a break in its M2M progress.</p>
+<p>The mappings that hold this together live in a <strong>reference data service</strong> inside the command center. It maps directives to objectives to leads and remits, missions to the objectives and remits they roll up to, and systems to their owning remits. It also holds each lead's registered sources. Every session reads the same versioned reference data, so roll-ups never depend on any one session's memory.</p>
 </div>
 </section>
 

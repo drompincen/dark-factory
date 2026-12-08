@@ -33,6 +33,8 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - Command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work. The DS-CoS and Ops work from scribe signal records, never from raw session content.
 - All communication is a typed, size-capped record. The single writer enforces this.
 - Missions run in delivery mode, where the system does the work, or watcher mode, where a lead's team delivers with its own system and the system only monitors its repositories, changes and contributors.
+- A mission can start in delivery mode, be handed to a lead's team, and continue in watcher mode.
+- A reference data service in the command center, shared across sessions and versioned, holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and the sources registered for each lead. Atlas holds the dated records that refer to those mappings.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 
 ## Conventions

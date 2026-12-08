@@ -62,6 +62,7 @@ These are summarised from REQUIREMENTS.md §1.
 - **G-08.** Sessions rotate on a cadence and hand over through a distilled record with a read-back check. Lane managers control the lifecycle as set out in SESSIONS.md.
 - **G-07.** Communication guardrails: every message between agents, and from agents to people, is a typed, size-capped record. Code enforces the cap at the single writer, and an oversized or raw message is rejected so that its sender distils it.
 - **I-08.** Missions run in delivery mode, where the system does the work, or in watcher mode, where a lead's team delivers with its own system and the system only monitors repositories, changes and contributors to report progress.
+- **I-09, RD-01.** A mission can start in delivery mode and be handed over to a lead's team in watcher mode. A reference data service in the command center holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and lead sources. It is versioned and shared across sessions.
 - **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
 
 ## 5. Deliverable 1: `architecture/PRINCIPLES.md`
@@ -107,12 +108,13 @@ Use these sections in this order:
    - question router
    - timer service
    - progress adapters
+   - reference data service
    - ranking and flag engine
    - evidence store
    - notification and digest service
 
    For each container, give its responsibility, its data and its interfaces, and say who may write to it.
-5. **Data model.** Define the core entities and their relationships: directive, objective, commitment, mission (with kind and finish line), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity, either Atlas, Compass, the delivery record or the evidence store.
+5. **Data model.** Define the core entities and their relationships: directive, objective, commitment, mission (with kind and finish line), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity: reference data, Atlas, Compass, the delivery record or the evidence store. Reference data owns the identities and mappings (RD-01). Atlas owns the dated records that refer to them.
 6. **Key flows.** Draw a sequence diagram for each, with a short narrative:
    - (a) a directive becomes objectives, which become missions;
    - (b) one mission lap on the track, including revert, lesson and stop rules;
@@ -125,6 +127,8 @@ Use these sections in this order:
    - (i) a scribe publishes a signal record, and the DS-CoS or Ops drills down by request;
    - (j) a weekly Ops rotation, handed over to the next Ops session with a read-back check;
    - (k) a builder's daily rotation within a mission;
+   - (m) a mission that starts in delivery mode with many builders, is handed over to a lead's team, and continues in watcher mode with unbroken M2M progress (I-09);
+   - (n) a change to reference data, for example a new objective accepted in M2M, propagating to every session and to roll-ups (RD-03, RD-04);
    - (l) a watcher-mode mission: its sources are registered in Atlas, the watcher monitors changes, publishes a signal record and posts progress items, and the M2M agent includes them.
 7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
 8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
@@ -156,7 +160,7 @@ The deliverables are accepted when all of the following hold:
 1. Every requirement in REQUIREMENTS.md traces to at least one principle and to at least one container or flow.
 2. No Settled premise is contradicted anywhere.
 3. Every container has one stated owner for each kind of write.
-4. The twelve key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
+4. The fourteen key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
 5. The manager's landing page can answer the three questions in Q-04 using only data the design says it holds.
 6. Open questions are listed, not decided.
 7. Both documents can be read without the conversation history that produced them.

@@ -50,7 +50,7 @@ Every agent acts through the CLI service, the single signed writer (C-02). Each 
 
 | Role | Accountable for | Decides | Does not |
 |---|---|---|---|
-| **Manager (David)** | Directives and their targets and ranks. Steering the leads. | Directives, quarterly ranks, acceptance of leads' objectives, rights tables, NNs, escalations from leads, disagreement with CoS proposals | Approve individual releases; that is the remit lead's job. Enter work item by item. |
+| **Manager (David)** | Directives and their targets and ranks, kept in reference data. Steering the leads. | Directives, quarterly ranks, acceptance of leads' objectives, rights tables, NNs, escalations from leads, disagreement with CoS proposals | Approve individual releases; that is the remit lead's job. Enter work item by item. |
 | **Remit lead** | Progress and business outcomes in the remit. Releases. | Release or send back on the evidence pack. Confirm a mission's finish line and topic list. Propose objectives. Decisions within the rights table. | Push to the track or edit criteria mid-mission without the change being logged in the pack. |
 | **Delegate** | Covering the remit lead during absence | The remit lead's decisions, within the same rights table | Change the rights table |
 
@@ -158,6 +158,19 @@ A mission's crew depends on its mode (I-08). A **delivery** mission has the full
 |---|---|
 | Responsibilities | Publish the mission's **signal record**: fixed schema, size cap, written when the state changes. It is the only mission content the DS-CoS and Ops read. Answer drill-down requests from the command center agents with targeted, bounded summaries. Filter noise out of the crew's context. Record each lap, failure, lesson and decision in the delivery record. Propose updates to Compass from technical decisions; the librarian scribe maintains Compass. Post mission results to Atlas through code, for the M2M agent. |
 | Must not | Write to Atlas management fields (targets, commitments, ranks). Report the mission's own activity as organisational progress. |
+
+### Handover from delivery to watcher mode (I-09)
+
+When a mission moves from the delivery system to a lead's team, the mission owner writes a human-readable mission handover for that team. It covers:
+
+- the current state
+- the finish line and how it is proven
+- the open items
+- the do-not-redo list
+- the risks
+- pointers to the code, proofs and evidence
+
+The remit lead records the mode switch in reference data. The mission owner then ends its crew sessions and starts the watcher, or Ops starts it if no owner remains. The M2M agent continues reporting on the same mission ID without a break.
 
 ### Watcher (watcher-mode missions only)
 
