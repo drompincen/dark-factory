@@ -51,7 +51,7 @@ Every agent acts through the CLI service, the single signed writer (C-02). Each 
 | Role | Accountable for | Decides | Does not |
 |---|---|---|---|
 | **Manager (David)** | Directives and their targets and ranks, kept in reference data. The **business outcome definition** of each directive (RD-06): what the business is buying, its metric, baseline, target, horizon and source. Steering the leads. | Gives instructions and drops files through the CoS tab dialog (to the DS-CoS, Ops and the M2M agent) and through the mission board (to each mission owner) (MX-01, MX-02). Directives and their outcome definitions, quarterly ranks, acceptance of leads' objectives and their contributing outcome definitions, rights tables, NNs, escalations from leads, disagreement with CoS proposals | Approve individual releases; that is the remit lead's job. Enter work item by item. |
-| **Remit lead** | Progress and business outcomes in the remit. Releases. | Release or send back on the evidence pack. Confirm a mission's finish line and topic list. Propose objectives, each with a contributing outcome definition: metric, baseline, target, measurement window, expected effect on the directive outcome, and a registered source (RD-06, RD-08). Decisions within the rights table. | Push to the track or edit criteria mid-mission without the change being logged in the pack. |
+| **Remit lead** | Progress and business outcomes in the remit. Releases. Does not use the command center: works in its own delivery system and is reached through its own channels or in M2M (P-13). | Release or send back on the evidence pack. Confirm a mission's finish line and topic list. Propose objectives, each with a contributing outcome definition: metric, baseline, target, measurement window, expected effect on the directive outcome, and a registered source (RD-06, RD-08). Decisions within the rights table. | Push to the track or edit criteria mid-mission without the change being logged in the pack. |
 | **Delegate** | Covering the remit lead during absence | The remit lead's decisions, within the same rights table | Change the rights table |
 
 ## Command center agents
@@ -110,11 +110,11 @@ Every agent acts through the CLI service, the single signed writer (C-02). Each 
 
 ### Comms agent
 
-**Purpose:** turn the signal into digests for people who do not use the pages.
+**Purpose:** turn the signal into digests for the manager, and carry lead-facing items to the leads, who do not use the command center (P-13).
 
 | Aspect | Detail |
 |---|---|
-| Responsibilities | Daily and weekly digests of the exceptions the M2M agent and the DS-CoS have already ranked. Everything below the exception threshold goes into the digest, not onto the pages. |
+| Responsibilities | Daily and weekly digests for the manager of the exceptions the M2M agent and the DS-CoS have already ranked. Everything below the exception threshold goes into the digest, not onto the pages. Deliver lead-facing items (evidence packs, requests for confirmation, review-window notices) into each lead's own channel, and bring the lead's answer back as a record with its source (O-13). |
 | Must not | Re-rank items, add its own judgment of importance, or report activity as progress. |
 
 ## Mission crew (one per mission)
