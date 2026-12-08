@@ -95,6 +95,20 @@ These measures use all sources described in item 0, not only delivery-system mis
 
 For every kind except journey change, the existing journeys act as a regression guard: their outcomes must remain unchanged. Change the challenge rule in §9 from "names a journey outcome" to "names its directive or objective and a finish line appropriate to its kind". M2M counts a non-journey mission as delivered when its finish line is met, and labels it by kind. The manager can then see how effort splits between changing journeys and improving the systems underneath them.
 
+### 8. Two repositories: Compass and Atlas
+
+**Concern (David).** In practice there are two repositories. **Compass** is shared with the team and holds how to build. **Atlas** holds the administrative record: M2M, lead progress, and the mapping of objectives to directives.
+
+**Current state.** v0.4 places Atlas inside L4 Compass, as "the Brain: principles, designs, past decisions" (§2). It lists the scribe as the agent that updates Atlas from decisions (§8). The design has no home for directives' targets, lead objectives, commitments or M2M history, which are the data items 0 to 6 depend on.
+
+**Proposed change.**
+
+- **Compass (shared with the team and all agents):** principles, designs, technical decisions, the rulebook and dotfile checks, flow maps, and remit pages on how to build. Agents read it before building. Changes to principles go through the owners already named for them.
+- **Atlas (management record):** directives with targets and ranks, each lead's objectives and how they map to directives, commitments agreed in M2M, progress and business results read from the leads' own sources (item 0), the running-in-place flags, and the decision log for directives, rights and non-negotiables.
+- **Access:** the manager and the remit leads write Atlas. Agents write to it only through code, by posting progress and results against objectives. Agents read the agreed focus from Atlas for the challenge step.
+- **The command center** draws its management views (Today, portfolio, lead briefs, M2M, GPS) from Atlas, and its delivery views (Sessions, Ops, proof status) from the delivery record.
+- **Correct §2 and §8** so that "Atlas" refers to the management repository, and the build knowledge sits under Compass.
+
 ## Recommendation
 
 Give the manager one home page, generated from the record by rule, with three bands:

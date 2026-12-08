@@ -186,8 +186,8 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <p>Each layer rests on the one below it. The real systems sit at the bottom, and each has its own interface and its own data. There is no single monolith and no single user interface.</p>
 <div class="fig">
 <svg viewBox="0 0 720 300" role="img" aria-label="Six stacked layers from L0 the systems to L5 the command center.">
-  <g class="a-rise" style="--d:1500ms"><rect class="boxa" x="40" y="10" width="640" height="40" rx="4"/><text x="58" y="35" class="tb">L5 Command center</text><text x="300" y="35" class="t2">missions, directives, the tabs, M2M and GPS</text></g>
-  <g class="a-rise" style="--d:1200ms"><rect class="box" x="40" y="58" width="640" height="40" rx="4"/><text x="58" y="83" class="tb">L4 Compass</text><text x="300" y="83" class="t2">north star, Atlas (principles, decisions), rulebook</text></g>
+  <g class="a-rise" style="--d:1500ms"><rect class="boxa" x="40" y="10" width="640" height="40" rx="4"/><text x="58" y="35" class="tb">L5 Command center</text><text x="300" y="35" class="t2">tabs and views, backed by Atlas: objectives, M2M</text></g>
+  <g class="a-rise" style="--d:1200ms"><rect class="box" x="40" y="58" width="640" height="40" rx="4"/><text x="58" y="83" class="tb">L4 Compass</text><text x="300" y="83" class="t2">how to build: principles, designs, rulebook (shared)</text></g>
   <g class="a-rise" style="--d:900ms"><rect class="box" x="40" y="106" width="640" height="40" rx="4"/><text x="58" y="131" class="tb">L3 Journeys</text><text x="300" y="131" class="t2">human journeys, features, observed outcomes</text></g>
   <g class="a-rise" style="--d:600ms"><rect class="box" x="40" y="154" width="640" height="40" rx="4"/><text x="58" y="179" class="tb">L2 Proof ladder</text><text x="300" y="179" class="t2">spotlight, test track, hidden holdout, evidence pack</text></g>
   <g class="a-rise" style="--d:300ms"><rect class="box" x="40" y="202" width="640" height="40" rx="4"/><text x="58" y="227" class="tb">L1 Work fabric</text><text x="300" y="227" class="t2">git as queue and record; keep or revert to last green</text></g>
@@ -195,6 +195,9 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 </svg>
 <p class="cap">The layers assemble from the systems upward. The command center reads everything below it and changes nothing on its own.</p>
 </div>
+<p class="kicker">Two knowledge repositories <span class="tag review">In review</span></p>
+<p>The knowledge sits in two repositories with different readers. <strong>Compass</strong> is shared with the whole team and every agent. It says how to build: the principles, designs, technical decisions and rulebook. <strong>Atlas</strong> holds the management record: directives, how each lead's objectives map to them, lead progress and commitments, and M2M. Agents read Compass to build correctly. They also read the agreed focus in Atlas so that their work stays aimed at it. The command center draws its management views from Atlas.</p>
+<p class="note">Design v0.4 treats Atlas as part of Compass, holding principles, designs and past decisions. PR 6 asks for the two to be separated as described here.</p>
 </div>
 </section>
 
@@ -346,7 +349,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <div class="col">
 <p class="kicker">The command center <span class="tag design">Design v0.4</span></p>
 <h2>Five tabs show the state of every mission</h2>
-<p>The command center reads the record and presents it to people. <strong>Sessions</strong> lists every mission and its crew. <strong>CoS</strong> shows decisions and escalations. <strong>Ops</strong> covers leases, environments and incidents. <strong>M2M</strong> (mark to market) shows progress, meaning what moved. <strong>GPS</strong> shows direction: whether each mission is still pointed at its directive. A CLI gives the same views and records each step on the approval path.</p>
+<p>The command center reads the delivery record and Atlas, and presents both to people. <strong>Sessions</strong> lists every mission and its crew. <strong>CoS</strong> shows decisions and escalations. <strong>Ops</strong> covers leases, environments and incidents. <strong>M2M</strong> (mark to market) shows progress, meaning what moved. <strong>GPS</strong> shows direction: whether each mission is still pointed at its directive. A CLI gives the same views and records each step on the approval path.</p>
 <div class="fig">
 <svg viewBox="0 0 720 220" role="img" aria-label="Five tabs, with M2M and GPS highlighted as progress and direction.">
   <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="20" width="128" height="40" rx="4"/><text x="74" y="45" text-anchor="middle" class="tb">Sessions</text></g>
@@ -382,7 +385,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <div class="col">
 <p class="kicker">Working with remit leads <span class="tag review">In review</span></p>
 <h2>The manager steers through remit leads, using mark to market</h2>
-<p>Remit leads are accountable for progress in their areas. Most of that progress comes from their own teams, working in their own trackers, repositories and release processes, not through the delivery system. The proposal therefore reads progress from those sources and maps it to directives and objectives. Only finished work counts: a released change with its observed result, or a non-journey mission that has met its own finish line. Each item is labelled with its source.</p>
+<p>Remit leads are accountable for progress in their areas. Most of that progress comes from their own teams, working in their own trackers, repositories and release processes, not through the delivery system. The proposal therefore reads progress from those sources and maps it to directives and objectives in Atlas, the management repository. Only finished work counts: a released change with its observed result, or a non-journey mission that has met its own finish line. Each item is labelled with its source.</p>
 <div class="fig">
 <svg viewBox="0 0 720 300" role="img" aria-label="Sources from leads' own structures and the delivery system feed progress against directives, which feeds the monthly M2M meeting with five agenda items.">
   <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="20" width="170" height="36" rx="4"/><text x="95" y="43" text-anchor="middle">Leads' trackers</text></g>
@@ -390,7 +393,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
   <g class="a-rise" style="--d:300ms"><rect class="box" x="10" y="108" width="170" height="36" rx="4"/><text x="95" y="131" text-anchor="middle">Business dashboards</text></g>
   <g class="a-rise" style="--d:450ms"><rect class="box" x="10" y="152" width="170" height="36" rx="4"/><text x="95" y="175" text-anchor="middle">Delivery-system missions</text></g>
   <path class="lna a-draw" style="--d:800ms" d="M184 38 C 220 38, 220 104, 250 104 M184 82 H 250 M184 126 H 250 M184 170 C 220 170, 220 126, 250 126"/>
-  <g class="a-pop" style="--d:1300ms"><rect class="boxa" x="254" y="72" width="190" height="80" rx="5"/><text x="349" y="100" text-anchor="middle" class="tb">Progress against</text><text x="349" y="118" text-anchor="middle" class="tb">directives and objectives</text><text x="349" y="138" text-anchor="middle" class="t3">released and observed only</text></g>
+  <g class="a-pop" style="--d:1300ms"><rect class="boxa" x="254" y="72" width="190" height="80" rx="5"/><text x="349" y="100" text-anchor="middle" class="tb">Progress against</text><text x="349" y="118" text-anchor="middle" class="tb">directives and objectives</text><text x="349" y="138" text-anchor="middle" class="t3">finished work only, kept in Atlas</text></g>
   <path class="lna a-draw" style="--d:1700ms" d="M448 112 H 478" marker-end="url(#ah3)"/>
   <g class="a-fade" style="--d:2000ms"><rect class="box" x="482" y="12" width="228" height="200" rx="5"/><text x="496" y="36" class="tb">Monthly M2M meeting</text></g>
   <g class="a-rise" style="--d:2300ms"><text x="496" y="64">1 Delivered</text><text x="600" y="64" class="t3">vs commitment</text></g>
@@ -417,8 +420,8 @@ svg .badt { fill: var(--bad); font-weight: 600; }
   <g class="a-rise" style="--d:0ms"><rect class="boxa" x="10" y="10" width="700" height="40" rx="4"/><text x="26" y="35" class="tb">Manager</text><text x="210" y="35" class="t2">sets directives and targets; steers leads through M2M; decides escalations</text></g>
   <g class="a-rise" style="--d:250ms"><rect class="boxok" x="10" y="58" width="700" height="40" rx="4"/><text x="26" y="83" class="tb">Remit lead</text><text x="210" y="83" class="t2">accountable for progress and outcomes; the only one who releases</text></g>
   <g class="a-rise" style="--d:500ms"><rect class="box" x="10" y="106" width="700" height="40" rx="4"/><text x="26" y="131" class="tb">Agents</text><text x="210" y="131" class="t2">iterate on the test track until the criteria are met; prove it</text></g>
-  <g class="a-rise" style="--d:750ms"><rect class="box" x="10" y="154" width="700" height="40" rx="4"/><text x="26" y="179" class="tb">Record</text><text x="210" y="179" class="t2">every claim, proof, answer and decision; the single source of truth</text></g>
-  <g class="a-rise" style="--d:1000ms"><rect class="box" x="10" y="202" width="700" height="40" rx="4"/><text x="26" y="227" class="tb">Command center</text><text x="210" y="227" class="t2">reads the record; shows progress, direction and what needs a decision</text></g>
+  <g class="a-rise" style="--d:750ms"><rect class="box" x="10" y="154" width="700" height="40" rx="4"/><text x="26" y="179" class="tb">Compass and Atlas</text><text x="210" y="179" class="t2">Compass: how to build, shared. Atlas: directives, objectives, progress, M2M</text></g>
+  <g class="a-rise" style="--d:1000ms"><rect class="box" x="10" y="202" width="700" height="40" rx="4"/><text x="26" y="227" class="tb">Command center</text><text x="210" y="227" class="t2">reads the delivery record and Atlas; shows progress, direction and what needs a decision</text></g>
 </svg>
 </div>
 <p>The design is a <strong>proposal, not yet proven</strong>. Its simulations used rule-based workers and synthetic numbers. The changes marked <span class="tag review">In review</span> are on PR 6. They are waiting on the delivery agents' review and the manager's approval.</p>
