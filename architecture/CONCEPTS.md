@@ -93,9 +93,9 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 |---|---|---|---|
 | **Home** | What needs me today, are we moving, how are the leads | None | M-07 |
 | **GPS** | Read only, per mission and per directive: how work is doing against directives and NNs | None | MX-08, M-10 |
-| **M2M** | The per-lead view: commitments, delivered work, results, who is working on what, track activity | M2M agent | MX-01a, M-04 |
+| **M2M** | The per-lead view: commitments, delivered work, results, who is working on what, track activity, and the weekly report export | M2M agent | MX-01a, M-04, EX-07 |
 | **CoS** | The answer queue (proposals in their review window, with disagree), decisions, escalations, help with directives and leads | DS-CoS, Ops, M2M agent | MX-01, R-06 |
 | **Mission board** | The mission owner view: every mission, active or asleep | Each mission owner | MX-02 |
 | **Ops** | Test track instances and leases, sessions, sweeps, incidents | Through the CoS tab | D§10, TT-06 |
 | **Lead spotlight** | The manager's per-lead working views in DuckDB | None | EX-06 |
-| **Weekly report** | A dated report per lead and for the portfolio | None | EX-05 |
+| **Weekly report** | A dated report per lead and for the portfolio, showing how the lead is doing against each directive. It is exported from the M2M tab to Confluence, Jira, Markdown or PDF for the manager to send to the lead. | Export on the M2M tab | EX-05, EX-07 |
