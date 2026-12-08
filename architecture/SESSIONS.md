@@ -59,6 +59,8 @@ A handover is a typed record under the communication guardrails (G-07). It is di
 
 **Reference tier (pointers only, read on demand):** links to signal records, laps, briefs, decision log entries and Compass pages. No payloads.
 
+**Where scratch goes:** working data that another session will need is written to the command center (P-12), never to local files or side branches; the handover points to it.
+
 **What does not go in a handover:** durable knowledge. Lessons, principles and technical decisions go to Compass. Directives, commitments and progress go to Atlas. The handover carries only in-flight state and points to the rest. This keeps handovers small as the system ages.
 
 **Size scales with role.** The cap on the carry-forward tier is larger for long-cadence, wide-scope roles and smaller for short-cadence, narrow ones. For example, DS-CoS (monthly) is greater than Ops or M2M (weekly), which is greater than mission owner, which is greater than builder (daily). The specific caps are open decision O-07. The cap must leave enough room for the next session to act without re-deriving the state. That is the "remain useful" test in §6.
