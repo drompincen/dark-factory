@@ -85,7 +85,16 @@ Every command has the form `cc <noun> <verb> [<id>] [--flags]`. Nouns are the an
 | `cc mission close <MIS-id> --finish-line-met \| --retire` | Write | Ops, with lead confirmation for the last mission of an objective | | PF-06 |
 | `cc mission mode <MIS-id> --watcher \| --delivery` | Write | Recorded remit lead decision | Hand-over steps per I-09 | I-08, I-09 |
 | `cc sweep run [--scope weekly\|monthly]` / `cc sweep list` | Write / Read | Ops (weekly), DS-CoS (monthly) | Produces proposals, not changes | PF-05 |
-| `cc journey list` / `show <J-id>` | Read | | From Compass | I-07 |
+| `cc journey list [--system] [--remit] [--lead] [--directive] [--mission]` / `show <J-id> [--version]` | Read | | From the Compass index; `show` gives stages, features, observed outcomes, scenarios and observations | I-07, JM-03 |
+| `cc journey coverage [<J-id>] [--directive]` | Read | | Automated share of observed outcomes and scenarios, last full pass | JM-09 |
+| `cc journey propose <J-id> --mission <MIS-id>` | Write (proposal) | Journey-change mission owner | Opens the new map version as a Compass change; stage leads confirm | JM-12 |
+| `cc journey confirm <J-id> --stage <n> --lead <id> --source <ref>` | Write | Ops | Records a stage lead's confirmation received through their own channel (P-13) | JM-05 |
+| `cc segment list` / `show <SEG-id>` | Read | | Shared runs of stages and the journeys using them | JM-01 |
+| `cc scenario list [--journey] [--variant]` / `show <S-id>` | Read | | Visible scenarios only; holdout scenarios show as counts | JM-06 |
+| `cc scenario run <S-id> --track <TT-id>` | Write (evidence) | Checker | Runs the scenario's automated observations; manual ones are listed as gaps | JM-07, JM-11 |
+| `cc observation list [--journey] [--status manual\|assisted\|automated] [--system]` / `show <id>` | Read | | Method, interface, environments, last result | JM-07 |
+| `cc observation link-test <J-id>/OO<n> --repo <id> --path <p> \| --test-id <id>` | Write | Ops | Registers a lead's own test by reference; never edits it | JM-08 |
+| `cc system list` / `show <system>` | Read | | From the Compass system catalogue: interfaces, repositories, features; remit and lead from reference data | JM-13 |
 
 ## 5. Environments and release
 
@@ -96,6 +105,7 @@ Every command has the form `cc <noun> <verb> [<id>] [--flags]`. Nouns are the an
 | `cc track release <TT-id>` / `cc track reallocate <TT-id> --to` | Write | Ops; manager decides conflicts | | TT-02, TT-06 |
 | `cc activity list [--track] [--lead] [--min-confidence]` | Read | | Inferred, with basis and evidence | TT-04 |
 | `cc activity explain <TT-id> <feature>` | Read | | Shows the evidence chain behind one inference | TT-04 |
+| `cc track runbook [<section>]` | Read | | From Compass: topology, reset, seed data sets, deployment, stubs, observation adapters | JM-14 |
 | `cc proof status <MIS-id>` | Read | | v0.4 | D§13 |
 | `cc shot <MIS-id> <journey> <stage> <system>` | Write (evidence) | Checker | v0.4. Does not accept the work | D§13 |
 | `cc evidence show <MIS-id>` | Read | | Acceptance stays with the remit lead | E-01 |

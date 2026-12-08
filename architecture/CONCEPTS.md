@@ -29,7 +29,13 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 |---|---|---|---|---|
 | **Mission** | A unit of work serving one objective in one remit. It has a **kind** (journey change, quality, refactor, documentation, planning), a **mode** (delivery or watcher), a **state** (active, asleep, merged, closed) and a **finish line** suited to its kind. Most missions are asleep at any time. | Reference data | Mission board | I-03, I-08, PF-01 |
 | **Finish line** | The observable result that shows a mission is done. It depends on the mission's kind. | Reference data | Mission board | I-03 |
-| **Journey** | How people use the systems today, stage by stage. Standing context and a regression guard. Not what missions produce. | Compass | Mission board | P-06, I-07 |
+| **Journey** | An end-to-end map of how people use the systems today, stage by stage. Journeys cross systems and remits. The manager owns each journey; each stage's remit lead confirms it. Standing context and a regression guard. Not what missions produce. | Compass, `journeys/J-<nnn>-<slug>/` (index in reference data) | Mission board, GPS | P-06, I-07, JM-01 to JM-05 |
+| **Stage** | One step of a journey on one system, through that system's own interface. | Compass | Mission board | JM-04 |
+| **Segment** | A run of stages shared by several journeys (for example, checkout), defined once and referenced. | Compass | Mission board | JM-01 |
+| **Feature** | A capability owned by one system that serves one or more stages, possibly in several journeys. | Compass (system catalogue) | Mission board | JM-04, JM-13 |
+| **Observed outcome** | What is seen at a stage, bound to the one feature responsible for it. Ground truth. Not to be confused with a directive or objective outcome. | Compass | GPS, evidence pack | JM-04, D§5 |
+| **Scenario** | One concrete run of a journey: variant, seed data, the expected observed outcome at each stage, the NNs it exercises. Visible scenarios are in Compass; holdout scenarios are only in the holdout store. | Compass; holdout store | GPS (counts) | JM-06, T-05 |
+| **Observation** | How an observed outcome is checked: method, interface, environments, automation status (manual, assisted, automated), last result. A lead's own test can be registered as one by reference. | Compass (definition); command center store (runs) | GPS (coverage) | JM-07 to JM-11 |
 | **Delivery mode / watcher mode** | In delivery mode the delivery system does the work on a test track. In watcher mode a lead's team delivers with its own system, and the command center only monitors. A mission can move from one mode to the other. | Reference data | Mission board | I-08, I-09 |
 | **Question** | Something a builder, checker or scribe needs answered before work can continue. It follows a fixed route: the mission owner in scope, then platform ops, then the CoS proposal queue. | Delivery record | Mission board | R-01 |
 | **Answer queue and review window** | The CoS's proposed answers, shown on the CoS tab. Each one is released by code when its review window expires, unless the manager disagrees. Proposals touching a right, an NN or a directive are never released by expiry. | Delivery record | CoS tab | R-01, R-06, P-09 |
@@ -51,6 +57,8 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 | Concept | Meaning | Lives in | IDs |
 |---|---|---|---|
 | **Test track instance** | One of TT1 to TTn, a production-equivalent environment with synthetic data. | Reference data | TT-01 |
+| **Track runbook** | How an instance works: topology, real and stubbed systems, reset to seeded baseline, seed data sets, deployment of a manifest, stubs and their contract checks, observation adapters. Live state (leases, what is deployed) is not here. | Compass | | JM-14 |
+| **System catalogue** | Each system's interfaces, the repositories that build it, how it is built and deployed to a track, and its features. Remit and lead stay in reference data; branch state stays in the command center store. | Compass | | JM-13 |
 | **Lease** | A dated, often long-lived assignment of an instance to a lead, or to a mission. Ops writes it. | Reference data | TT-02 |
 | **Track activity** | Which lead's team is working on which feature in which instance. Inferred by rule from pipeline configuration, Jira development links, commit messages and leases, with evidence and confidence. There is no branch naming convention. Deployment logs take precedence. | Command center store | TT-04, TT-05 |
 | **Spotlight (proof rung)** | One system plus stubs, the first rung of the proof ladder. Not to be confused with the lead spotlight. | Delivery record | T-01 |
@@ -75,7 +83,7 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 | **Reference data** | DuckDB, versioned, never deleted | Identities and mappings: directives, objectives, outcome definitions, leads, remits, roster, systems, sources, missions, instances, leases, Jira mapping rules |
 | **Command center store** | DuckDB, the only shared scratch across sessions | Messages, file drops, resolutions, sessions, checkpoints, conversations, repositories and branches, track activity, the lead spotlight |
 | **Atlas** | Temporal repository of dated records | Commitments, M2M briefs, weekly reports, progress items, outcome measurements, decisions |
-| **Compass** | Static repository | Principles, designs, technical decisions, rulebook, journeys |
+| **Compass** | Static repository | Principles, designs, technical decisions, rulebook, journeys with scenarios and observations, the system catalogue (systems, interfaces, repositories) and the track runbook |
 | **Delivery record and evidence store** | Git and the evidence store | Laps, signal records, evidence packs |
 
 ## 8. Sessions and records

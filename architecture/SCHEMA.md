@@ -206,7 +206,8 @@ CREATE TABLE mission (
   /* versioning columns */);
 
 CREATE TABLE mission_system  (mission_id VARCHAR, system_id VARCHAR, valid_from TIMESTAMP, valid_to TIMESTAMP);
-CREATE TABLE mission_journey (mission_id VARCHAR, journey_ref VARCHAR, relation VARCHAR CHECK (relation IN ('changes','guards')));
+CREATE TABLE mission_journey (mission_id VARCHAR, journey_ref VARCHAR,  -- J-id (§6e)
+                               relation VARCHAR CHECK (relation IN ('changes','guards')));
 ```
 
 ## 4. Command center store (DuckDB DDL)
@@ -538,6 +539,76 @@ CREATE TABLE sync_run (
 -- ext_git_commit (§6a) is filled by the same sync; manual extracts use the same table.
 ```
 
+## 6e. Journeys, scenarios and observations (DuckDB DDL, proposed)
+
+Journey maps, visible scenarios, observation definitions, the system catalogue and the track runbook live in Compass (JM-02, JM-13, JM-14). These tables are the index that code rebuilds from Compass on each Compass change, plus the observation runs, which are live state. Holdout scenario content is never stored here (JM-06).
+
+```sql
+CREATE TYPE scenario_variant   AS ENUM ('happy','alternate','failure','edge');
+CREATE TYPE observation_method AS ENUM ('api','ui_check','shot','query','event');
+CREATE TYPE automation_status  AS ENUM ('manual','assisted','automated');
+
+CREATE TABLE system_repository (        -- imported from the Compass system catalogue (JM-13)
+  system_id VARCHAR NOT NULL, repo_id VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE feature (                  -- F-id, owned by one system
+  id VARCHAR, system_id VARCHAR NOT NULL, name VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE journey (                  -- J-id; index of the Compass map
+  id VARCHAR, title VARCHAR NOT NULL, persona VARCHAR NOT NULL,
+  directive_id VARCHAR, owner VARCHAR NOT NULL DEFAULT 'manager',   -- JM-05
+  compass_ref VARCHAR NOT NULL,          -- folder and commit of the accepted version
+  accepted BOOLEAN NOT NULL,             -- true only when every stage lead has confirmed
+  /* versioning columns */);
+
+CREATE TABLE segment (id VARCHAR, title VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL /* versioning */);
+
+CREATE TABLE journey_stage (
+  journey_id VARCHAR NOT NULL, seq INTEGER NOT NULL,
+  segment_id VARCHAR,                    -- set when the stage comes from a shared segment
+  phase VARCHAR NOT NULL, system_id VARCHAR NOT NULL, interface VARCHAR NOT NULL,
+  feature_id VARCHAR NOT NULL,
+  confirmed_by_lead VARCHAR, confirmed_source VARCHAR,   -- JM-05, P-13
+  /* versioning columns */);
+-- remit and lead of a stage are derived from system_id through reference data, never copied here
+
+CREATE TABLE observed_outcome (         -- 'J-012/OO3'
+  id VARCHAR, journey_id VARCHAR NOT NULL, stage_seq INTEGER NOT NULL,
+  feature_id VARCHAR NOT NULL, statement VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE scenario (                 -- visible scenarios only
+  id VARCHAR, journey_id VARCHAR NOT NULL, variant scenario_variant NOT NULL,
+  seed_set VARCHAR NOT NULL,             -- names a seed data set in the track runbook (JM-14)
+  nn_ids VARCHAR[], compass_ref VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE scenario_expectation (
+  scenario_id VARCHAR NOT NULL, observed_outcome_id VARCHAR NOT NULL,
+  expected VARCHAR NOT NULL);            -- expected value, or 'not reached'
+
+CREATE TABLE holdout_count (journey_id VARCHAR NOT NULL, scenarios INTEGER NOT NULL, as_of TIMESTAMP NOT NULL);
+
+CREATE TABLE observation (
+  id VARCHAR, observed_outcome_id VARCHAR NOT NULL,
+  method observation_method NOT NULL, interface VARCHAR NOT NULL,
+  environments VARCHAR[] NOT NULL,       -- spotlight, test_track, production
+  status automation_status NOT NULL,
+  lead_test_ref VARCHAR,                 -- repo+path or test ID when it is a lead's own test (JM-08)
+  /* versioning columns */);
+
+CREATE TABLE observation_run (          -- command center store; append-only
+  observation_id VARCHAR NOT NULL, scenario_id VARCHAR, track_id VARCHAR,
+  mission_id VARCHAR, ran_at TIMESTAMP NOT NULL,
+  result VARCHAR CHECK (result IN ('pass','fail','not_run')) NOT NULL,
+  evidence_ref VARCHAR NOT NULL);
+
+-- The writer refuses a journey version with an observed outcome that has no observation (JM-07).
+-- Coverage (JM-09) is a view: automated observations / observed outcomes, per journey and directive.
+```
+
 ## 7. Clarifying questions for the owner
 
 | # | Question | Current assumption in this sample |
@@ -559,6 +630,8 @@ CREATE TABLE sync_run (
 | Q15 | Should the roster record how a member's time is split across remits? | Optional percentage; when absent, primary membership only. |
 | Q16 | Can a lead hold more than one instance at a time, and can two leads share one? | A lead may hold several; an instance has one lessee at a time. |
 | Q17 | Do the leads' pipelines follow a branch naming convention? | Resolved 2026-12-08: no. Inference uses pipeline configuration, Jira development links, commit messages and leases, never branch names alone. |
+| Q18 | Who owns a journey that crosses remits? | The manager owns the journey; each system's remit lead confirms their stages (JM-05, O-18). |
+| Q19 | Are shared segments (one definition, many journeys) wanted? | Yes, as an option; a journey may also list its stages directly. |
 
 ## 8. Presentation layer contracts
 
