@@ -15,6 +15,7 @@ Read [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md) first. It defines th
 | Path | What it is | Status |
 |---|---|---|
 | `architecture/CONCEPTS.md` | Anchor concepts: read first | Current |
+| `architecture/CLI.md` | The `cc` command line: self-documenting verbs for every anchor concept | Proposed, in review |
 | `architecture/` | Handoff for the architecture work: brief, requirements, roles, sessions, schema | Current |
 | `command-center/DESIGN.md` | Design v0.4: layers, missions, journeys, roles, loop, routing, tabs, CLI | Baseline. Parts of it are superseded by settled requirements (see REQUIREMENTS.md) |
 | `command-center/command-center.html` | Static page showing the M2M, GPS and CLI specification | Baseline |

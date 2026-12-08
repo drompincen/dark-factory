@@ -1,6 +1,6 @@
 # Anchor concepts
 
-Date: 2026-12-08. Status: **Current.** Read this first. These are the concepts the whole design is built on. Every other document uses these terms with exactly these meanings. Requirements are in [`REQUIREMENTS.md`](REQUIREMENTS.md), contracts in [`SCHEMA.md`](SCHEMA.md), and the relationships are drawn in [`data-model.html`](../data-model.html).
+Date: 2026-12-08. Status: **Current.** Read this first. These are the concepts the whole design is built on. Every other document uses these terms with exactly these meanings. Requirements are in [`REQUIREMENTS.md`](REQUIREMENTS.md), contracts in [`SCHEMA.md`](SCHEMA.md), the `cc` verbs for each concept in [`CLI.md`](CLI.md), and the relationships are drawn in [`data-model.html`](../data-model.html).
 
 The command center is **the manager's tool alone** (P-13). It is implemented in **Java**, strongly typed end to end (MX-09). Its shared state lives in **DuckDB** (P-12).
 
