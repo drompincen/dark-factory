@@ -1,0 +1,156 @@
+# Brief: architecture principles and high-level design
+
+Date: 2026-12-08. Requested by David (owner). Audience: the Claude agent that takes this repository and produces the architecture.
+
+## 1. The task
+
+Produce two documents that together define how to build the command center and the delivery system described in this repository.
+
+1. `architecture/PRINCIPLES.md`: the architecture principles.
+2. `architecture/HLD.md`: the high-level design.
+
+You may also add architecture decision records under `architecture/adr/`, one per significant choice.
+
+Do not edit `command-center/DESIGN.md`, `INDEX.md`, or the files in `questions/` and `reviews/`. They are the inputs. If you find a contradiction in them, record it in the open questions of `HLD.md`.
+
+## 2. What you are designing
+
+There are two cooperating parts.
+
+- **The delivery system.** Agents take missions, iterate on a test track until each mission's finish line is met, and produce an evidence pack. The remit lead releases on that evidence. Questions follow a deterministic routing path.
+- **The command center.** It is the human view of everything. It shows the manager what needs a decision today, whether the remits are making progress towards directives and objectives, and what to cover with each lead. It shows each lead their own view. It reads progress from the leads' own structures as well as from the delivery system.
+
+Supporting stores:
+
+- **Compass:** shared knowledge on how to build.
+- **Atlas:** the management record.
+- **The delivery record:** git, used as queue, lock and record.
+- **The holdout store:** kept separate from everything else.
+
+## 3. Reading order
+
+Read these in order before writing anything.
+
+1. `architecture/REQUIREMENTS.md`. This is the authoritative list, with IDs, sources and status. Its status rules tell you what is binding.
+2. `architecture/ROLES.md`. This defines every human and agent role: its inputs, outputs, decision rights, limits, and the context-discipline rule. It is binding.
+3. `command-center/DESIGN.md`. This is design v0.4, the baseline concept: layers, roles, the loop, routing, tabs and the CLI.
+4. `questions/2026-12-08-manager-usability-feedback.md`. These are the owner's concerns (items 0 to 8) and the proposed mechanisms.
+5. `reviews/2026-12-07-delivery-system-assessment.md`. These are the review findings, which the delivery agent has agreed.
+6. `questions/2026-12-07-open-questions.md` and `questions/2026-12-07-answers.md`. These cover question matching and remit-lead decision rights.
+7. `command-center-explainer.html`. This is the narrative of the whole system. Open it in a browser.
+8. `INDEX.md`. This covers the simulation results and the known failures G-11, G-12, G-13 and K20.
+9. For operational detail, read the unmerged v0.3.1 branch: `git fetch origin add-proof-driven-delivery-system`, then `git show origin/add-proof-driven-delivery-system:<path>`. The most useful files are:
+   - `delivery-system/proof-driven-delivery-system.txt`: tiers, manifest, cadence, roles, metrics and rollout phases.
+   - `delivery-system/manual/COORDINATE.txt`: git coordination at scale.
+   - `delivery-system/script-instructions/dq-tool.md`: the specification of the coordination tool.
+   - `delivery-system/manual/CONCEPTS.txt`.
+
+   v0.3.1 predates David's premises. Where it conflicts with a Settled requirement, the requirement wins.
+
+## 4. Binding premises (do not design around them)
+
+These are summarised from REQUIREMENTS.md §1.
+
+- **P-01.** The remit lead is accountable for a remit, and nothing reaches production without the remit lead's release.
+- **P-02, P-03.** Agents work only on the test track, iterate until the finish line is met, and push to the track with no human gate. Isolation is a property of the track.
+- **P-04, P-05.** The manager steers through the leads in M2M, covering delivered work, business outcomes and focus. Progress is read mainly from the leads' own structures, never inferred from the delivery system's local codebase.
+- **P-06.** Missions have kinds: journey change, quality, refactor, documentation and planning. Each kind has its own finish line. Journeys are standing context and a regression guard, not mission output.
+- **P-07.** There are two repositories. Compass holds how to build and is shared. Atlas is the management record.
+- **P-08, P-09.** Release decisions are deterministic code. Silence never changes rights, non-negotiables or directives.
+- **P-11, G-05, G-06.** The command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work, as described in ROLES.md. The DS-CoS and Ops consume scribe signal records, never raw session content.
+- **G-07.** Communication guardrails: every message between agents, and from agents to people, is a typed, size-capped record. Code enforces the cap at the single writer, and an oversized or raw message is rejected so that its sender distils it.
+- **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
+
+## 5. Deliverable 1: `architecture/PRINCIPLES.md`
+
+Write 15 to 25 principles. Use this structure for each one:
+
+```
+### AP-nn  <short imperative title>
+Statement:     one sentence.
+Rationale:     why it matters for this system (two to four sentences).
+Implications:  what designers and builders must and must not do (bullets).
+Traces to:     requirement IDs from REQUIREMENTS.md.
+```
+
+Group the principles under these headings. You may rename a heading if it reads better.
+
+- **Intent and accountability.** For example: the remit lead releases; decisions are taken in the owner's own words; work is traced to directives.
+- **Proof and evidence.** For example: proof is the bottleneck; ground truth is observed through interfaces; the evidence is fixed once accepted.
+- **Autonomy on the track.** For example: no human gates on the track; isolation by construction; agents cannot move the criteria; iteration is bounded.
+- **Determinism and explainability.** For example: rules release, models draft; every rank and flag shows its rule.
+- **Progress from the organisation, not the codebase.** For example: read the leads' sources; count outcomes, not activity; show where progress came from.
+- **Knowledge.** For example: Compass and Atlas are separate; the record is append-only; lessons become checks.
+- **Integration and operability.** For example: integration only through APIs and events; a single writer; the system must work at the scale of many concurrent missions.
+
+Every Settled requirement and every Agreed requirement must trace to at least one principle. End the document with a traceability table that maps requirement IDs to principle IDs.
+
+## 6. Deliverable 2: `architecture/HLD.md`
+
+Use these sections in this order:
+
+1. **Purpose and scope.** Say what is in scope and what is out of scope. The real L0 systems are out of scope. Adapters to them are in scope.
+2. **Stakeholders and their questions.** Cover the manager, remit leads, delegates, the platform and harness team, and the agent roles. For each, state the questions the system must answer for them, taken from FB and M-07.
+3. **System context.** A C4 level 1 diagram showing people, the command center and delivery system, the leads' own tools (trackers, repositories, release records, dashboards), the L0 systems, Compass and Atlas.
+4. **Containers.** A C4 level 2 diagram. At least these:
+   - command center web UI and CLI
+   - command center API, the single signed writer
+   - Atlas
+   - Compass
+   - delivery record (git)
+   - mission orchestrator (the loop engine)
+   - test-track platform (leases, reset, manifest deploy, stubs)
+   - holdout service
+   - question router
+   - timer service
+   - progress adapters
+   - ranking and flag engine
+   - evidence store
+   - notification and digest service
+
+   For each container, give its responsibility, its data and its interfaces, and say who may write to it.
+5. **Data model.** Define the core entities and their relationships: directive, objective, commitment, mission (with kind and finish line), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity, either Atlas, Compass, the delivery record or the evidence store.
+6. **Key flows.** Draw a sequence diagram for each, with a short narrative:
+   - (a) a directive becomes objectives, which become missions;
+   - (b) one mission lap on the track, including revert, lesson and stop rules;
+   - (c) question routing, including a wrong-match flag and a revoke;
+   - (d) the evidence pack, then the remit lead's release, then the rollout guardrails;
+   - (e) progress ingest from a lead's tracker and repository, with attribution;
+   - (f) the M2M cycle: brief generation, the meeting, commitments recorded, and focus read by agents;
+   - (g) building the "Decide today" page and its ranking;
+   - (h) a running-in-place flag;
+   - (i) a scribe publishes a signal record, and the DS-CoS or Ops drills down by request.
+7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
+8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
+9. **Quality attributes.** Explain how the design meets Q-01 to Q-07, including the scaling approach for concurrent missions.
+10. **Deployment view.** Show the logical environments: track, spotlight, holdout, command center and stores. Do not choose a cloud vendor unless the inputs require one.
+11. **Adoption path.** Give pilot scope, gates, kill criteria and the baseline comparison (Q-07). Explain how autonomy widens as evidence accumulates.
+12. **Risks and mitigations.** Include the ones the inputs already name: criteria gaming, holdout leakage, track drift, stale briefs (G-13), wrong matches (G-12), and record edits (K20).
+13. **Traceability matrix.** Map each requirement ID to the containers and flows that satisfy it. Every requirement must appear.
+14. **Open questions.** Include O-01 to O-06 from REQUIREMENTS.md and any contradictions you found. Do not resolve owner decisions yourself.
+
+Draw diagrams in Mermaid inside the markdown. Keep each diagram readable on one screen.
+
+## 7. Rules for the work
+
+- **Formats.** Use markdown, text and HTML only. Add no shell, Python or other executable scripts, as the design itself requires (D header, V031 v0.3.1).
+- **Writing style.** Write for senior readers: plain, precise prose; no sales language; no filler. Prefer tables and diagrams to long prose. Define each term once and use it the same way afterwards. The glossary terms are in D§3, D§4, D§8 and REQUIREMENTS.md.
+- **Status honesty.** Label anything that rests on an Owner concern or Agreed item, rather than on a Settled or Baseline one, so the reader can see what is still under review. Do not present simulated results as proven.
+- **Do not reintroduce removed assumptions.** Specifically:
+  - Missions are not required to change a journey.
+  - There is no human gate before a push to the test track.
+  - Progress is not computed from delivery-system activity alone.
+  - Atlas is not part of Compass.
+- **Branching.** Work on a new branch from the current feature branch (`add-2026-12-07-answers-and-assessment`, PR 6) or from main once PR 6 is merged. Open a PR, and put a summary in its description of how each Settled requirement is honoured.
+
+## 8. Acceptance criteria
+
+The deliverables are accepted when all of the following hold:
+
+1. Every requirement in REQUIREMENTS.md traces to at least one principle and to at least one container or flow.
+2. No Settled premise is contradicted anywhere.
+3. Every container has one stated owner for each kind of write.
+4. The nine key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
+5. The manager's landing page can answer the three questions in Q-04 using only data the design says it holds.
+6. Open questions are listed, not decided.
+7. Both documents can be read without the conversation history that produced them.

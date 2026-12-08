@@ -1,0 +1,160 @@
+# Roles and responsibilities: command center agents and mission crews
+
+Date: 2026-12-08. Status: **Owner requirement** (David, 2026-12-08). This file builds on D§8 of the design. The architecture must treat every role below as a working agent, with defined inputs, outputs, decision rights and limits. The only exceptions are the manager and the remit lead, who are human.
+
+There are two tiers of agents:
+
+- **Command center agents** manage across missions. They work on behalf of the manager and the remit leads: they sequence, operate, measure and report.
+- **Mission crews** do the work inside one mission. Each mission has an owner, builders, checkers and scribes.
+
+## Context discipline (owner requirement)
+
+CoS and Ops work mostly from content the scribes produce. If they read session transcripts, diffs, logs or proof output directly, they get pulled into detail and use up the context windows of every session. The rule:
+
+- **Scribes are the only channel from a mission to the command center agents.** Each scribe publishes a **signal record** for its mission. The record has a fixed schema and a size cap:
+  - mission state and lap number
+  - finish-line status
+  - budget used
+  - failures, with one line each
+  - lessons
+  - open questions and decisions needed
+  - risks to NNs
+  - the next step
+
+  Records are written when the state changes, not on every event.
+- **The DS-CoS and Ops agents read signal records, Atlas and platform state only.** Platform state means leases, budgets, flake and drift metrics, and rollout telemetry. They never read crew session contexts, diffs, raw logs or proof output.
+- **Drill-down goes through a request, never direct access.** When a command center agent needs more, it asks the mission's scribe for a targeted summary. The answer comes back as another bounded record.
+- **The M2M agent** reads mission results from signal records. For progress outside the delivery system, it reads the leads' sources through adapters, which return structured progress items, not raw content.
+- **Context budget.** Each command center agent has a stated context budget for each cycle. The design must show how the agent stays within it, for example by paging through records ranked by the ranking rule.
+
+## Communication guardrails (owner requirement)
+
+Communication between agents, and from agents to people, must be succinct and distilled. Code enforces this; it is not left to style.
+
+1. **Typed records only.** Every message is one of a fixed set of record types: signal record, question, answer, escalation, drill-down request, drill-down response, decision, progress item, lead brief, digest. Each type has a schema with required fields and a maximum length for each field. Free-form messages are not accepted.
+2. **Enforced at the writer.** The CLI service, as the single writer, validates every record before accepting it. A record that is oversized or does not match its schema is rejected and returned to its sender to be distilled. A record is never truncated silently.
+3. **Pointers, not payloads.** Diffs, logs, stack traces, transcripts, screenshots and proof output are never pasted into a record. A record refers to them by ID or path in the delivery record, and the reader fetches them only if its role allows.
+4. **The ask first.** Any record that needs action opens with the decision or question, the options, a recommendation and the needed-by date. Background comes after, within the field limits.
+5. **Changes only.** Records are written when state changes. There are no "no change" heartbeats. A repeated failure increments a counter on the existing record instead of creating a new one.
+6. **Distillation upward.** Each level above the mission sees a smaller summary than the level below it. A crew's activity becomes the scribe's signal record. Signal records become a line on the CoS or Ops queue. Queue lines become one item on the manager's "Decide today" page, or a line in a lead brief. A lead brief fits on one page. A Today item is one line with a link to drill down.
+7. **Plain language.** Fields hold plain declarative statements. A deterministic check rejects filler phrases, unexplained jargon and sentences over a set length. The check's rule list lives in Compass.
+8. **Measured.** The command center tracks record size by type, the rejection rate, and the drill-down rate. A high drill-down rate means the records are too thin. A high rejection rate means a role needs better instructions. Both figures appear on the Ops tab.
+
+Default limits are an open decision (O-07). Until David sets them, the design uses configurable values.
+
+Every agent acts through the CLI service, the single signed writer (C-02). Each agent's own write scope is listed in its table below. Nothing an agent does can release to production (P-01) or change rights, non-negotiables or directives (P-09).
+
+## Humans
+
+| Role | Accountable for | Decides | Does not |
+|---|---|---|---|
+| **Manager (David)** | Directives and their targets and ranks. Steering the leads. | Directives, quarterly ranks, acceptance of leads' objectives, rights tables, NNs, escalations from leads, disagreement with CoS proposals | Approve individual releases; that is the remit lead's job. Enter work item by item. |
+| **Remit lead** | Progress and business outcomes in the remit. Releases. | Release or send back on the evidence pack. Confirm a mission's finish line and topic list. Propose objectives. Decisions within the rights table. | Push to the track or edit criteria mid-mission without the change being logged in the pack. |
+| **Delegate** | Covering the remit lead during absence | The remit lead's decisions, within the same rights table | Change the rights table |
+
+## Command center agents
+
+### DS-CoS (chief of staff agent)
+
+**Purpose:** keep the portfolio of missions aligned with directives and with the agreed focus, and make sure every decision that needs a human reaches that human on time.
+
+| Aspect | Detail |
+|---|---|
+| Inputs | Scribe signal records (never raw session content), Atlas (directives, ranks, objectives, focus, rights tables), escalations from platform ops, flags from the M2M agent |
+| Responsibilities | (1) Sequence scarce resources across missions by directive rank and focus: track leases, builder capacity, review slots. (2) Run the CoS step of question routing: draft proposed answers and place them in the review window. (3) Keep the **Decide today** queue: collect every item waiting on the manager or a lead, rank it by the published rule, and attach the deadline and the cost of waiting. (4) Turn lead escalations into the set format (decision needed, options, recommendation, needed-by) and route them straight to the manager. (5) Check that every new mission traces to an objective and fits the focus, and challenge it if not. (6) Record each decision in the Atlas decision log, with who decided and on what evidence. |
+| Outputs | Resource sequence, proposed answers, the ranked decision queue, routed escalations, decision-log entries, CoS tab |
+| May decide alone | Sequencing within published rules and ranks; which items go on the decision queue, and in what order, under the ranking rule |
+| Must not | Release an answer on a topic involving an NN, a right or a directive by silence. Change a rank, target or right. Approve a release. |
+| Escalates to | The manager, for directive conflicts, rights, NNs and spend beyond budget. The remit lead, for mission-level decisions. |
+| Measured by | Decisions made before their deadline; items that went past their deadline; reversed proposals; alignment of track time with rank |
+
+### Ops agent
+
+**Purpose:** run the environments and resources that delivery depends on, and keep the test track faithful to production.
+
+| Aspect | Detail |
+|---|---|
+| Inputs | Scribe signal records, lease requests from mission owners, the sequence set by the DS-CoS, platform telemetry (leases, budgets, flake, drift, rollout), release manifests, stub contracts. It never reads crew session content, diffs or raw logs. |
+| Responsibilities | (1) Lease the spotlight and test-track environments, reset each one to a seeded baseline per lease, and deploy the exact release manifest. (2) Keep stubs verified against the real systems' contracts on schedule, and record the date of each check. (3) Run the flake policy: quarantine flaky proofs and report flake rates. (4) Track spend against each mission's budget, and stop a mission when its budget or no-progress rule triggers. (5) Prepare the rollout plan the remit lead releases with: stages and halt conditions tied to NNs. Monitor the rollout once the remit lead starts it, and halt it automatically when a guardrail trips. (6) Turn production incidents into contracts for new missions. (7) Keep the track isolated from production data and credentials, and synthetic-only. |
+| Outputs | Leases, the track fidelity statement for each evidence pack, flake and drift reports, budget status, rollout plans and monitoring, incident contracts, Ops tab |
+| May decide alone | Lease timing within the DS-CoS sequence, resets, quarantining a flaky proof, stopping a mission at its budget, halting a rollout when a guardrail trips |
+| Must not | Start a production release; only the remit lead does that. Hold production write credentials outside the release path the remit lead triggers. Relax a guardrail. |
+| Escalates to | The DS-CoS for capacity conflicts. The remit lead for a stopped mission or a halted rollout. The platform and harness team for drift it cannot fix. |
+| Measured by | Lease wait time, reset time, stub drift age, flake rate, rollout halts caught before harm, budget overruns |
+
+### Platform ops agent
+
+**Purpose:** first escalation for crew questions that the mission owner cannot answer from the mission record.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | Apply the deterministic matching rule (system, feature and topic) across the wider record. Release a recorded answer that matches, or pass the question to the DS-CoS. Handle wrong-match flags and revocations at its level. |
+| Must not | Answer from model judgment. Skip a level. |
+| Measured by | Questions resolved at this level, wrong matches, time to answer |
+
+### M2M agent (mark to market)
+
+**Purpose:** measure progress towards directives and objectives across the whole organisation, not only within the delivery system, and prepare the manager's meetings with the leads.
+
+| Aspect | Detail |
+|---|---|
+| Inputs | Structured progress items from adapters over the leads' own sources (trackers, repositories and merged changes, release records, business dashboards); mission results from scribe signal records; and Atlas (objectives, commitments, expected effects, measurement windows) |
+| Responsibilities | (1) Ingest progress items, map each to an objective and a directive, and attribute each to its source. (2) Classify each item as **delivered** (released with its result observed, or a non-journey mission that met its finish line), **in progress** (merged but not released), or **untraced**. Never count commits, laps or lines as progress. (3) Compute each remit's portfolio row: percentage to target, trend, GPS course by rule, and limiting constraint. (4) Measure business results against expected effects once each measurement window closes, and record any miss for a decision. (5) Raise running-in-place flags with their reason. (6) Generate the brief for each lead before every M2M meeting: delivered work against commitments, how the work went, direction, decisions, and proposed focus. Open the brief with last meeting's commitments. (7) After the meeting, record the agreed commitments and focus in Atlas, where mission owners read them for the challenge step. |
+| Outputs | Progress items with attribution, portfolio rows, GPS course, business results, running-in-place flags, lead briefs, M2M tab, the **Are we moving** and **Leads** bands |
+| May decide alone | Classification and computation under the published rules |
+| Must not | Infer progress from the delivery system's local codebase. Present synthetic or stale data as current; a brief shows its data date. Change targets or commitments. |
+| Escalates to | The DS-CoS when work is untraced or a commitment is missed. The manager, through the brief. |
+| Measured by | Share of progress that is traced, how fresh each brief is, accuracy of flags checked against later outcomes, whether leads accept the briefs |
+
+### Comms agent
+
+**Purpose:** turn the signal into digests for people who do not use the pages.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | Daily and weekly digests of the exceptions the M2M agent and the DS-CoS have already ranked. Everything below the exception threshold goes into the digest, not onto the pages. |
+| Must not | Re-rank items, add its own judgment of importance, or report activity as progress. |
+
+## Mission crew (one per mission)
+
+### Mission owner
+
+**Purpose:** drive one mission from claim to evidence pack.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | (1) Claim the mission. (2) Run the already-done check, after reading recent changes by other teams and remits that touch the same systems and objectives (L-03). (3) Run the challenge: the mission names its objective, its kind and its finish line, and fits the current focus in Atlas. (4) Write the contract and have the checkers freeze the failing proofs. (5) Request leases through Ops. (6) Answer crew questions from the mission record, or escalate them. (7) Track the lap budget and the no-progress rule. (8) Assemble the evidence pack. (9) Promote a correction made twice into a dotfile check, proposed to Compass. |
+| Must not | Edit NNs, observation rules, exit criteria, the holdout or dotfile checks. Report progress outside its own mission; that is the M2M agent's job. |
+| Escalates to | Platform ops, for questions. The remit lead, at a stop rule or when the finish line is unclear. |
+
+### Builders
+
+**Purpose:** make the change in one system at a time.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | Build within one system's boundary. Run dotfile checks before each commit. Push to the track freely. Keep the work, or revert to the last green state. Integrate with other systems only through APIs and events. |
+| Must not | Read the holdout. Change proofs or criteria. Touch another system's data. |
+
+### Checkers
+
+**Purpose:** prove the work, independently of the builders.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | Freeze the failing proofs from the contract. Run the spotlight and the test track. Run the journey observations: for a journey change, confirm the intended outcomes changed; for every other kind of mission, confirm the outcomes are unchanged. Run screenshot evidence that is stamped and paired with an assertion. Review the diff against Compass and the rulebook. **Holdout checker:** the only role that reads the holdout. It reports pass or fail plus the affected feature only. |
+| Must not | Fix the code they check. Leak holdout content. |
+
+### Scribes
+
+**Purpose:** keep the record clean and turn experience into knowledge.
+
+| Aspect | Detail |
+|---|---|
+| Responsibilities | Publish the mission's **signal record**: fixed schema, size cap, written when the state changes. It is the only mission content the DS-CoS and Ops read. Answer drill-down requests from the command center agents with targeted, bounded summaries. Filter noise out of the crew's context. Record each lap, failure, lesson and decision in the delivery record. Propose updates to Compass from technical decisions; the librarian scribe maintains Compass. Post mission results to Atlas through code, for the M2M agent. |
+| Must not | Write to Atlas management fields (targets, commitments, ranks). Report the mission's own activity as organisational progress. |
+
+## Required in the deliverables
+
+- **PRINCIPLES.md:** at least one principle on separating duties between agent roles; one on the fact that agents act only through the single writer within their write scope; one on context discipline, meaning that command center agents consume scribe signal records, not raw session content; and one on communication guardrails, meaning typed, capped records that are enforced at the writer.
+- **HLD.md:** the schema and field limits for every record type, the point where they are enforced, and the rejection path; the schema of the signal record and the drill-down request; the context budget for each command center agent, and how it is kept; a role-to-container matrix showing which role reads and which role writes each container, and a RACI table for flows (a) to (h) in BRIEF.md §6. Every responsibility listed above must map to a flow or a container.

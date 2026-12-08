@@ -1,0 +1,158 @@
+# Consolidated requirements: command center and delivery system
+
+Date: 2026-12-08. This file gathers in one place every requirement that the architecture principles and the high-level design must satisfy. Each requirement has an ID, a statement, a source and a status. Use the IDs for traceability.
+
+## Status values
+
+| Status | Meaning | How to treat it |
+|---|---|---|
+| **Settled** | Stated by David, the owner, as a premise of the system | Binding. Do not challenge, weaken or design around it. |
+| **Baseline** | In design v0.4 (`command-center/DESIGN.md`) and not contradicted by a settled premise | Binding unless a settled requirement overrides it. |
+| **Agreed** | Proposed in the 2026-12-07 review and accepted by the delivery agent | Design for it. |
+| **Owner concern** | A concern David raised on 2026-12-08. The proposed fix is under review. | The concern is binding. The specific mechanism is a recommendation you may improve. |
+| **Open** | A decision only David can make | Do not decide it. Design so that the value is configurable, and list it under open questions. |
+
+## Sources
+
+| Key | Source |
+|---|---|
+| D | `command-center/DESIGN.md`, design v0.4 (section numbers given as D§n) |
+| IDX | `INDEX.md` (simulation results, draft proposals) |
+| Q5 | `questions/2026-12-07-open-questions.md` |
+| ANS | `questions/2026-12-07-answers.md` |
+| REV | `reviews/2026-12-07-delivery-system-assessment.md` (finding numbers given as REV#n) |
+| FB | `questions/2026-12-08-manager-usability-feedback.md` (item numbers given as FB#n) |
+| V031 | Branch `add-proof-driven-delivery-system`, v0.3.1 detail. Read with `git show origin/add-proof-driven-delivery-system:<path>` |
+
+---
+
+## 1. Settled premises
+
+| ID | Requirement | Source |
+|---|---|---|
+| P-01 | The remit lead (remit owner) is the accountable human for a remit. Nothing reaches production unless the remit lead releases it. | David, 2026-12-08 thread; REV overall |
+| P-02 | Agents work only on the test track and iterate there until the mission's finish line is met. | David |
+| P-03 | Agents push to the test track without waiting for a human. The track exists for experimentation, and a human gate before a push adds delay without reducing risk. Isolation is a property of the track, not a human approval. | David |
+| P-04 | The manager steers through the remit leads. The M2M (mark to market) meeting with each lead covers three things: what was delivered, whether it produced good business outcomes, and what to focus on this month and this quarter. | David |
+| P-05 | Progress comes mostly from the leads and their teams, who work in their own structures: trackers, repositories, release processes and dashboards. The system must not infer progress from the delivery system's local codebase or activity. | David; FB#0 |
+| P-06 | Missions need not change a journey. A mission can change a journey, improve quality or tests, refactor, write documentation, or plan. Journeys are standing context, not mission output. | David; FB#7 |
+| P-07 | Knowledge is held in two repositories. **Compass** is shared with the team and holds how to build. **Atlas** is the management record: M2M, lead progress, and the mapping of objectives to directives. | David; FB#8 |
+| P-08 | Release of answers and approvals is decided by deterministic code applying recorded rules, not by model judgment. A model may draft wording only. | David, 2026-12-03; D§11 |
+| P-09 | Silence never changes a lead's rights, a non-negotiable or a directive. Those change only in David's own words. | ANS Q5 |
+| P-11 | Command center agents, the DS-CoS and Ops above all, consume scribe output rather than raw session content, so that they stay out of the weeds and do not use up context windows across sessions. | David, 2026-12-08 |
+| P-10 | The real systems are separate. They integrate only through APIs and events, and every check looks through each system's own interface. There is no monolith and no single UI. | D§2, NN-2 |
+
+## 2. Intent and Atlas
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| I-01 | A directive has a metric, a target, a horizon, a rank and an owning lead. The manager resets them quarterly. | REV#15 | Agreed |
+| I-02 | Leads propose objectives for each period, in whatever form suits their own structure. Each objective names the directive it serves, its target and its expected business effect. The manager accepts or edits them in M2M, and the accepted objectives become tracked commitments. | FB#5 | Owner concern |
+| I-03 | A mission serves one objective, has one accountable remit lead, has a kind (journey change, quality, refactor, documentation or planning) and has a finish line appropriate to its kind. | FB#7, D§3 | Owner concern |
+| I-04 | Non-negotiables apply to every mission and are checked at every rung. | D§3 | Baseline |
+| I-05 | Atlas holds directives, objectives and their mapping, commitments, progress and business results, running-in-place flags, and the decision log for directives, rights and non-negotiables. Compass holds principles, designs, technical decisions, the rulebook and dotfile checks, and flow maps. | FB#8 | Owner concern |
+| I-06 | The manager and the leads write Atlas. Agents write to Atlas only through code, by posting progress and results against objectives, and they read the agreed focus from it. | FB#8 | Owner concern |
+| I-07 | Journeys follow David's definition: persona, scenario, objective, and stages. Each stage names the system and interface, the feature and the observable outcome. | D§4 | Baseline |
+
+## 3. Delivery loop
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| L-01 | A lap runs claim, then the already-done check, then challenge, then a contract with frozen failing proofs, then build, spotlight, test track, hidden holdout and the evidence pack. A failure reverts to the last green state and records a lesson. A correction made twice becomes a dotfile check. | D§9 | Baseline |
+| L-02 | The challenge step passes a mission only if it names its objective and a finish line suited to its kind, and it fits the current agreed focus in Atlas. It does not require a journey outcome. | FB#7, REV#14 | Owner concern |
+| L-03 | Before the already-done check or any report, the mission owner and scribe read changes by other team members and other remits that touch the same systems and objectives. | FB#0 | Owner concern |
+| L-04 | Each mission has a budget in compute, laps and track hours, and a no-progress rule. When either is reached, iteration stops and the mission is escalated to the remit lead with a diagnosis. | REV#3 | Agreed |
+| L-05 | NNs, observation rules, exit criteria, the holdout and dotfile checks are read-only to the mission crew. A criteria change that an agent proposes is logged and listed in the evidence pack. | REV#2 | Agreed |
+| L-06 | For every kind except journey change, every journey outcome must remain unchanged, which makes the journeys a regression guard. | FB#7 | Owner concern |
+
+## 4. Test track and proof
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| T-01 | The proof ladder has two tracks. The spotlight runs one system plus stubs, and the test track runs every system the change touches. | D§7 | Baseline |
+| T-02 | The unit that is proven, released and reverted is a versioned release manifest, which records the commit of every system the change touches. | REV#1, V031 | Agreed |
+| T-03 | Configuration and schema are production-equivalent. The track resets to a seeded synthetic baseline on every lease. Stubs are verified against the real systems' contracts on a schedule, and the last verification date is recorded. | REV#1 | Agreed |
+| T-04 | Flaky proofs are quarantined, and a pass on re-run never counts as green. | REV#1 | Agreed |
+| T-05 | The holdout is stored separately with its own credentials. Its feedback is limited to pass or fail plus the feature. Scenarios are rotated once disclosed, and every access is logged. A role outside the mission crew writes it. | REV#2, REV#8 | Agreed |
+| T-06 | The track is isolated from production networks, data and credentials, and uses synthetic data only. Secret and dependency scanning run as dotfile checks. Text from issues and data is treated as untrusted input. | REV#8 | Agreed |
+| T-07 | Visual evidence (PNG shots) is stamped with the manifest, the data seed and a timestamp, and is paired with an assertion read from the system's own interface. | REV#4, ANS Q3 | Agreed |
+
+## 5. Evidence and release
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| E-01 | The evidence pack contains the release manifest; the finish line as met (observed journey outcomes for a journey change; the kind's own finish line plus unchanged journeys otherwise); the holdout pass rate and freshness; the track fidelity statement; what the proofs do not cover; each irreversible effect and how it is undone; the lap history, including changed proofs; and the cost. | REV#4 | Agreed |
+| E-02 | The record is append-only. The pack cannot be altered after acceptance. Only the manifest that the remit lead accepted can be released. | REV#4 | Agreed |
+| E-03 | The pack proposes rollout guardrails for the remit lead's release (staged exposure, and halt conditions tied to NNs) and states the residual risk. | REV#12 | Agreed |
+
+## 6. Question routing
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| R-01 | Questions follow a fixed path: queue, then the mission owner (in scope), then platform ops, then the CoS proposal queue, then the review window. No level is skipped. Released answers are written back. | D§11 | Baseline |
+| R-02 | A recorded answer closes a question only when system, feature and topic all match. Topic lists are generated by code from the mission record (journeys and features, or kind, systems and finish line), and the remit lead confirms them. | Q5 A1, ANS Q1 | Agreed |
+| R-03 | An agent can flag a wrong match, which moves the question up one level. A revoke action withdraws a bad answer and reopens every question and check derived from it. A flag never stops track work. | ANS Q2, REV#5 | Agreed |
+| R-04 | Answers released by silence on an NN, exit-criteria, spend or decision-rights topic are flagged and listed in the evidence pack. | REV#5 | Agreed |
+| R-05 | Lead escalations go directly to the manager, are never released by silence, and use a set format: decision needed, options, recommendation, needed-by date. | REV#17, Q5 B | Agreed |
+
+## 7. Progress, M2M and the manager's view
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| M-01 | Adapters read progress from each lead's own sources (trackers, repositories and merged changes, release records, business dashboards), as listed in Atlas, and map it to objectives and directives. Leads do not have to change how they work. | FB#0 | Owner concern |
+| M-02 | Work counts as delivered only when it has been released with its result observed, or, for a non-journey mission, when it has met its own finish line. Merged but unreleased work is in progress. Commits, laps and lines of code are never progress. | FB#0, REV#13 | Owner concern |
+| M-03 | Each movement in progress shows its source: the delivery system, a lead's team, or an outside change. | FB#0 | Owner concern |
+| M-04 | M2M shows, per lead: commitments against delivered work; flow (lead time, items released); first-pass rate; spend against budget; the limiting constraint; and business results for earlier releases against expected effect and target. | REV#13, REV#19 | Agreed |
+| M-05 | Journey-change missions and lead objectives state an expected effect on the directive's metric and a measurement window. A miss triggers a recorded decision: iterate, revise the directive's hypothesis, or retire the line of work. | REV#19 | Agreed |
+| M-06 | A brief is generated per lead before each M2M meeting. It covers: (1) delivered work; (2) how the work was done; (3) direction; (4) decisions needed; and (5) focus. It opens with the last meeting's commitments and their status. Commitments agreed in the meeting are recorded in Atlas. | REV, FB#4 | Owner concern |
+| M-07 | The manager has one landing page with three bands. **Decide today** lists only the items that need the manager, ranked, each with a deadline and the cost of waiting. **Are we moving** shows a portfolio row per remit (target, percentage to target, trend, course, constraint, running-in-place flag). **Leads** shows commitments made against commitments delivered, business results and the next brief. The existing tabs become drill-downs. | FB#1, FB#2, FB#4 | Owner concern |
+| M-08 | Ranking is by a deterministic rule that is visible on the page, for example directive rank × gap to target × urgency. Pages show exceptions only: an NN at risk, drift, a missed commitment, a block older than N days, or a decision due. Everything else goes to the digest. | FB#3 | Owner concern |
+| M-09 | A running-in-place flag is raised per remit, with its reason. Triggers: spend or laps rise while outcomes stay flat; reverts recur; the same failure repeats; or the business metric stays flat against target. The flag uses all sources. | FB#6 | Owner concern |
+| M-10 | The GPS course (on course, drifting or blocked) is computed by rule. The rule traces every piece of work to an objective and every objective to a directive, and flags untraced or off-focus work above a threshold. | REV#16 | Agreed |
+| M-11 | Each system is assigned to one owning remit. A change that crosses remits needs a recorded contract between the leads, and conflicts go to the manager. | REV#18 | Agreed |
+
+## 8. Roles and decision rights
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| G-01 | Roles: the manager (David); remit leads (human); and agents for DS-CoS, ops, platform ops, comms, mission owner, builders, checkers and scribes. The manager's role and decision classes are defined explicitly. PC9 is corrected to match. | D§8, REV#6 | Agreed |
+| G-02 | Each lead has a rights table that sorts decisions into three classes: lead-alone, inform, and sign-off. The lead writes the first table, and David signs it off at the first M2M. After that, only David's words change it. Inform-only decisions take effect at once and are reviewed at the next M2M. | ANS Q6, Q9 | Agreed |
+| G-03 | Each remit lead has a named delegate, a cap on the number of missions, and a measured "waiting on the remit lead" constraint. | REV#6 | Agreed |
+| G-04 | A human platform and harness team owns the tracks, stubs, holdout infrastructure and agent role definitions, and is accountable for track fidelity. | REV#11, V031 | Agreed |
+| G-05 | The DS-CoS, Ops, platform ops, M2M and comms agents do real work, with defined inputs, outputs, decision rights, limits and measures. Each mission has an owner, builders, checkers and scribes with defined duties. See `architecture/ROLES.md`. | David, 2026-12-08 | Settled |
+| G-07 | Communication guardrails. Every message is a typed record with field limits, validated by the single writer. Oversized or raw content is rejected so the sender distils it. Records carry pointers, not payloads. Any record that needs action leads with the ask. Records are written only when state changes. Content is distilled at each level going up. A deterministic plain-language check applies. Size, rejection rate and drill-down rate are measured. See ROLES.md. | David, 2026-12-08 | Settled |
+| G-06 | Context discipline. The DS-CoS and Ops work from scribe signal records, which have a fixed schema and a size cap, together with Atlas and platform state. They never read crew session content, diffs or raw logs. Drill-down is by request to the mission's scribe. Each command center agent has a stated context budget. | David, 2026-12-08 | Settled |
+
+## 9. Coordination and the command center platform
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| C-01 | Git is the queue, lock and record for delivery work, with keep-or-revert to the last green state. Coordination rules apply: no force-push, one file per question, a generated board, and no pipelines triggered by coordination pushes. | D§2, V031 COORDINATE, REV#10 | Agreed |
+| C-02 | A single signed writer, the CLI service, performs state changes. A timer service runs review windows. | REV#10 | Agreed |
+| C-03 | Every CLI command stays on the approval path. No command skips a level, overrides a disagreement or releases an unapproved answer. | D§11, D§13 | Baseline |
+| C-04 | Command center views are generated by code from the record. Management views come from Atlas, and delivery views (Sessions, Ops, proof status) come from the delivery record. | FB#8, Q5 A | Agreed |
+
+## 10. Quality attributes
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| Q-01 | **Auditability:** every claim, proof, answer, decision and release is recorded append-only, with who or what made it and when. | REV#4, REV#5 | Agreed |
+| Q-02 | **Scale:** many concurrent missions across remits, with hundreds of agent sessions. v0.3.1 planned for 300 to 600. Load-test before a pilot. | V031, REV#10 | Agreed |
+| Q-03 | **Cost:** a budget per mission, and cost reported per proven item and per objective. | REV#3, REV#7 | Agreed |
+| Q-04 | **Usability:** the manager answers the questions "what needs me today", "are we moving" and "what do I cover with each lead" from one page, without the CLI. | FB overall | Owner concern |
+| Q-05 | **Explainability:** every ranking, flag and course state shows the rule and the data behind it. | FB#3 | Owner concern |
+| Q-06 | **Security:** no production credentials for agents; untrusted input handling; least privilege per role; holdout separation. | REV#8 | Agreed |
+| Q-08 | **Context economy:** the context use of command center agents stays bounded as the number of missions grows. It scales with the number of signal records, not with the size of sessions. | G-06 | Settled |
+| Q-07 | **Adoption:** a pilot on one low-risk objective, excluding payments, with gates counted in proven items, kill criteria and a conventional baseline. | REV#7 | Agreed |
+
+## 11. Open decisions (David only)
+
+| ID | Decision |
+|---|---|
+| O-01 | Length of the review window (D§11). |
+| O-02 | Spend limit per lead and per mission, and the rights categories (Q5 B7). |
+| O-03 | Whether technical decisions belong in Compass and management decisions in Atlas, as assumed in FB#8. |
+| O-04 | Ranking weights and exception thresholds (M-08, M-09, M-10). |
+| O-05 | Default rollout stages and harm budget for releases (E-03). |
+| O-06 | First pilot objective and remit (Q-07). |
+| O-07 | Default size limits for each record type and field, the sentence-length limit, and the list of filler phrases (G-07). |
