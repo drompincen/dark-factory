@@ -42,6 +42,8 @@ Communication between agents, and from agents to people, must be succinct and di
 
 Default limits are an open decision (O-07). Until David sets them, the design uses configurable values.
 
+Session lifecycle and handover for all of these roles is defined in [`SESSIONS.md`](SESSIONS.md).
+
 Every agent acts through the CLI service, the single signed writer (C-02). Each agent's own write scope is listed in its table below. Nothing an agent does can release to production (P-01) or change rights, non-negotiables or directives (P-09).
 
 ## Humans

@@ -36,7 +36,7 @@ Date: 2026-12-08. This file gathers in one place every requirement that the arch
 | P-04 | The manager steers through the remit leads. The M2M (mark to market) meeting with each lead covers three things: what was delivered, whether it produced good business outcomes, and what to focus on this month and this quarter. | David |
 | P-05 | Progress comes mostly from the leads and their teams, who work in their own structures: trackers, repositories, release processes and dashboards. The system must not infer progress from the delivery system's local codebase or activity. | David; FB#0 |
 | P-06 | Missions need not change a journey. A mission can change a journey, improve quality or tests, refactor, write documentation, or plan. Journeys are standing context, not mission output. | David; FB#7 |
-| P-07 | Knowledge is held in two repositories. **Compass** is shared with the team and holds how to build. **Atlas** is the management record: M2M, lead progress, and the mapping of objectives to directives. | David; FB#8 |
+| P-07 | Knowledge is held in two repositories. **Compass** is shared with the team, holds how to build, and is static: principles, designs, technical decisions and the rulebook, which change slowly and are versioned. **Atlas** is the management record and is temporal: M2M, lead progress, commitments and the mapping of objectives to directives, all dated and organised by period. Technical decisions are kept in Compass. | David; FB#8 |
 | P-08 | Release of answers and approvals is decided by deterministic code applying recorded rules, not by model judgment. A model may draft wording only. | David, 2026-12-03; D§11 |
 | P-09 | Silence never changes a lead's rights, a non-negotiable or a directive. Those change only in David's own words. | ANS Q5 |
 | P-11 | Command center agents, the DS-CoS and Ops above all, consume scribe output rather than raw session content, so that they stay out of the weeds and do not use up context windows across sessions. | David, 2026-12-08 |
@@ -121,6 +121,7 @@ Date: 2026-12-08. This file gathers in one place every requirement that the arch
 | G-04 | A human platform and harness team owns the tracks, stubs, holdout infrastructure and agent role definitions, and is accountable for track fidelity. | REV#11, V031 | Agreed |
 | G-05 | The DS-CoS, Ops, platform ops, M2M and comms agents do real work, with defined inputs, outputs, decision rights, limits and measures. Each mission has an owner, builders, checkers and scribes with defined duties. See `architecture/ROLES.md`. | David, 2026-12-08 | Settled |
 | G-07 | Communication guardrails. Every message is a typed record with field limits, validated by the single writer. Oversized or raw content is rejected so the sender distils it. Records carry pointers, not payloads. Any record that needs action leads with the ask. Records are written only when state changes. Content is distilled at each level going up. A deterministic plain-language check applies. Size, rejection rate and drill-down rate are measured. See ROLES.md. | David, 2026-12-08 | Settled |
+| G-08 | Session lifecycle and handover. Sessions rotate on a cadence: DS-CoS monthly, Ops weekly, M2M weekly, builders daily. They also rotate at a context threshold. Lane managers create, pause, resume and end sessions: the mission owner for its own builders, checkers and scribes; Ops for M2M, mission owners and the DS-CoS; the DS-CoS for Ops. Handover uses a distilled two-tier record, a read-back check, a bounded overlap and a recovery path. See `architecture/SESSIONS.md`. | David, 2026-12-08 | Settled |
 | G-06 | Context discipline. The DS-CoS and Ops work from scribe signal records, which have a fixed schema and a size cap, together with Atlas and platform state. They never read crew session content, diffs or raw logs. Drill-down is by request to the mission's scribe. Each command center agent has a stated context budget. | David, 2026-12-08 | Settled |
 
 ## 9. Coordination and the command center platform
@@ -151,8 +152,9 @@ Date: 2026-12-08. This file gathers in one place every requirement that the arch
 |---|---|
 | O-01 | Length of the review window (D§11). |
 | O-02 | Spend limit per lead and per mission, and the rights categories (Q5 B7). |
-| O-03 | Whether technical decisions belong in Compass and management decisions in Atlas, as assumed in FB#8. |
+| O-03 | Resolved on 2026-12-08: technical decisions are kept in Compass (P-07). |
 | O-04 | Ranking weights and exception thresholds (M-08, M-09, M-10). |
 | O-05 | Default rollout stages and harm budget for releases (E-03). |
 | O-06 | First pilot objective and remit (Q-07). |
+| O-08 | Rotation cadences for roles David has not specified, and context thresholds (SESSIONS.md §2). |
 | O-07 | Default size limits for each record type and field, the sentence-length limit, and the list of filler phrases (G-07). |

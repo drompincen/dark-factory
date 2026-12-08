@@ -32,14 +32,15 @@ Supporting stores:
 Read these in order before writing anything.
 
 1. `architecture/REQUIREMENTS.md`. This is the authoritative list, with IDs, sources and status. Its status rules tell you what is binding.
-2. `architecture/ROLES.md`. This defines every human and agent role: its inputs, outputs, decision rights, limits, and the context-discipline rule. It is binding.
-3. `command-center/DESIGN.md`. This is design v0.4, the baseline concept: layers, roles, the loop, routing, tabs and the CLI.
-4. `questions/2026-12-08-manager-usability-feedback.md`. These are the owner's concerns (items 0 to 8) and the proposed mechanisms.
-5. `reviews/2026-12-07-delivery-system-assessment.md`. These are the review findings, which the delivery agent has agreed.
-6. `questions/2026-12-07-open-questions.md` and `questions/2026-12-07-answers.md`. These cover question matching and remit-lead decision rights.
-7. `command-center-explainer.html`. This is the narrative of the whole system. Open it in a browser.
-8. `INDEX.md`. This covers the simulation results and the known failures G-11, G-12, G-13 and K20.
-9. For operational detail, read the unmerged v0.3.1 branch: `git fetch origin add-proof-driven-delivery-system`, then `git show origin/add-proof-driven-delivery-system:<path>`. The most useful files are:
+2. `architecture/SESSIONS.md`. This covers the session lifecycle and the handover protocol, and it is binding.
+3. `architecture/ROLES.md`. This defines every human and agent role: its inputs, outputs, decision rights, limits, and the context-discipline rule. It is binding.
+4. `command-center/DESIGN.md`. This is design v0.4, the baseline concept: layers, roles, the loop, routing, tabs and the CLI.
+5. `questions/2026-12-08-manager-usability-feedback.md`. These are the owner's concerns (items 0 to 8) and the proposed mechanisms.
+6. `reviews/2026-12-07-delivery-system-assessment.md`. These are the review findings, which the delivery agent has agreed.
+7. `questions/2026-12-07-open-questions.md` and `questions/2026-12-07-answers.md`. These cover question matching and remit-lead decision rights.
+8. `command-center-explainer.html`. This is the narrative of the whole system. Open it in a browser.
+9. `INDEX.md`. This covers the simulation results and the known failures G-11, G-12, G-13 and K20.
+10. For operational detail, read the unmerged v0.3.1 branch: `git fetch origin add-proof-driven-delivery-system`, then `git show origin/add-proof-driven-delivery-system:<path>`. The most useful files are:
    - `delivery-system/proof-driven-delivery-system.txt`: tiers, manifest, cadence, roles, metrics and rollout phases.
    - `delivery-system/manual/COORDINATE.txt`: git coordination at scale.
    - `delivery-system/script-instructions/dq-tool.md`: the specification of the coordination tool.
@@ -55,9 +56,10 @@ These are summarised from REQUIREMENTS.md §1.
 - **P-02, P-03.** Agents work only on the test track, iterate until the finish line is met, and push to the track with no human gate. Isolation is a property of the track.
 - **P-04, P-05.** The manager steers through the leads in M2M, covering delivered work, business outcomes and focus. Progress is read mainly from the leads' own structures, never inferred from the delivery system's local codebase.
 - **P-06.** Missions have kinds: journey change, quality, refactor, documentation and planning. Each kind has its own finish line. Journeys are standing context and a regression guard, not mission output.
-- **P-07.** There are two repositories. Compass holds how to build and is shared. Atlas is the management record.
+- **P-07.** There are two repositories. Compass is static: it holds how to build, including technical decisions, and is shared. Atlas is temporal: it holds the dated, period-based management record.
 - **P-08, P-09.** Release decisions are deterministic code. Silence never changes rights, non-negotiables or directives.
 - **P-11, G-05, G-06.** The command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work, as described in ROLES.md. The DS-CoS and Ops consume scribe signal records, never raw session content.
+- **G-08.** Sessions rotate on a cadence and hand over through a distilled record with a read-back check. Lane managers control the lifecycle as set out in SESSIONS.md.
 - **G-07.** Communication guardrails: every message between agents, and from agents to people, is a typed, size-capped record. Code enforces the cap at the single writer, and an oversized or raw message is rejected so that its sender distils it.
 - **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
 
@@ -119,7 +121,9 @@ Use these sections in this order:
    - (f) the M2M cycle: brief generation, the meeting, commitments recorded, and focus read by agents;
    - (g) building the "Decide today" page and its ranking;
    - (h) a running-in-place flag;
-   - (i) a scribe publishes a signal record, and the DS-CoS or Ops drills down by request.
+   - (i) a scribe publishes a signal record, and the DS-CoS or Ops drills down by request;
+   - (j) a weekly Ops rotation, handed over to the next Ops session with a read-back check;
+   - (k) a builder's daily rotation within a mission.
 7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
 8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
 9. **Quality attributes.** Explain how the design meets Q-01 to Q-07, including the scaling approach for concurrent missions.
@@ -150,7 +154,7 @@ The deliverables are accepted when all of the following hold:
 1. Every requirement in REQUIREMENTS.md traces to at least one principle and to at least one container or flow.
 2. No Settled premise is contradicted anywhere.
 3. Every container has one stated owner for each kind of write.
-4. The nine key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
+4. The eleven key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
 5. The manager's landing page can answer the three questions in Q-04 using only data the design says it holds.
 6. Open questions are listed, not decided.
 7. Both documents can be read without the conversation history that produced them.

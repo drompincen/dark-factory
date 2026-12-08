@@ -104,6 +104,7 @@ For every kind except journey change, the existing journeys act as a regression 
 **Proposed change.**
 
 - **Compass (shared with the team and all agents):** principles, designs, technical decisions, the rulebook and dotfile checks, flow maps, and remit pages on how to build. Agents read it before building. Changes to principles go through the owners already named for them.
+- **Character:** Compass is static, versioned and slow-changing. Atlas is temporal, with every entry dated and organised by period. Technical decisions are kept in Compass, as David confirmed on 2026-12-08.
 - **Atlas (management record):** directives with targets and ranks, each lead's objectives and how they map to directives, commitments agreed in M2M, progress and business results read from the leads' own sources (item 0), the running-in-place flags, and the decision log for directives, rights and non-negotiables.
 - **Access:** the manager and the remit leads write Atlas. Agents write to it only through code, by posting progress and results against objectives. Agents read the agreed focus from Atlas for the challenge step.
 - **The command center** draws its management views (Today, portfolio, lead briefs, M2M, GPS) from Atlas, and its delivery views (Sessions, Ops, proof status) from the delivery record.
