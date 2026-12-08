@@ -21,6 +21,8 @@ A step-by-step written walkthrough of the same model, in the form of a short con
 
 ## Command center
 
+An animated, step-by-step explainer of the command center and how the delivery system works: **[View it](https://drompincen.github.io/dark-factory/command-center-explainer.html)** (source: [`command-center-explainer.html`](command-center-explainer.html), self-contained). It covers the layers, intent and journeys, the test-track loop, the proof ladder and the remit lead's release, question routing, the command center tabs, and how the manager works with remit leads. Items marked "In review" are proposals on the delivery-system review branch, not yet approved. Navigate with Next and Back, the arrow keys, or by swiping; steps can be linked as `#step-N`.
+
 Design v0.4 of the delivery system with a command center: [`command-center/DESIGN.md`](command-center/DESIGN.md). Static page for the M2M progress tab, the GPS direction tab, and the CLI specification: [`command-center/command-center.html`](command-center/command-center.html).
 
 ## The Five Levels
