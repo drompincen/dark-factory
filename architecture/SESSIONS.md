@@ -85,7 +85,7 @@ Most missions are asleep at any time (PF-01). An asleep mission has no live sess
 | Merge | DS-CoS or Ops proposes; decided under PF-04 and PF-06 | The survivor's owner writes a merged checkpoint that takes in the absorbed missions' open items, finish-line criteria, do-not-redo entries and risks. Absorbed missions are marked merged; they are not woken. |
 | Close | As for merge | A final checkpoint is kept as the closing record. |
 
-Resuming never replays an old session. It always starts a fresh session from the checkpoint, as for a handover.
+When a session ends, hands over or is checkpointed, the conversation is ingested (CV-01), except for holdout checker sessions. Resuming never replays an old session. It always starts a fresh session from the checkpoint, as for a handover.
 
 ## 6. Measuring continuity
 

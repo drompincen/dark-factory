@@ -87,6 +87,16 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | PF-08 | **Sleep rule.** A mission with no lap, signal record or progress item for the idle threshold is put to sleep by its mission owner, or by Ops if it has no owner: the crew writes a checkpoint and its sessions end. Wake triggers are a resolved request (PF-02), a dependency from an active mission, a change in a registered source (for watcher missions), a scheduled re-check, or a sweep decision. Asleep missions appear on no page; they appear in the digest and in the sweep. | PF-01, G-08 | Owner concern |
 | PF-09 | **Portfolio measures.** Ops and the DS-CoS report missions by state, the resume-to-create ratio, duplicates found after creation, median time asleep, merges reversed, and resolution time from request to the first action. | PF-02, PF-05 | Owner concern |
 
+## 2c. Conversation ingestion
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| CV-01 | The command center includes a **conversation ingestion service**. It ingests conversations so that prior ones can be found easily: the manager's and leads' requests to command center agents, agent sessions when they end or hand over, and the handover, checkpoint and resolution records that go with them. Each conversation is indexed by date, participants, role, and the reference-data IDs it concerns (directive, objective, remit, mission, system). It also gets a short distilled summary. The ingested conversations and their index are stored in **DuckDB** (David, 2026-12-08; a technical decision, recorded in Compass). | David, 2026-12-08 | Settled |
+| CV-02 | **Search.** People and agents can search by text, by meaning and by reference-data ID. They can also follow links from a mission, an objective or a decision to the conversations behind it. A result returns the distilled summary and a pointer. The full transcript is opened only on request. | CV-01 | Owner concern |
+| CV-03 | **Used in resolution.** When resolving a request (PF-02), the DS-CoS and Ops search prior conversations together with the mission registry. This is how they find the earlier discussion, the decision and the asleep mission that a new request refers to. The match evidence cites the conversations found. | CV-01, PF-03 | Owner concern |
+| CV-04 | **Context discipline holds.** Command center agents receive summaries and pointers, not transcripts (P-11). A drill-down into a transcript is a bounded request, answered like a scribe drill-down. Summaries are typed and size-capped records under G-07. | P-11, G-07 | Owner concern |
+| CV-05 | **Boundaries.** Holdout checker sessions are never ingested into the shared index; they go only to the holdout service (SESSIONS.md §3). Ingestion redacts credentials and secrets. Access follows the rights table: a lead sees their own remit's conversations and anything shared with them; the manager sees all. Conversations are never deleted, only retired, so old records still resolve. | T-05, P-10 | Owner concern |
+
 ## 3. Delivery loop
 
 | ID | Requirement | Source | Status |
@@ -192,4 +202,5 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | O-08 | Rotation cadences for roles David has not specified, and context thresholds (SESSIONS.md §2). |
 | O-07 | Default size limits for each record type and field, the sentence-length limit, and the list of filler phrases (G-07). |
 | O-09 | Outcome definitions (RD-06 to RD-10): the minimum acceptable attribution method, and whether a lead's recorded judgement is acceptable where no holdback or staged exposure is possible; the default measurement window per mission kind; and how a directive outcome is handled when its objectives sit in more than one remit. |
+| O-11 | Conversation ingestion (CV-01 to CV-05): which external channels are ingested beyond command center conversations (for example chat or email with leads), and the retention period for full transcripts. |
 | O-10 | Mission portfolio (PF-01 to PF-09): the idle threshold before sleep; the match confidence below which the DS-CoS or Ops asks the requester instead of choosing; and the age after which an asleep mission is proposed for closure. |
