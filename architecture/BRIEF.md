@@ -31,6 +31,7 @@ Supporting stores:
 
 Read these in order before writing anything.
 
+0. `architecture/CONCEPTS.md`. These are the anchor concepts and their exact meanings. Use these terms as defined, and make each concept evident in PRINCIPLES.md and HLD.md.
 1. `architecture/REQUIREMENTS.md`. This is the authoritative list, with IDs, sources and status. Its status rules tell you what is binding.
 2. `architecture/SESSIONS.md`. This covers the session lifecycle and the handover protocol, and it is binding.
 3. `architecture/ROLES.md`. This defines every human and agent role: its inputs, outputs, decision rights, limits, and the context-discipline rule. It is binding.
@@ -64,8 +65,11 @@ These are summarised from REQUIREMENTS.md §1.
 - **I-08.** Missions run in delivery mode, where the system does the work, or in watcher mode, where a lead's team delivers with its own system and the system only monitors repositories, changes and contributors to report progress.
 - **I-09, RD-01.** A mission can start in delivery mode and be handed over to a lead's team in watcher mode. A reference data service in the command center holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and lead sources. It is versioned and shared across sessions.
 - **RD-06.** Reference data also holds an outcome definition for every directive (the business outcome) and every objective (the contributing outcome): metric, baseline, target, horizon, measurement window, expected effect, source and attribution method. Definitions live in reference data; dated measured values live in Atlas.
-- **PF-01, PF-02, PF-05.** There will be hundreds of missions, most of them asleep. When asked to do something, the DS-CoS and Ops resolve the request against existing missions first: resume, add, merge, and create only when nothing matches. They also sweep asleep and idle missions, using scribe output, M2M and GPS, and propose merges and closures. The design must keep the cost of an asleep mission to storage and the cost of resolution to the registry index and checkpoints.
+- **PF-01, PF-02, PF-05.** There will be hundreds of missions, most of them asleep. The manager tells Ops to create missions, and asks the DS-CoS for help with directives and with leads (MX-00). Mission requests are resolved against existing missions first: resume, add, merge, and create only when nothing matches. They also sweep asleep and idle missions, using scribe output, M2M and GPS, and propose merges and closures. The design must keep the cost of an asleep mission to storage and the cost of resolution to the registry index and checkpoints.
 - **P-12.** The command center is the only store shared across sessions for scratch and working data. It runs on DuckDB, which backs the reference data and conversation ingestion. Durable records stay in their own stores.
+- **MX-08.** GPS is read-only, per mission and per directive, against directives and non-negotiables. M2M is the per-lead view, with a dialog with the M2M agent. The mission board is the mission owner view, with a dialog with each owner.
+- **P-13.** The command center is the manager's tool alone. Leads do not use it; they run their own delivery systems, and anything needed from a lead reaches them through their own channels or in M2M.
+- **MX-01, MX-02.** The manager talks to the DS-CoS, Ops and the M2M agent through a message dialog on the CoS tab. He talks to each mission owner through a mission board. Both dialogs take instructions and file drops.
 - **CV-01.** The command center includes a conversation ingestion service. The conversations are the Claude sessions themselves; each session transcript, with its handover records, is indexed by reference-data ID and summarised, so that prior conversations can be found easily. It uses DuckDB. Agents get summaries and pointers, never transcripts.
 - **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
 
@@ -101,7 +105,8 @@ Use these sections in this order:
 2. **Stakeholders and their questions.** Cover the manager, remit leads, delegates, the platform and harness team, and the agent roles. For each, state the questions the system must answer for them, taken from FB and M-07.
 3. **System context.** A C4 level 1 diagram showing people, the command center and delivery system, the leads' own tools (trackers, repositories, release records, dashboards), the L0 systems, Compass and Atlas.
 4. **Containers.** A C4 level 2 diagram. At least these:
-   - command center web UI and CLI
+   - command center web UI and CLI, including the CoS tab dialog, the M2M tab dialog and the mission board (MX-01, MX-01a, MX-02), with GPS read-only per mission and per directive, M2M per lead, and the mission board per mission owner (MX-08)
+   - messaging and file drop service, storing in the command center (MX-05, P-12)
    - command center API, the single signed writer
    - Atlas
    - Compass
@@ -111,7 +116,7 @@ Use these sections in this order:
    - holdout service
    - question router
    - timer service
-   - progress adapters
+   - progress adapters, including Jira and git extract ingestion through the CLI (EX-02) and the repository and branch sync (RB-02)
    - reference data service, on DuckDB
    - conversation ingestion and search, on DuckDB (CV-01)
    - ranking and flag engine
@@ -119,7 +124,7 @@ Use these sections in this order:
    - notification and digest service
 
    For each container, give its responsibility, its data and its interfaces, and say who may write to it.
-5. **Data model.** Define the core entities and their relationships: directive, objective, **outcome definition** (one per directive and one per objective, RD-06), **outcome measurement** (dated, in Atlas, RD-09), commitment, mission (with kind, mode, state and finish line, PF-01), mission checkpoint, resolution record, merge record, conversation (with summary and reference-data IDs, CV-01), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity: reference data, Atlas, Compass, the delivery record or the evidence store. Reference data owns the identities and mappings (RD-01). Atlas owns the dated records that refer to them.
+5. **Data model.** Start from the sample contracts in [`SCHEMA.md`](SCHEMA.md) and the view in [`data-model.html`](../data-model.html); resolve or carry forward its open questions. Define the core entities and their relationships: team member and membership (RS-01), directive, objective, **outcome definition** (one per directive and one per objective, RD-06), **outcome measurement** (dated, in Atlas, RD-09), commitment, mission (with kind, mode, state and finish line, PF-01), mission checkpoint, resolution record, merge record, conversation (with summary and reference-data IDs, CV-01), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity: reference data, Atlas, Compass, the delivery record or the evidence store. Reference data owns the identities and mappings (RD-01). Atlas owns the dated records that refer to them.
 6. **Key flows.** Draw a sequence diagram for each, with a short narrative:
    - (a) a directive becomes objectives, which become missions;
    - (b) one mission lap on the track, including revert, lesson and stop rules;
@@ -135,10 +140,12 @@ Use these sections in this order:
    - (m) a mission that starts in delivery mode with many builders, is handed over to a lead's team, and continues in watcher mode with unbroken M2M progress (I-09);
    - (n) a change to reference data, for example a new objective accepted in M2M with its outcome definition, propagating to every session and to roll-ups (RD-03, RD-04, RD-08);
    - (o) an outcome measurement cycle: the M2M agent reads a registered source for an objective outcome, writes the dated value to Atlas, rolls it up to the directive outcome, and, when a measurement window closes on a miss, places a decision (iterate, revise the hypothesis, retire) on the **Decide today** queue (RD-06 to RD-10, M-05);
-   - (p) request resolution at scale: the manager asks the DS-CoS for work; it searches a registry of several hundred mostly asleep missions, also finds the prior conversation in which the work was discussed (CV-03), identifies the matching mission, and Ops resumes it from its checkpoint; and the alternative path where nothing matches and a mission is created (PF-02 to PF-04);
+   - (p) request resolution at scale: the manager tells Ops to create a mission; Ops searches a registry of several hundred mostly asleep missions, also finds the prior conversation in which the work was discussed (CV-03), identifies the matching asleep mission, and resumes it from its checkpoint instead of creating a new one; and the alternative path where nothing matches and a mission is created (PF-02 to PF-04);
    - (q) the consolidation sweep: Ops or the DS-CoS reads scribe signal records, M2M progress and GPS course, proposes merging two asleep duplicates, the review window passes, and the survivor's checkpoint absorbs the other's open items with M2M progress unbroken (PF-05 to PF-07);
+   - (r) the manager sends an instruction with a file drop to the DS-CoS in the CoS tab dialog: the file is stored, scanned, summarised and indexed; the DS-CoS resolves the instruction (PF-02) and replies in one line with the action taken (MX-01, MX-03, MX-05);
+   - (s) the manager messages an asleep mission from the mission board: Ops resumes its owner from the checkpoint, the dialog shows that the mission is resuming, and the owner replies after its read-back (MX-02, MX-04);
    - (l) a watcher-mode mission: its sources are registered in Atlas, the watcher monitors changes, publishes a signal record and posts progress items, and the M2M agent includes them.
-7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
+7. **Manager experience.** The command center has one user, the manager (P-13). Describe the landing page with its three bands and the drill-downs, and how lead-facing items reach leads outside the command center. Define the typed view for each tab, session and dialog (MX-09, SCHEMA.md §8). Also describe the CoS tab dialog with the DS-CoS, Ops and the M2M agent, and the mission board with a dialog per mission owner, both with file drops (MX-01 to MX-07). List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
 8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
 9. **Quality attributes.** Explain how the design meets Q-01 to Q-07, including the scaling approach for concurrent missions.
 10. **Deployment view.** Show the logical environments: track, spotlight, holdout, command center and stores. Do not choose a cloud vendor unless the inputs require one.

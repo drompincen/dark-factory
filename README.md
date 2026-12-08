@@ -23,11 +23,13 @@ A step-by-step written walkthrough of the same model, in the form of a short con
 
 An animated, step-by-step explainer of the command center and how the delivery system works: **[View it](https://drompincen.github.io/dark-factory/command-center-explainer.html)** (source: [`command-center-explainer.html`](command-center-explainer.html), self-contained). It covers the layers, intent and journeys, the test-track loop, the proof ladder and the remit lead's release, question routing, the command center tabs, and how the manager works with remit leads. Items marked "In review" are proposals on the delivery-system review branch, not yet approved. Navigate with Next and Back, the arrow keys, or by swiping; steps can be linked as `#step-N`.
 
+An entity-relationship view of the command center's concepts, the store that owns each, and the tabs and dialogs that show them: **[View it](https://drompincen.github.io/dark-factory/data-model.html)** (source: [`data-model.html`](data-model.html)). Select a tab or an entity to see its relationships. A proposal for hardening the model with a schema and a CLI is in [`reviews/2026-12-08-model-hardening-proposal.md`](reviews/2026-12-08-model-hardening-proposal.md). Sample schema contracts, with a standard ER diagram, are in [`architecture/SCHEMA.md`](architecture/SCHEMA.md).
+
 Design v0.4 of the delivery system with a command center: [`command-center/DESIGN.md`](command-center/DESIGN.md). Static page for the M2M progress tab, the GPS direction tab, and the CLI specification: [`command-center/command-center.html`](command-center/command-center.html).
 
 ## Architecture handoff
 
-The material another agent needs to produce the architecture principles and high-level design for the command center and the delivery system: [`architecture/BRIEF.md`](architecture/BRIEF.md) (the task), [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md) (consolidated requirements with sources and status), and [`architecture/ROLES.md`](architecture/ROLES.md) (human and agent roles, context discipline and communication guardrails). Agents should start from [`CLAUDE.md`](CLAUDE.md).
+Start with the anchor concepts: [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md). The material another agent needs to produce the architecture principles and high-level design for the command center and the delivery system: [`architecture/BRIEF.md`](architecture/BRIEF.md) (the task), [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md) (consolidated requirements with sources and status), and [`architecture/ROLES.md`](architecture/ROLES.md) (human and agent roles, context discipline and communication guardrails). Agents should start from [`CLAUDE.md`](CLAUDE.md).
 
 ## The Five Levels
 

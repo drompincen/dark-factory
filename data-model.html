@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Command Center: Concepts, Relationships and Tabs</title>
+<meta name="description" content="An entity-relationship view of the command center and delivery system: directives, objectives, outcome definitions, leads, remits, missions, sessions, records and the tabs that show them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F6F7F8; --surface: #FFFFFF; --fg: #1A1E23; --fg-2: #4D5560; --fg-3: #7A828C;
+  --line: #D8DCE1; --line-strong: #9AA2AC; --accent: #2A4A78; --accent-soft: #E6ECF4;
+  --ok: #2F6B4F; --ok-soft: #E3F0E8; --warn: #8A5A14; --warn-soft: #F6ECD9;
+  --s-ref: #EEF2F8; --s-atlas: #F4F0E8; --s-cc: #EEF4F1; --s-del: #F3EFF4; --s-compass: #F1F1F1;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181C; --surface: #1C2026; --fg: #E4E7EB; --fg-2: #AEB5BE; --fg-3: #858D97;
+    --line: #2F353D; --line-strong: #5B636D; --accent: #9DB7DE; --accent-soft: #232C39;
+    --ok: #8CC4A6; --ok-soft: #1E2E26; --warn: #D9B36E; --warn-soft: #2F281C;
+    --s-ref: #1B2230; --s-atlas: #262219; --s-cc: #1A2621; --s-del: #241E27; --s-compass: #222326;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; }
+main { max-width: 1320px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.col { max-width: 72ch; }
+.kicker { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 0.4rem; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.75rem; font-weight: 600; }
+h2 { font-size: 1.25rem; margin: 2.5rem 0 0.5rem; font-weight: 600; }
+p { margin: 0 0 0.9rem; }
+.note { font-family: var(--sans); font-size: 0.8125rem; color: var(--fg-3); }
+.tag { font-family: var(--sans); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.1rem 0.4rem; border-radius: 3px; }
+.tag.review { background: var(--warn-soft); color: var(--warn); }
+.tag.design { background: var(--accent-soft); color: var(--accent); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0.75rem; font-family: var(--sans); }
+.tabs button { font: inherit; font-size: 0.875rem; padding: 0.45rem 0.85rem; min-height: 40px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.tabinfo { font-family: var(--sans); font-size: 0.875rem; color: var(--fg-2); min-height: 2.6em; margin-bottom: 0.75rem; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem; overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 1040px; height: auto; font-family: var(--sans); }
+svg .region { stroke: none; }
+svg .rlabel { font-size: 12px; font-weight: 600; fill: var(--fg-2); letter-spacing: 0.04em; text-transform: uppercase; }
+svg .rsub { font-size: 11px; fill: var(--fg-3); }
+svg .ent rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; transition: opacity .2s, stroke .2s; }
+svg .ent .nm { font-size: 13px; font-weight: 600; fill: var(--fg); }
+svg .ent .at { font-size: 10.5px; fill: var(--fg-3); }
+svg .ent.new rect { stroke-dasharray: 4 3; }
+svg .ent { cursor: pointer; transition: opacity .2s; }
+svg .edge { fill: none; stroke: var(--line-strong); stroke-width: 1; opacity: 0.55; transition: opacity .2s, stroke .2s; }
+svg .elabel { font-size: 10.5px; fill: var(--accent); opacity: 0; transition: opacity .2s; pointer-events: none; }
+svg .elabel-bg { fill: var(--surface); opacity: 0; transition: opacity .2s; }
+svg.labels .elabel, svg.labels .elabel-bg { opacity: 1; }
+svg.focus .ent, svg.focus .edge { opacity: 0.18; }
+svg.focus .ent.on { opacity: 1; }
+svg.focus .ent.on rect { stroke: var(--accent); stroke-width: 1.6; }
+svg.focus .edge.on { opacity: 1; stroke: var(--accent); stroke-width: 1.4; }
+svg.focus .elabel.on, svg.focus .elabel-bg.on { opacity: 1; }
+svg .actor rect { fill: var(--accent-soft); stroke: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.8125rem; margin: 0.75rem 0 1rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--fg-3); font-weight: 600; border-bottom: 1px solid var(--line-strong); }
+td code, p code { font-family: var(--mono); font-size: 0.8em; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-family: var(--sans); font-size: 0.75rem; color: var(--fg-2); margin: 0.6rem 0 0; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 0.35rem; border: 1px solid var(--line); }
+.tablewrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<div class="col">
+<p class="kicker">Reference <span class="tag review">In review</span></p>
+<h1>Command center: concepts, relationships and tabs</h1>
+<p>This page shows the anchor concepts of the command center and the delivery system (defined in <code>architecture/CONCEPTS.md</code>), how they relate, which store owns each one, and which tab shows it. It follows the settled requirements in <code>architecture/REQUIREMENTS.md</code> as of 2026-12-08, including the proposals still under review. Entities with a dashed border were added after design v0.4.</p>
+<p class="note">Select a tab to see what it shows and whom its dialog reaches. Select an entity to see its relationships, or show every relationship label at once. The same model is drawn as a standard ER diagram, with field-level contracts, in <code>architecture/SCHEMA.md</code>.</p>
+</div>
+
+<div class="tabs" role="group" aria-label="Command center tabs">
+  <button data-tab="home" aria-pressed="false">Home</button>
+  <button data-tab="gps" aria-pressed="false">GPS</button>
+  <button data-tab="m2m" aria-pressed="false">M2M</button>
+  <button data-tab="cos" aria-pressed="false">CoS</button>
+  <button data-tab="board" aria-pressed="false">Mission board</button>
+  <button data-tab="ops" aria-pressed="false">Ops</button>
+  <button data-tab="none" aria-pressed="true">All</button>
+  <button id="lbl" aria-pressed="false" style="margin-left:auto">Show relationship labels</button>
+</div>
+<div class="tabinfo" id="tabinfo">All entities and relationships.</div>
+
+<div class="fig">
+<svg id="er" viewBox="0 0 1456 816" role="img" aria-label="Entity-relationship diagram of the command center, grouped by owning store.">
+  <defs>
+    <marker id="one" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto"><path d="M8 0 V10" stroke="currentColor" fill="none"/></marker>
+  </defs>
+  <g id="regions"><text class="rlabel" x="14" y="42">People and agents</text><text class="rsub" x="14" y="58">not stored; shown for the dialogs</text><rect class="region" x="14" y="96" width="592" height="524" rx="6" fill="var(--s-ref)"></rect><text class="rlabel" x="28" y="118">Reference data</text><text class="rsub" x="28" y="134">identities, mappings, outcome definitions · DuckDB · versioned</text><rect class="region" x="14" y="628" width="592" height="176" rx="6" fill="var(--s-compass)"></rect><text class="rlabel" x="28" y="650">Compass</text><text class="rsub" x="28" y="666">how to build · static</text><rect class="region" x="618" y="96" width="208" height="708" rx="6" fill="var(--s-atlas)"></rect><text class="rlabel" x="632" y="118">Atlas</text><text class="rsub" x="632" y="134">dated records</text><rect class="region" x="838" y="96" width="396" height="708" rx="6" fill="var(--s-cc)"></rect><text class="rlabel" x="852" y="118">Command center store</text><text class="rsub" x="852" y="134">DuckDB · the only shared scratch</text><rect class="region" x="1246" y="96" width="196" height="708" rx="6" fill="var(--s-del)"></rect><text class="rlabel" x="1260" y="118">Delivery record</text><text class="rsub" x="1260" y="134">and evidence store</text></g>
+  <g id="edges"><path class="edge" d="M310 72 C310 111 310 111 310 150"></path><path class="edge" d="M398 174 C406 174 406 174 414 174"></path><path class="edge" d="M310 198 C310 229 118 229 118 260"></path><path class="edge" d="M310 260 C310 229 310 229 310 198"></path><path class="edge" d="M398 284 C406 284 406 284 414 284"></path><path class="edge" d="M502 260 C502 229 502 229 502 198"></path><path class="edge" d="M206 284 C214 284 214 284 222 284"></path><path class="edge" d="M118 308 C118 339 310 339 310 370"></path><path class="edge" d="M118 308 C118 339 502 339 502 370"></path><path class="edge" d="M118 370 C118 339 118 339 118 308"></path><path class="edge" d="M310 418 C310 449 118 449 118 480"></path><path class="edge" d="M310 562 C310 435 118 435 118 308"></path><path class="edge" d="M310 562 C310 545 502 545 502 528"></path><path class="edge" d="M310 562 C310 545 118 545 118 528"></path><path class="edge" d="M1134 308 C1134 435 310 435 310 562"></path><path class="edge" d="M1046 714 C626 714 626 504 206 504"></path><path class="edge" d="M1046 714 C722 714 722 586 398 586"></path><path class="edge" d="M1134 308 C1134 499 1134 499 1134 690"></path><path class="edge" d="M1046 284 C722 284 722 284 398 284"></path><path class="edge" d="M310 480 C310 394 118 394 118 308"></path><path class="edge" d="M310 480 C310 449 310 449 310 418"></path><path class="edge" d="M398 504 C516 504 516 504 634 504"></path><path class="edge" d="M502 480 C502 394 310 394 310 308"></path><path class="edge" d="M502 480 C502 449 310 449 310 418"></path><path class="edge" d="M414 504 C310 504 310 504 206 504"></path><path class="edge" d="M118 198 C118 339 502 339 502 480"></path><path class="edge" d="M502 528 C502 609 118 609 118 690"></path><path class="edge" d="M118 690 C118 609 118 609 118 528"></path><path class="edge" d="M1134 72 C1134 276 502 276 502 480"></path><path class="edge" d="M942 72 C942 276 502 276 502 480"></path><path class="edge" d="M634 174 C612 174 612 174 590 174"></path><path class="edge" d="M722 198 C722 229 502 229 502 260"></path><path class="edge" d="M634 284 C420 284 420 284 206 284"></path><path class="edge" d="M634 284 C516 284 516 284 398 284"></path><path class="edge" d="M634 394 C420 394 420 284 206 284"></path><path class="edge" d="M722 480 C722 394 310 394 310 308"></path><path class="edge" d="M722 480 C722 449 502 449 502 418"></path><path class="edge" d="M634 504 C612 504 612 504 590 504"></path><path class="edge" d="M722 690 C722 444 942 444 942 198"></path><path class="edge" d="M398 48 C626 48 626 174 854 174"></path><path class="edge" d="M942 150 C942 111 942 111 942 72"></path><path class="edge" d="M942 150 C942 111 1134 111 1134 72"></path><path class="edge" d="M1046 174 C1038 174 1038 174 1030 174"></path><path class="edge" d="M942 260 C942 229 942 229 942 198"></path><path class="edge" d="M942 308 C942 394 502 394 502 480"></path><path class="edge" d="M854 504 C722 504 722 504 590 504"></path><path class="edge" d="M1030 504 C1038 504 1038 504 1046 504"></path><path class="edge" d="M942 690 C942 609 942 609 942 528"></path><path class="edge" d="M1256 394 C923 394 923 504 590 504"></path><path class="edge" d="M1256 504 C923 504 923 504 590 504"></path><path class="edge" d="M1256 714 C923 714 923 504 590 504"></path><path class="edge" d="M590 494 h 18 v 22 h -18"></path></g>
+  <g id="ents"><g class="ent actor" data-id="manager" tabindex="0" role="button" aria-label="Manager"><rect x="222" y="24" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="45">Manager</text><text class="at" x="232" y="62">the only user (P-13)</text></g><g class="ent" data-id="nn" tabindex="0" role="button" aria-label="Non-negotiable"><rect x="30" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="40" y="171">Non-negotiable</text><text class="at" x="40" y="188">holding · at risk · breached</text></g><g class="ent" data-id="directive" tabindex="0" role="button" aria-label="Directive"><rect x="222" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="171">Directive</text><text class="at" x="232" y="188">metric · target · rank</text></g><g class="ent new" data-id="bizout" tabindex="0" role="button" aria-label="Business outcome"><rect x="414" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="424" y="171">Business outcome</text><text class="at" x="424" y="188">baseline · target · window</text></g><g class="ent" data-id="lead" tabindex="0" role="button" aria-label="Remit lead"><rect x="30" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="40" y="281">Remit lead</text><text class="at" x="40" y="298">accountable · own system</text></g><g class="ent" data-id="objective" tabindex="0" role="button" aria-label="Objective"><rect x="222" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="281">Objective</text><text class="at" x="232" y="298">period · target · status</text></g><g class="ent new" data-id="contrib" tabindex="0" role="button" aria-label="Contributing outcome"><rect x="414" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="424" y="281">Contributing outcome</text><text class="at" x="424" y="298">expected effect · attribution</text></g><g class="ent new" data-id="source" tabindex="0" role="button" aria-label="Registered source"><rect x="414" y="370" width="176" height="48" rx="4"></rect><text class="nm" x="424" y="391">Registered source</text><text class="at" x="424" y="408">tracker · repo · dashboard</text></g><g class="ent" data-id="remit" tabindex="0" role="button" aria-label="Remit"><rect x="222" y="370" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="391">Remit</text><text class="at" x="232" y="408">area of accountability</text></g><g class="ent" data-id="rights" tabindex="0" role="button" aria-label="Rights table"><rect x="30" y="370" width="176" height="48" rx="4"></rect><text class="nm" x="40" y="391">Rights table</text><text class="at" x="40" y="408">decision classes per lead</text></g><g class="ent" data-id="system" tabindex="0" role="button" aria-label="System"><rect x="30" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="40" y="501">System</text><text class="at" x="40" y="518">owned by one remit</text></g><g class="ent new" data-id="member" tabindex="0" role="button" aria-label="Team member"><rect x="222" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="501">Team member</text><text class="at" x="232" y="518">primary lead · cross-remit</text></g><g class="ent new" data-id="track" tabindex="0" role="button" aria-label="Test track instance"><rect x="222" y="562" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="583">Test track instance</text><text class="at" x="232" y="600">TT1..TTn · leased</text></g><g class="ent" data-id="mission" tabindex="0" role="button" aria-label="Mission"><rect x="414" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="424" y="501">Mission</text><text class="at" x="424" y="518">kind · mode · state</text></g><g class="ent actor" data-id="owner" tabindex="0" role="button" aria-label="Mission owner"><rect x="1046" y="24" width="176" height="48" rx="4"></rect><text class="nm" x="1056" y="45">Mission owner</text><text class="at" x="1056" y="62">or watcher in watcher mode</text></g><g class="ent actor" data-id="agents" tabindex="0" role="button" aria-label="DS-CoS · Ops · M2M"><rect x="854" y="24" width="176" height="48" rx="4"></rect><text class="nm" x="864" y="45">DS-CoS · Ops · M2M</text><text class="at" x="864" y="62">command center agents</text></g><g class="ent new" data-id="measure" tabindex="0" role="button" aria-label="Outcome measurement"><rect x="634" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="644" y="171">Outcome measurement</text><text class="at" x="644" y="188">value · as-of · rule version</text></g><g class="ent" data-id="commit" tabindex="0" role="button" aria-label="Commitment"><rect x="634" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="644" y="281">Commitment</text><text class="at" x="644" y="298">agreed in M2M · status</text></g><g class="ent" data-id="brief" tabindex="0" role="button" aria-label="M2M brief"><rect x="634" y="370" width="176" height="48" rx="4"></rect><text class="nm" x="644" y="391">M2M brief</text><text class="at" x="644" y="408">per lead per meeting</text></g><g class="ent" data-id="progress" tabindex="0" role="button" aria-label="Progress item"><rect x="634" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="644" y="501">Progress item</text><text class="at" x="644" y="518">delivered · in progress</text></g><g class="ent" data-id="decision" tabindex="0" role="button" aria-label="Decision"><rect x="634" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="644" y="711">Decision</text><text class="at" x="644" y="728">decision log</text></g><g class="ent new" data-id="message" tabindex="0" role="button" aria-label="Message"><rect x="854" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="864" y="171">Message</text><text class="at" x="864" y="188">to CoS · Ops · M2M · owner</text></g><g class="ent new" data-id="file" tabindex="0" role="button" aria-label="File drop"><rect x="1046" y="150" width="176" height="48" rx="4"></rect><text class="nm" x="1056" y="171">File drop</text><text class="at" x="1056" y="188">scanned · summarised · indexed</text></g><g class="ent new" data-id="resolution" tabindex="0" role="button" aria-label="Resolution record"><rect x="854" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="864" y="281">Resolution record</text><text class="at" x="864" y="298">resume · add · merge · create</text></g><g class="ent new" data-id="activity" tabindex="0" role="button" aria-label="Track activity"><rect x="1046" y="260" width="176" height="48" rx="4"></rect><text class="nm" x="1056" y="281">Track activity</text><text class="at" x="1056" y="298">inferred · no branch convention</text></g><g class="ent new" data-id="repo" tabindex="0" role="button" aria-label="Repository and branch"><rect x="1046" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="1056" y="711">Repository and branch</text><text class="at" x="1056" y="728">synced · head · deploys to</text></g><g class="ent" data-id="session" tabindex="0" role="button" aria-label="Session"><rect x="854" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="864" y="501">Session</text><text class="at" x="864" y="518">role · cadence · state</text></g><g class="ent new" data-id="checkpoint" tabindex="0" role="button" aria-label="Handover / checkpoint"><rect x="1046" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="1056" y="501">Handover / checkpoint</text><text class="at" x="1056" y="518">carry-forward tier · pointers</text></g><g class="ent new" data-id="convo" tabindex="0" role="button" aria-label="Conversation"><rect x="854" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="864" y="711">Conversation</text><text class="at" x="864" y="728">ingested session · summary</text></g><g class="ent" data-id="journey" tabindex="0" role="button" aria-label="Journey"><rect x="30" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="40" y="711">Journey</text><text class="at" x="40" y="728">persona · scenario · stages</text></g><g class="ent" data-id="rule" tabindex="0" role="button" aria-label="Rulebook and decisions"><rect x="222" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="232" y="711">Rulebook and decisions</text><text class="at" x="232" y="728">principles · tech decisions</text></g><g class="ent new" data-id="signal" tabindex="0" role="button" aria-label="Signal record"><rect x="1256" y="370" width="176" height="48" rx="4"></rect><text class="nm" x="1266" y="391">Signal record</text><text class="at" x="1266" y="408">typed · size-capped</text></g><g class="ent" data-id="lap" tabindex="0" role="button" aria-label="Lap"><rect x="1256" y="480" width="176" height="48" rx="4"></rect><text class="nm" x="1266" y="501">Lap</text><text class="at" x="1266" y="518">contract · proofs · revert</text></g><g class="ent" data-id="evidence" tabindex="0" role="button" aria-label="Evidence pack"><rect x="1256" y="690" width="176" height="48" rx="4"></rect><text class="nm" x="1266" y="711">Evidence pack</text><text class="at" x="1266" y="728">for the lead’s release</text></g></g>
+  <g id="labels"><rect class="elabel-bg" x="269.3" y="96" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="310" y="107" text-anchor="middle">writes  1 : *</text><rect class="elabel-bg" x="374" y="159" width="64" height="15" rx="2"></rect><text class="elabel" x="406" y="170" text-anchor="middle">has  1 : 1</text><rect class="elabel-bg" x="167.5" y="214" width="93" height="15" rx="2"></rect><text class="elabel" x="214" y="225" text-anchor="middle">owned by  * : 1</text><rect class="elabel-bg" x="269.3" y="214" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="310" y="225" text-anchor="middle">serves  * : 1</text><rect class="elabel-bg" x="374" y="269" width="64" height="15" rx="2"></rect><text class="elabel" x="406" y="280" text-anchor="middle">has  1 : 1</text><rect class="elabel-bg" x="438.1" y="214" width="127.8" height="15" rx="2"></rect><text class="elabel" x="502" y="225" text-anchor="middle">contributes to  * : 1</text><rect class="elabel-bg" x="167.5" y="269" width="93" height="15" rx="2"></rect><text class="elabel" x="214" y="280" text-anchor="middle">proposes  1 : *</text><rect class="elabel-bg" x="176.2" y="324" width="75.6" height="15" rx="2"></rect><text class="elabel" x="214" y="335" text-anchor="middle">leads  1 : *</text><rect class="elabel-bg" x="260.6" y="324" width="98.8" height="15" rx="2"></rect><text class="elabel" x="310" y="335" text-anchor="middle">registers  1 : *</text><rect class="elabel-bg" x="77.30000000000001" y="324" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="118" y="335" text-anchor="middle">grants  * : 1</text><rect class="elabel-bg" x="179.1" y="434" width="69.8" height="15" rx="2"></rect><text class="elabel" x="214" y="445" text-anchor="middle">owns  1 : *</text><rect class="elabel-bg" x="155.9" y="420" width="116.2" height="15" rx="2"></rect><text class="elabel" x="214" y="431" text-anchor="middle">leased to  * : 0..1</text><rect class="elabel-bg" x="339.2" y="530" width="133.6" height="15" rx="2"></rect><text class="elabel" x="406" y="541" text-anchor="middle">or leased to  * : 0..1</text><rect class="elabel-bg" x="179.1" y="530" width="69.8" height="15" rx="2"></rect><text class="elabel" x="214" y="541" text-anchor="middle">runs  * : *</text><rect class="elabel-bg" x="666.8" y="420" width="110.39999999999999" height="15" rx="2"></rect><text class="elabel" x="722" y="431" text-anchor="middle">observed on  * : 1</text><rect class="elabel-bg" x="582.4" y="594" width="87.2" height="15" rx="2"></rect><text class="elabel" x="626" y="605" text-anchor="middle">code of  * : 1</text><rect class="elabel-bg" x="640.7" y="635" width="162.6" height="15" rx="2"></rect><text class="elabel" x="722" y="646" text-anchor="middle">branch deploys to  * : 0..1</text><rect class="elabel-bg" x="1046.9" y="484" width="174.2" height="15" rx="2"></rect><text class="elabel" x="1134" y="495" text-anchor="middle">inferred from branches  * : *</text><rect class="elabel-bg" x="649.4" y="269" width="145.2" height="15" rx="2"></rect><text class="elabel" x="722" y="280" text-anchor="middle">for feature of  * : 0..1</text><rect class="elabel-bg" x="124" y="379" width="180" height="15" rx="2"></rect><text class="elabel" x="214" y="390" text-anchor="middle">works with (primary)  * : 1..*</text><rect class="elabel-bg" x="254.8" y="434" width="110.39999999999999" height="15" rx="2"></rect><text class="elabel" x="310" y="445" text-anchor="middle">works in  * : 1..*</text><rect class="elabel-bg" x="455" y="489" width="122" height="15" rx="2"></rect><text class="elabel" x="516" y="500" text-anchor="middle">attributed on  1 : *</text><rect class="elabel-bg" x="365.3" y="379" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="406" y="390" text-anchor="middle">serves  * : 1</text><rect class="elabel-bg" x="350.8" y="434" width="110.39999999999999" height="15" rx="2"></rect><text class="elabel" x="406" y="445" text-anchor="middle">rolls up to  * : 1</text><rect class="elabel-bg" x="266.4" y="489" width="87.2" height="15" rx="2"></rect><text class="elabel" x="310" y="500" text-anchor="middle">touches  * : *</text><rect class="elabel-bg" x="240.3" y="324" width="139.4" height="15" rx="2"></rect><text class="elabel" x="310" y="335" text-anchor="middle">applies to every  * : *</text><rect class="elabel-bg" x="193.9" y="594" width="232.2" height="15" rx="2"></rect><text class="elabel" x="310" y="605" text-anchor="middle">guards; a journey change changes  * : *</text><rect class="elabel-bg" x="57" y="594" width="122" height="15" rx="2"></rect><text class="elabel" x="118" y="605" text-anchor="middle">has stages in  * : *</text><rect class="elabel-bg" x="777.3" y="261" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="818" y="272" text-anchor="middle">drives  1 : 1</text><rect class="elabel-bg" x="617.5" y="261" width="209" height="15" rx="2"></rect><text class="elabel" x="722" y="272" text-anchor="middle">Ops creates, resumes, merges  1 : *</text><rect class="elabel-bg" x="565.5" y="159" width="93" height="15" rx="2"></rect><text class="elabel" x="612" y="170" text-anchor="middle">measures  * : 1</text><rect class="elabel-bg" x="565.5" y="214" width="93" height="15" rx="2"></rect><text class="elabel" x="612" y="225" text-anchor="middle">measures  * : 1</text><rect class="elabel-bg" x="376.4" y="269" width="87.2" height="15" rx="2"></rect><text class="elabel" x="420" y="280" text-anchor="middle">made by  * : 1</text><rect class="elabel-bg" x="484" y="269" width="64" height="15" rx="2"></rect><text class="elabel" x="516" y="280" text-anchor="middle">for  * : 1</text><rect class="elabel-bg" x="361.9" y="324" width="116.2" height="15" rx="2"></rect><text class="elabel" x="420" y="335" text-anchor="middle">prepared for  * : 1</text><rect class="elabel-bg" x="455" y="379" width="122" height="15" rx="2"></rect><text class="elabel" x="516" y="390" text-anchor="middle">counts toward  * : 1</text><rect class="elabel-bg" x="562.6" y="434" width="98.8" height="15" rx="2"></rect><text class="elabel" x="612" y="445" text-anchor="middle">read from  * : 1</text><rect class="elabel-bg" x="545.2" y="489" width="133.6" height="15" rx="2"></rect><text class="elabel" x="612" y="500" text-anchor="middle">reported for  * : 0..1</text><rect class="elabel-bg" x="782.6" y="429" width="98.8" height="15" rx="2"></rect><text class="elabel" x="832" y="440" text-anchor="middle">quotes  * : 0..1</text><rect class="elabel-bg" x="588.2" y="96" width="75.6" height="15" rx="2"></rect><text class="elabel" x="626" y="107" text-anchor="middle">sends  1 : *</text><rect class="elabel-bg" x="912.9" y="96" width="58.199999999999996" height="15" rx="2"></rect><text class="elabel" x="942" y="107" text-anchor="middle">to  * : 1</text><rect class="elabel-bg" x="1008.9" y="96" width="58.199999999999996" height="15" rx="2"></rect><text class="elabel" x="1038" y="107" text-anchor="middle">to  * : 1</text><rect class="elabel-bg" x="982.8" y="159" width="110.39999999999999" height="15" rx="2"></rect><text class="elabel" x="1038" y="170" text-anchor="middle">attached to  * : 1</text><rect class="elabel-bg" x="886.8" y="214" width="110.39999999999999" height="15" rx="2"></rect><text class="elabel" x="942" y="225" text-anchor="middle">resolves  0..1 : 1</text><rect class="elabel-bg" x="614.6" y="379" width="214.79999999999998" height="15" rx="2"></rect><text class="elabel" x="722" y="390" text-anchor="middle">resumes, merges or creates  * : 1..*</text><rect class="elabel-bg" x="675.5" y="489" width="93" height="15" rx="2"></rect><text class="elabel" x="722" y="500" text-anchor="middle">works on  * : 1</text><rect class="elabel-bg" x="997.3" y="489" width="81.39999999999999" height="15" rx="2"></rect><text class="elabel" x="1038" y="500" text-anchor="middle">writes  1 : *</text><rect class="elabel-bg" x="898.4" y="594" width="87.2" height="15" rx="2"></rect><text class="elabel" x="942" y="605" text-anchor="middle">ingests  1 : 1</text><rect class="elabel-bg" x="862" y="434" width="122" height="15" rx="2"></rect><text class="elabel" x="923" y="445" text-anchor="middle">published for  * : 1</text><rect class="elabel-bg" x="879.4" y="489" width="87.2" height="15" rx="2"></rect><text class="elabel" x="923" y="500" text-anchor="middle">run for  * : 1</text><rect class="elabel-bg" x="862" y="594" width="122" height="15" rx="2"></rect><text class="elabel" x="923" y="605" text-anchor="middle">assembled for  * : 1</text><rect class="elabel-bg" x="548.1" y="499" width="127.8" height="15" rx="2"></rect><text class="elabel" x="612" y="510" text-anchor="middle">merged into  * : 0..1</text></g>
+  </svg>
+<div class="legend">
+  <span><span class="sw" style="background:var(--s-ref)"></span>Reference data (DuckDB, versioned)</span>
+  <span><span class="sw" style="background:var(--s-atlas)"></span>Atlas (temporal record)</span>
+  <span><span class="sw" style="background:var(--s-cc)"></span>Command center store (DuckDB, shared scratch)</span>
+  <span><span class="sw" style="background:var(--s-del)"></span>Delivery record and evidence store</span>
+  <span><span class="sw" style="background:var(--s-compass)"></span>Compass (static)</span>
+  <span><span class="sw" style="background:var(--accent-soft)"></span>People and agents (not stored)</span>
+  <span>1, * : cardinality at each end</span>
+</div>
+</div>
+
+<h2>Relationships</h2>
+<div class="tablewrap"><table id="reltable"><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Cardinality</th><th>Source</th></tr></thead><tbody><tr><td>Manager</td><td>writes</td><td>Directive</td><td>1 : *</td><td>I-01</td></tr><tr><td>Directive</td><td>has</td><td>Business outcome</td><td>1 : 1</td><td>RD-06</td></tr><tr><td>Directive</td><td>owned by</td><td>Remit lead</td><td>* : 1</td><td>I-01</td></tr><tr><td>Objective</td><td>serves</td><td>Directive</td><td>* : 1</td><td>I-02</td></tr><tr><td>Objective</td><td>has</td><td>Contributing outcome</td><td>1 : 1</td><td>RD-06</td></tr><tr><td>Contributing outcome</td><td>contributes to</td><td>Business outcome</td><td>* : 1</td><td>RD-08</td></tr><tr><td>Remit lead</td><td>proposes</td><td>Objective</td><td>1 : *</td><td>I-02</td></tr><tr><td>Remit lead</td><td>leads</td><td>Remit</td><td>1 : *</td><td>P-01</td></tr><tr><td>Remit lead</td><td>registers</td><td>Registered source</td><td>1 : *</td><td>RD-01</td></tr><tr><td>Rights table</td><td>grants</td><td>Remit lead</td><td>* : 1</td><td>P-09</td></tr><tr><td>Remit</td><td>owns</td><td>System</td><td>1 : *</td><td>M-11</td></tr><tr><td>Test track instance</td><td>leased to</td><td>Remit lead</td><td>* : 0..1</td><td>TT-02</td></tr><tr><td>Test track instance</td><td>or leased to</td><td>Mission</td><td>* : 0..1</td><td>TT-02</td></tr><tr><td>Test track instance</td><td>runs</td><td>System</td><td>* : *</td><td>TT-01</td></tr><tr><td>Track activity</td><td>observed on</td><td>Test track instance</td><td>* : 1</td><td>TT-04</td></tr><tr><td>Repository and branch</td><td>code of</td><td>System</td><td>* : 1</td><td>RB-01</td></tr><tr><td>Repository and branch</td><td>branch deploys to</td><td>Test track instance</td><td>* : 0..1</td><td>TT-04, RB-01</td></tr><tr><td>Track activity</td><td>inferred from branches</td><td>Repository and branch</td><td>* : *</td><td>RB-04</td></tr><tr><td>Track activity</td><td>for feature of</td><td>Objective</td><td>* : 0..1</td><td>TT-04</td></tr><tr><td>Team member</td><td>works with (primary)</td><td>Remit lead</td><td>* : 1..*</td><td>RS-01</td></tr><tr><td>Team member</td><td>works in</td><td>Remit</td><td>* : 1..*</td><td>RS-01</td></tr><tr><td>Team member</td><td>attributed on</td><td>Progress item</td><td>1 : *</td><td>RS-02, RS-03</td></tr><tr><td>Mission</td><td>serves</td><td>Objective</td><td>* : 1</td><td>I-03</td></tr><tr><td>Mission</td><td>rolls up to</td><td>Remit</td><td>* : 1</td><td>RD-01</td></tr><tr><td>Mission</td><td>touches</td><td>System</td><td>* : *</td><td>L-03</td></tr><tr><td>Non-negotiable</td><td>applies to every</td><td>Mission</td><td>* : *</td><td>I-04</td></tr><tr><td>Mission</td><td>guards; a journey change changes</td><td>Journey</td><td>* : *</td><td>P-06</td></tr><tr><td>Journey</td><td>has stages in</td><td>System</td><td>* : *</td><td>I-07</td></tr><tr><td>Mission owner</td><td>drives</td><td>Mission</td><td>1 : 1</td><td>ROLES.md</td></tr><tr><td>DS-CoS · Ops · M2M</td><td>Ops creates, resumes, merges</td><td>Mission</td><td>1 : *</td><td>MX-00, PF-04</td></tr><tr><td>Outcome measurement</td><td>measures</td><td>Business outcome</td><td>* : 1</td><td>RD-09</td></tr><tr><td>Outcome measurement</td><td>measures</td><td>Contributing outcome</td><td>* : 1</td><td>RD-09</td></tr><tr><td>Commitment</td><td>made by</td><td>Remit lead</td><td>* : 1</td><td>M-06</td></tr><tr><td>Commitment</td><td>for</td><td>Objective</td><td>* : 1</td><td>M-06</td></tr><tr><td>M2M brief</td><td>prepared for</td><td>Remit lead</td><td>* : 1</td><td>M-06</td></tr><tr><td>Progress item</td><td>counts toward</td><td>Objective</td><td>* : 1</td><td>M-01</td></tr><tr><td>Progress item</td><td>read from</td><td>Registered source</td><td>* : 1</td><td>M-03</td></tr><tr><td>Progress item</td><td>reported for</td><td>Mission</td><td>* : 0..1</td><td>I-08</td></tr><tr><td>Decision</td><td>quotes</td><td>Message</td><td>* : 0..1</td><td>MX-06</td></tr><tr><td>Manager</td><td>sends</td><td>Message</td><td>1 : *</td><td>MX-01</td></tr><tr><td>Message</td><td>to</td><td>DS-CoS · Ops · M2M</td><td>* : 1</td><td>MX-01, MX-01a</td></tr><tr><td>Message</td><td>to</td><td>Mission owner</td><td>* : 1</td><td>MX-02</td></tr><tr><td>File drop</td><td>attached to</td><td>Message</td><td>* : 1</td><td>MX-05</td></tr><tr><td>Resolution record</td><td>resolves</td><td>Message</td><td>0..1 : 1</td><td>MX-03</td></tr><tr><td>Resolution record</td><td>resumes, merges or creates</td><td>Mission</td><td>* : 1..*</td><td>PF-02</td></tr><tr><td>Session</td><td>works on</td><td>Mission</td><td>* : 1</td><td>G-08</td></tr><tr><td>Session</td><td>writes</td><td>Handover / checkpoint</td><td>1 : *</td><td>SESSIONS.md</td></tr><tr><td>Conversation</td><td>ingests</td><td>Session</td><td>1 : 1</td><td>CV-01</td></tr><tr><td>Signal record</td><td>published for</td><td>Mission</td><td>* : 1</td><td>G-06</td></tr><tr><td>Lap</td><td>run for</td><td>Mission</td><td>* : 1</td><td>L-01</td></tr><tr><td>Evidence pack</td><td>assembled for</td><td>Mission</td><td>* : 1</td><td>E-01</td></tr><tr><td>Mission</td><td>merged into</td><td>Mission</td><td>* : 0..1</td><td>PF-07</td></tr></tbody></table></div>
+
+<h2>Tabs and dialogs</h2>
+<div class="tablewrap"><table id="tabtable"><thead><tr><th>Tab</th><th>Answers</th><th>Dialog with</th><th>Main entities</th><th>Source</th></tr></thead><tbody><tr><td>Home</td><td>What needs me today, are we moving, how are the leads doing</td><td>None</td><td>Decision, Directive, Business outcome, Outcome measurement, Remit lead, Commitment</td><td>M-07 · In review</td></tr><tr><td>GPS</td><td>Read only. Per mission and per directive: how work is doing against directives and non-negotiables</td><td>None (read only)</td><td>Directive, Business outcome, Contributing outcome, Outcome measurement, Non-negotiable, Objective, Mission</td><td>D§10, M-10, MX-08 · Design v0.4; outcome and NN state made explicit</td></tr><tr><td>M2M</td><td>The per-lead view: commitments, delivered work, results, flow, who is working on what, next brief</td><td>M2M agent</td><td>Track activity, Test track instance, Team member, Remit lead, Remit, Commitment, M2M brief, Progress item, Objective, Contributing outcome, Outcome measurement, Registered source, DS-CoS · Ops · M2M, Message, File drop</td><td>M-04, M-06, MX-01a · Design v0.4, extended</td></tr><tr><td>CoS</td><td>Decisions, escalations, help with directives and leads</td><td>DS-CoS, Ops, M2M agent</td><td>Decision, Message, File drop, Resolution record, Directive, Remit lead, DS-CoS · Ops · M2M</td><td>MX-00, MX-01 · Design v0.4, extended</td></tr><tr><td>Mission board</td><td>The mission owner view: every mission, active or asleep, with its owner and state</td><td>Each mission owner (or watcher)</td><td>Mission, Mission owner, Message, File drop, Session, Handover / checkpoint, Conversation, Signal record, Evidence pack, Lap, Objective</td><td>MX-02, PF-01 · In review</td></tr><tr><td>Ops</td><td>Test track instances and leases, environments, sessions, sweeps, incidents</td><td>Through the CoS tab</td><td>Repository and branch, Test track instance, Track activity, Remit lead, Session, Handover / checkpoint, Mission, System, Resolution record, Lap, DS-CoS · Ops · M2M</td><td>D§10, PF-05 · Design v0.4, extended</td></tr></tbody></table></div>
+
+<h2>Entities</h2>
+<div class="tablewrap"><table id="enttable"><thead><tr><th>Entity</th><th>Store</th><th>Key attributes</th><th>Written by</th><th>Source</th></tr></thead><tbody><tr><td>Manager</td><td>Person</td><td>one user of the command center</td><td>n/a</td><td>P-13</td></tr><tr><td>Non-negotiable</td><td>Reference data</td><td>rule, check, state</td><td>Manager, own words</td><td>D§3, P-09</td></tr><tr><td>Directive</td><td>Reference data</td><td>metric, target, horizon, rank, owning lead</td><td>Manager, own words</td><td>I-01</td></tr><tr><td>Business outcome (new)</td><td>Reference data</td><td>metric, baseline, target, horizon, window, source, guardrails</td><td>Manager, own words</td><td>RD-06, RD-07</td></tr><tr><td>Remit lead</td><td>Reference data</td><td>name, delegate, channel (O-13)</td><td>Manager</td><td>P-01, P-13</td></tr><tr><td>Objective</td><td>Reference data</td><td>period, target, directive, lead, status</td><td>Lead proposes; manager accepts in M2M</td><td>I-02, RD-03</td></tr><tr><td>Contributing outcome (new)</td><td>Reference data</td><td>metric, baseline, target, window, expected effect, attribution, source</td><td>Lead proposes; manager accepts</td><td>RD-06 to RD-08</td></tr><tr><td>Registered source (new)</td><td>Reference data</td><td>kind, location, lead, remit</td><td>Registered when the manager accepts</td><td>RD-01, M-01</td></tr><tr><td>Remit</td><td>Reference data</td><td>name, lead</td><td>Manager</td><td>P-01</td></tr><tr><td>Rights table</td><td>Reference data</td><td>lead, decision class, right</td><td>Manager, own words</td><td>P-09, RD-03</td></tr><tr><td>System</td><td>Reference data</td><td>name, owning remit, interfaces</td><td>Ops, after a contract between leads</td><td>M-11</td></tr><tr><td>Team member (new)</td><td>Reference data</td><td>name, memberships (lead, remit, primary), Jira and git aliases</td><td>Manager (roster)</td><td>RS-01, RS-02</td></tr><tr><td>Test track instance (new)</td><td>Reference data</td><td>name, systems, baseline, state; leases to a lead or mission with dates</td><td>Ops</td><td>TT-01, TT-02</td></tr><tr><td>Mission</td><td>Reference data</td><td>kind, mode (delivery or watcher), state (active, asleep, merged, closed), finish line, purpose</td><td>Ops creates (MX-00); lead confirms finish line</td><td>I-03, I-08, PF-01</td></tr><tr><td>Mission owner</td><td>Role</td><td>one per mission</td><td>Ops starts its session</td><td>ROLES.md</td></tr><tr><td>DS-CoS · Ops · M2M</td><td>Role</td><td>DS-CoS, Ops, M2M agent, platform ops, comms</td><td>Lane managers (SESSIONS.md)</td><td>ROLES.md</td></tr><tr><td>Outcome measurement (new)</td><td>Atlas</td><td>outcome ID, value, as-of date, source, rule version</td><td>M2M agent, by code</td><td>RD-09</td></tr><tr><td>Commitment</td><td>Atlas</td><td>lead, objective, period, status</td><td>Recorded from the M2M meeting</td><td>M-06</td></tr><tr><td>M2M brief</td><td>Atlas</td><td>lead, period, five sections, data date</td><td>M2M agent</td><td>M-06</td></tr><tr><td>Progress item</td><td>Atlas</td><td>objective, mission, source, class</td><td>M2M agent and watchers, by code</td><td>M-01 to M-03</td></tr><tr><td>Decision</td><td>Atlas</td><td>who, what, evidence, quoted message</td><td>Single writer</td><td>G-01, MX-06</td></tr><tr><td>Message (new)</td><td>Command center store</td><td>dialog, recipient, verbatim text, time</td><td>Manager</td><td>MX-01, MX-02</td></tr><tr><td>File drop (new)</td><td>Command center store</td><td>message, IDs, summary, scan result</td><td>Manager</td><td>MX-05</td></tr><tr><td>Resolution record (new)</td><td>Command center store</td><td>request, candidates, evidence, action</td><td>Ops</td><td>PF-02, MX-03</td></tr><tr><td>Track activity (new)</td><td>Command center store</td><td>instance, lead, feature key, objective, basis (deploy log, pipeline mapping, Jira link, commit inference), confidence, evidence</td><td>M2M agent, by rule</td><td>TT-04, TT-05</td></tr><tr><td>Repository and branch (new)</td><td>Command center store</td><td>repository (system, remit, lead, last sync); branch (head, Jira keys, merged, deploys to)</td><td>Sync process, by code</td><td>RB-01 to RB-05</td></tr><tr><td>Session</td><td>Command center store</td><td>role, mission, start, end, lane manager</td><td>Lane manager</td><td>G-08, SESSIONS.md</td></tr><tr><td>Handover / checkpoint (new)</td><td>Command center store</td><td>two tiers, read-back result</td><td>Outgoing session</td><td>SESSIONS.md §4</td></tr><tr><td>Conversation (new)</td><td>Command center store</td><td>session, summary, reference-data IDs</td><td>Ingestion service</td><td>CV-01</td></tr><tr><td>Journey</td><td>Compass</td><td>persona, scenario, objective, stages</td><td>Compass librarian scribe</td><td>I-07</td></tr><tr><td>Rulebook and decisions</td><td>Compass</td><td>principles, technical decisions, dotfile checks</td><td>Librarian scribe</td><td>P-07</td></tr><tr><td>Signal record (new)</td><td>Delivery record</td><td>mission, state, asks, risks, pointers</td><td>Scribe or watcher</td><td>G-06, G-07</td></tr><tr><td>Lap</td><td>Delivery record</td><td>mission, contract, result, lesson</td><td>Mission crew</td><td>L-01</td></tr><tr><td>Evidence pack</td><td>Evidence store</td><td>manifest, finish line, holdout, fidelity</td><td>Mission owner</td><td>E-01 to E-03</td></tr></tbody></table></div>
+
+<p class="note">Labels follow the repository convention. "Design v0.4" items are in <code>command-center/DESIGN.md</code>. Everything else comes from requirements settled or under review on 2026-12-08. This is a conceptual model, not a schema. A hardened schema would be derived from it.</p>
+</main>
+
+<script>
+(function () {
+  var W = 176, H = 48;
+  var regions = [
+    { id: 'ref', x: 14, y: 96, w: 592, h: 524, fill: 'var(--s-ref)', label: 'Reference data', sub: 'identities, mappings, outcome definitions · DuckDB · versioned' },
+    { id: 'compass', x: 14, y: 628, w: 592, h: 176, fill: 'var(--s-compass)', label: 'Compass', sub: 'how to build · static' },
+    { id: 'atlas', x: 618, y: 96, w: 208, h: 708, fill: 'var(--s-atlas)', label: 'Atlas', sub: 'dated records' },
+    { id: 'cc', x: 838, y: 96, w: 396, h: 708, fill: 'var(--s-cc)', label: 'Command center store', sub: 'DuckDB · the only shared scratch' },
+    { id: 'del', x: 1246, y: 96, w: 196, h: 708, fill: 'var(--s-del)', label: 'Delivery record', sub: 'and evidence store' }
+  ];
+  var lane = { label: 'People and agents', sub: 'not stored; shown for the dialogs' };
+  // entities: id, name, attrs line, x, y, isNew, store, attributes (table), writer, source
+  var E = [
+    ['manager', 'Manager', 'the only user (P-13)', 222, 24, false, 'Person', 'one user of the command center', 'n/a', 'P-13', 'actor'],
+    ['nn', 'Non-negotiable', 'holding · at risk · breached', 30, 150, false, 'Reference data', 'rule, check, state', 'Manager, own words', 'D§3, P-09'],
+    ['directive', 'Directive', 'metric · target · rank', 222, 150, false, 'Reference data', 'metric, target, horizon, rank, owning lead', 'Manager, own words', 'I-01'],
+    ['bizout', 'Business outcome', 'baseline · target · window', 414, 150, true, 'Reference data', 'metric, baseline, target, horizon, window, source, guardrails', 'Manager, own words', 'RD-06, RD-07'],
+    ['lead', 'Remit lead', 'accountable · own system', 30, 260, false, 'Reference data', 'name, delegate, channel (O-13)', 'Manager', 'P-01, P-13'],
+    ['objective', 'Objective', 'period · target · status', 222, 260, false, 'Reference data', 'period, target, directive, lead, status', 'Lead proposes; manager accepts in M2M', 'I-02, RD-03'],
+    ['contrib', 'Contributing outcome', 'expected effect · attribution', 414, 260, true, 'Reference data', 'metric, baseline, target, window, expected effect, attribution, source', 'Lead proposes; manager accepts', 'RD-06 to RD-08'],
+    ['source', 'Registered source', 'tracker · repo · dashboard', 414, 370, true, 'Reference data', 'kind, location, lead, remit', 'Registered when the manager accepts', 'RD-01, M-01'],
+    ['remit', 'Remit', 'area of accountability', 222, 370, false, 'Reference data', 'name, lead', 'Manager', 'P-01'],
+    ['rights', 'Rights table', 'decision classes per lead', 30, 370, false, 'Reference data', 'lead, decision class, right', 'Manager, own words', 'P-09, RD-03'],
+    ['system', 'System', 'owned by one remit', 30, 480, false, 'Reference data', 'name, owning remit, interfaces', 'Ops, after a contract between leads', 'M-11'],
+    ['member', 'Team member', 'primary lead · cross-remit', 222, 480, true, 'Reference data', 'name, memberships (lead, remit, primary), Jira and git aliases', 'Manager (roster)', 'RS-01, RS-02'],
+    ['track', 'Test track instance', 'TT1..TTn · leased', 222, 562, true, 'Reference data', 'name, systems, baseline, state; leases to a lead or mission with dates', 'Ops', 'TT-01, TT-02'],
+    ['mission', 'Mission', 'kind · mode · state', 414, 480, false, 'Reference data', 'kind, mode (delivery or watcher), state (active, asleep, merged, closed), finish line, purpose', 'Ops creates (MX-00); lead confirms finish line', 'I-03, I-08, PF-01'],
+    ['owner', 'Mission owner', 'or watcher in watcher mode', 1046, 24, false, 'Role', 'one per mission', 'Ops starts its session', 'ROLES.md', 'actor'],
+    ['agents', 'DS-CoS · Ops · M2M', 'command center agents', 854, 24, false, 'Role', 'DS-CoS, Ops, M2M agent, platform ops, comms', 'Lane managers (SESSIONS.md)', 'ROLES.md', 'actor'],
+    ['measure', 'Outcome measurement', 'value · as-of · rule version', 634, 150, true, 'Atlas', 'outcome ID, value, as-of date, source, rule version', 'M2M agent, by code', 'RD-09'],
+    ['commit', 'Commitment', 'agreed in M2M · status', 634, 260, false, 'Atlas', 'lead, objective, period, status', 'Recorded from the M2M meeting', 'M-06'],
+    ['brief', 'M2M brief', 'per lead per meeting', 634, 370, false, 'Atlas', 'lead, period, five sections, data date', 'M2M agent', 'M-06'],
+    ['progress', 'Progress item', 'delivered · in progress', 634, 480, false, 'Atlas', 'objective, mission, source, class', 'M2M agent and watchers, by code', 'M-01 to M-03'],
+    ['decision', 'Decision', 'decision log', 634, 690, false, 'Atlas', 'who, what, evidence, quoted message', 'Single writer', 'G-01, MX-06'],
+    ['message', 'Message', 'to CoS · Ops · M2M · owner', 854, 150, true, 'Command center store', 'dialog, recipient, verbatim text, time', 'Manager', 'MX-01, MX-02'],
+    ['file', 'File drop', 'scanned · summarised · indexed', 1046, 150, true, 'Command center store', 'message, IDs, summary, scan result', 'Manager', 'MX-05'],
+    ['resolution', 'Resolution record', 'resume · add · merge · create', 854, 260, true, 'Command center store', 'request, candidates, evidence, action', 'Ops', 'PF-02, MX-03'],
+    ['activity', 'Track activity', 'inferred · no branch convention', 1046, 260, true, 'Command center store', 'instance, lead, feature key, objective, basis (deploy log, pipeline mapping, Jira link, commit inference), confidence, evidence', 'M2M agent, by rule', 'TT-04, TT-05'],
+    ['repo', 'Repository and branch', 'synced · head · deploys to', 1046, 690, true, 'Command center store', 'repository (system, remit, lead, last sync); branch (head, Jira keys, merged, deploys to)', 'Sync process, by code', 'RB-01 to RB-05'],
+    ['session', 'Session', 'role · cadence · state', 854, 480, false, 'Command center store', 'role, mission, start, end, lane manager', 'Lane manager', 'G-08, SESSIONS.md'],
+    ['checkpoint', 'Handover / checkpoint', 'carry-forward tier · pointers', 1046, 480, true, 'Command center store', 'two tiers, read-back result', 'Outgoing session', 'SESSIONS.md §4'],
+    ['convo', 'Conversation', 'ingested session · summary', 854, 690, true, 'Command center store', 'session, summary, reference-data IDs', 'Ingestion service', 'CV-01'],
+    ['journey', 'Journey', 'persona · scenario · stages', 30, 690, false, 'Compass', 'persona, scenario, objective, stages', 'Compass librarian scribe', 'I-07'],
+    ['rule', 'Rulebook and decisions', 'principles · tech decisions', 222, 690, false, 'Compass', 'principles, technical decisions, dotfile checks', 'Librarian scribe', 'P-07'],
+    ['signal', 'Signal record', 'typed · size-capped', 1256, 370, true, 'Delivery record', 'mission, state, asks, risks, pointers', 'Scribe or watcher', 'G-06, G-07'],
+    ['lap', 'Lap', 'contract · proofs · revert', 1256, 480, false, 'Delivery record', 'mission, contract, result, lesson', 'Mission crew', 'L-01'],
+    ['evidence', 'Evidence pack', 'for the lead’s release', 1256, 690, false, 'Evidence store', 'manifest, finish line, holdout, fidelity', 'Mission owner', 'E-01 to E-03']
+  ];
+  // edges: from, to, verb, card, source, [route hint]
+  var R = [
+    ['manager', 'directive', 'writes', '1 : *', 'I-01'],
+    ['directive', 'bizout', 'has', '1 : 1', 'RD-06'],
+    ['directive', 'lead', 'owned by', '* : 1', 'I-01'],
+    ['objective', 'directive', 'serves', '* : 1', 'I-02'],
+    ['objective', 'contrib', 'has', '1 : 1', 'RD-06'],
+    ['contrib', 'bizout', 'contributes to', '* : 1', 'RD-08'],
+    ['lead', 'objective', 'proposes', '1 : *', 'I-02'],
+    ['lead', 'remit', 'leads', '1 : *', 'P-01'],
+    ['lead', 'source', 'registers', '1 : *', 'RD-01'],
+    ['rights', 'lead', 'grants', '* : 1', 'P-09'],
+    ['remit', 'system', 'owns', '1 : *', 'M-11'],
+    ['track', 'lead', 'leased to', '* : 0..1', 'TT-02'],
+    ['track', 'mission', 'or leased to', '* : 0..1', 'TT-02'],
+    ['track', 'system', 'runs', '* : *', 'TT-01'],
+    ['activity', 'track', 'observed on', '* : 1', 'TT-04'],
+    ['repo', 'system', 'code of', '* : 1', 'RB-01'],
+    ['repo', 'track', 'branch deploys to', '* : 0..1', 'TT-04, RB-01'],
+    ['activity', 'repo', 'inferred from branches', '* : *', 'RB-04'],
+    ['activity', 'objective', 'for feature of', '* : 0..1', 'TT-04'],
+    ['member', 'lead', 'works with (primary)', '* : 1..*', 'RS-01'],
+    ['member', 'remit', 'works in', '* : 1..*', 'RS-01'],
+    ['member', 'progress', 'attributed on', '1 : *', 'RS-02, RS-03'],
+    ['mission', 'objective', 'serves', '* : 1', 'I-03'],
+    ['mission', 'remit', 'rolls up to', '* : 1', 'RD-01'],
+    ['mission', 'system', 'touches', '* : *', 'L-03'],
+    ['nn', 'mission', 'applies to every', '* : *', 'I-04'],
+    ['mission', 'journey', 'guards; a journey change changes', '* : *', 'P-06'],
+    ['journey', 'system', 'has stages in', '* : *', 'I-07'],
+    ['owner', 'mission', 'drives', '1 : 1', 'ROLES.md'],
+    ['agents', 'mission', 'Ops creates, resumes, merges', '1 : *', 'MX-00, PF-04'],
+    ['measure', 'bizout', 'measures', '* : 1', 'RD-09'],
+    ['measure', 'contrib', 'measures', '* : 1', 'RD-09'],
+    ['commit', 'lead', 'made by', '* : 1', 'M-06'],
+    ['commit', 'objective', 'for', '* : 1', 'M-06'],
+    ['brief', 'lead', 'prepared for', '* : 1', 'M-06'],
+    ['progress', 'objective', 'counts toward', '* : 1', 'M-01'],
+    ['progress', 'source', 'read from', '* : 1', 'M-03'],
+    ['progress', 'mission', 'reported for', '* : 0..1', 'I-08'],
+    ['decision', 'message', 'quotes', '* : 0..1', 'MX-06'],
+    ['manager', 'message', 'sends', '1 : *', 'MX-01'],
+    ['message', 'agents', 'to', '* : 1', 'MX-01, MX-01a'],
+    ['message', 'owner', 'to', '* : 1', 'MX-02'],
+    ['file', 'message', 'attached to', '* : 1', 'MX-05'],
+    ['resolution', 'message', 'resolves', '0..1 : 1', 'MX-03'],
+    ['resolution', 'mission', 'resumes, merges or creates', '* : 1..*', 'PF-02'],
+    ['session', 'mission', 'works on', '* : 1', 'G-08'],
+    ['session', 'checkpoint', 'writes', '1 : *', 'SESSIONS.md'],
+    ['convo', 'session', 'ingests', '1 : 1', 'CV-01'],
+    ['signal', 'mission', 'published for', '* : 1', 'G-06'],
+    ['lap', 'mission', 'run for', '* : 1', 'L-01'],
+    ['evidence', 'mission', 'assembled for', '* : 1', 'E-01'],
+    ['mission', 'mission', 'merged into', '* : 0..1', 'PF-07']
+  ];
+  var TABS = {
+    home: { label: 'Home', answers: 'What needs me today, are we moving, how are the leads doing', dialog: 'None', ents: ['decision', 'directive', 'bizout', 'measure', 'lead', 'commit'], src: 'M-07', st: 'In review' },
+    gps: { label: 'GPS', answers: 'Read only. Per mission and per directive: how work is doing against directives and non-negotiables', dialog: 'None (read only)', ents: ['directive', 'bizout', 'contrib', 'measure', 'nn', 'objective', 'mission'], src: 'D§10, M-10, MX-08', st: 'Design v0.4; outcome and NN state made explicit' },
+    m2m: { label: 'M2M', answers: 'The per-lead view: commitments, delivered work, results, flow, who is working on what, next brief', dialog: 'M2M agent', ents: ['activity', 'track', 'member', 'lead', 'remit', 'commit', 'brief', 'progress', 'objective', 'contrib', 'measure', 'source', 'agents', 'message', 'file'], src: 'M-04, M-06, MX-01a', st: 'Design v0.4, extended' },
+    cos: { label: 'CoS', answers: 'Decisions, escalations, help with directives and leads', dialog: 'DS-CoS, Ops, M2M agent', ents: ['decision', 'message', 'file', 'resolution', 'directive', 'lead', 'agents'], src: 'MX-00, MX-01', st: 'Design v0.4, extended' },
+    board: { label: 'Mission board', answers: 'The mission owner view: every mission, active or asleep, with its owner and state', dialog: 'Each mission owner (or watcher)', ents: ['mission', 'owner', 'message', 'file', 'session', 'checkpoint', 'convo', 'signal', 'evidence', 'lap', 'objective'], src: 'MX-02, PF-01', st: 'In review' },
+    ops: { label: 'Ops', answers: 'Test track instances and leases, environments, sessions, sweeps, incidents', dialog: 'Through the CoS tab', ents: ['repo', 'track', 'activity', 'lead', 'session', 'checkpoint', 'mission', 'system', 'resolution', 'lap', 'agents'], src: 'D§10, PF-05', st: 'Design v0.4, extended' }
+  };
+
+  var NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('er');
+  function el(tag, attrs, parent, text) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; }
+  var gR = document.getElementById('regions'), gE = document.getElementById('edges'), gN = document.getElementById('ents'), gL = document.getElementById('labels');
+  [gR, gE, gN, gL].forEach(function (g) { while (g.firstChild) g.removeChild(g.firstChild); });
+  document.querySelectorAll('tbody').forEach(function (b) { b.innerHTML = ''; });
+  el('text', { class: 'rlabel', x: 14, y: 42 }, gR, lane.label);
+  el('text', { class: 'rsub', x: 14, y: 58 }, gR, lane.sub);
+  regions.forEach(function (r) {
+    el('rect', { class: 'region', x: r.x, y: r.y, width: r.w, height: r.h, rx: 6, fill: r.fill }, gR);
+    el('text', { class: 'rlabel', x: r.x + 14, y: r.y + 22 }, gR, r.label);
+    el('text', { class: 'rsub', x: r.x + 14, y: r.y + 38 }, gR, r.sub);
+  });
+  var pos = {}, nodes = {};
+  E.forEach(function (e) {
+    var g = el('g', { class: 'ent' + (e[5] ? ' new' : '') + (e[10] === 'actor' ? ' actor' : ''), 'data-id': e[0], tabindex: 0, role: 'button', 'aria-label': e[1] }, gN);
+    el('rect', { x: e[3], y: e[4], width: W, height: H, rx: 4 }, g);
+    el('text', { class: 'nm', x: e[3] + 10, y: e[4] + 21 }, g, e[1]);
+    el('text', { class: 'at', x: e[3] + 10, y: e[4] + 38 }, g, e[2]);
+    pos[e[0]] = { x: e[3], y: e[4] }; nodes[e[0]] = g;
+  });
+  function anchor(a, b) {
+    var ax = a.x + W / 2, ay = a.y + H / 2, bx = b.x + W / 2, by = b.y + H / 2, dx = bx - ax, dy = by - ay;
+    if (Math.abs(dx) * H > Math.abs(dy) * W) return { x: dx > 0 ? a.x + W : a.x, y: ay, side: 'h' };
+    return { x: ax, y: dy > 0 ? a.y + H : a.y, side: 'v' };
+  }
+  var edges = [];
+  R.forEach(function (r, i) {
+    var a = pos[r[0]], b = pos[r[1]], d, lx, ly;
+    if (r[0] === r[1]) {
+      d = 'M' + (a.x + W) + ' ' + (a.y + 14) + ' h 18 v 22 h -18';
+      lx = a.x + W + 22; ly = a.y + 30;
+    } else {
+      var p = anchor(a, b), q = anchor(b, a);
+      var c1x = p.side === 'h' ? (p.x + q.x) / 2 : p.x, c1y = p.side === 'h' ? p.y : (p.y + q.y) / 2;
+      var c2x = q.side === 'h' ? (p.x + q.x) / 2 : q.x, c2y = q.side === 'h' ? q.y : (p.y + q.y) / 2;
+      d = 'M' + p.x + ' ' + p.y + ' C' + c1x + ' ' + c1y + ' ' + c2x + ' ' + c2y + ' ' + q.x + ' ' + q.y;
+      lx = (p.x + q.x) / 2; ly = (p.y + q.y) / 2 - 4;
+    }
+    var path = el('path', { class: 'edge', d: d }, gE);
+    var txt = r[2] + '  ' + r[3];
+    var bg = el('rect', { class: 'elabel-bg', x: lx - txt.length * 2.9 - 3, y: ly - 11, width: txt.length * 5.8 + 6, height: 15, rx: 2 }, gL);
+    var t = el('text', { class: 'elabel', x: lx, y: ly, 'text-anchor': 'middle' }, gL, txt);
+    edges.push({ from: r[0], to: r[1], path: path, t: t, bg: bg });
+  });
+
+  var info = document.getElementById('tabinfo'), sel = null;
+  function clear() { svg.classList.remove('focus'); svg.querySelectorAll('.on').forEach(function (n) { n.classList.remove('on'); }); }
+  function focusSet(ids, withEdges) {
+    clear(); svg.classList.add('focus');
+    ids.forEach(function (id) { nodes[id] && nodes[id].classList.add('on'); });
+    edges.forEach(function (e) {
+      var on = withEdges === 'touch' ? (ids[0] === e.from || ids[0] === e.to) : (ids.indexOf(e.from) >= 0 && ids.indexOf(e.to) >= 0);
+      if (on) { e.path.classList.add('on'); if (withEdges === 'touch') { e.t.classList.add('on'); e.bg.classList.add('on'); } nodes[e.from].classList.add('on'); nodes[e.to].classList.add('on'); }
+    });
+  }
+  function setTab(k) {
+    document.querySelectorAll('.tabs button[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === k ? 'true' : 'false'); });
+    sel = null;
+    if (k === 'none') { clear(); info.textContent = 'All entities and relationships.'; return; }
+    var t = TABS[k]; focusSet(t.ents, 'within');
+    info.innerHTML = '<strong>' + t.label + '</strong>: ' + t.answers + '. Dialog: ' + t.dialog + '. <span class="note">' + t.src + ' · ' + t.st + '</span>';
+  }
+  document.querySelectorAll('.tabs button[data-tab]').forEach(function (b) { b.addEventListener('click', function () { setTab(b.dataset.tab); }); });
+  var lbl = document.getElementById('lbl');
+  lbl.addEventListener('click', function () { var on = svg.classList.toggle('labels'); lbl.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  Object.keys(nodes).forEach(function (id) {
+    function act() {
+      if (sel === id) { setTab('none'); return; }
+      document.querySelectorAll('.tabs button[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === 'none' ? 'true' : 'false'); });
+      sel = id; focusSet([id], 'touch');
+      var e = E.filter(function (x) { return x[0] === id; })[0];
+      info.innerHTML = '<strong>' + e[1] + '</strong> · ' + e[6] + '. ' + e[7] + '. Written by: ' + e[8] + '. <span class="note">' + e[9] + '</span>';
+    }
+    nodes[id].addEventListener('click', act);
+    nodes[id].addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); act(); } });
+  });
+
+  var h0 = location.hash.replace('#', ''); if (TABS[h0]) setTab(h0);
+  window.addEventListener('hashchange', function () { var h = location.hash.replace('#', ''); setTab(TABS[h] ? h : 'none'); });
+  var name = {}; E.forEach(function (e) { name[e[0]] = e[1]; });
+  var tb = document.querySelector('#reltable tbody');
+  R.forEach(function (r) { var tr = document.createElement('tr'); [name[r[0]], r[2], name[r[1]], r[3], r[4]].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); });
+  var tt = document.querySelector('#tabtable tbody');
+  Object.keys(TABS).forEach(function (k) { var t = TABS[k], tr = document.createElement('tr'); [t.label, t.answers, t.dialog, t.ents.map(function (i) { return name[i]; }).join(', '), t.src + ' · ' + t.st].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); tt.appendChild(tr); });
+  var et = document.querySelector('#enttable tbody');
+  E.forEach(function (e) { var tr = document.createElement('tr'); [e[1] + (e[5] ? ' (new)' : ''), e[6], e[7], e[8], e[9]].forEach(function (v) { var td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); et.appendChild(tr); });
+})();
+</script>
+</body>
+</html>
