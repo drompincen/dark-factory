@@ -51,6 +51,9 @@ p.lede { font-size: 1.1875rem; color: var(--fg-2); }
 .tag.design { background: var(--accent-soft); color: var(--accent); }
 .tag.review { background: var(--warn-soft); color: var(--warn); }
 .fig { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; margin: 1.25rem 0 1.25rem; }
+table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.8125rem; margin: 1rem 0; display: block; overflow-x: auto; }
+th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--fg-3); font-weight: 600; border-bottom: 1px solid var(--line-strong); }
 .fig svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
 .cap { font-family: var(--sans); font-size: 0.8125rem; color: var(--fg-3); margin-top: 0.75rem; }
 
@@ -207,12 +210,13 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <p class="kicker">Intent <span class="tag review">In review</span></p>
 <h2>From a directive to missions, each with its own finish line</h2>
 <p>A <strong>directive</strong> is a business intent from the manager. Leads turn it into <strong>objectives</strong> for their remits. A <strong>mission</strong> serves one objective and names the remit lead who is accountable for it. Every mission has a <strong>finish line</strong>, the observable result that shows it is done. What that finish line is depends on the kind of mission. <strong>Non-negotiables</strong> apply to every mission, whatever it produces.</p>
+<p>Each directive and each objective carries an <strong>outcome definition</strong>, held in reference data <span class="tag review">In review</span>. The directive's definition states the business outcome the manager is buying. The objective's definition states the measurable change through which it moves that outcome. Both name a metric, a baseline, a target, a measurement window and the registered source the result is read from.</p>
 <p><strong>Journeys are not what missions produce.</strong> They describe how people use the systems today, and they stand beside the missions as shared context. Only some missions change a journey. Every other mission must leave the journeys exactly as they were, so the journeys act as a regression guard.</p>
 <div class="fig">
 <svg viewBox="-30 0 690 378" role="img" aria-label="A directive leads to an objective, which leads to five kinds of mission, each with its own finish line. Journeys stand beside as context and regression guard. Non-negotiables apply to all.">
-  <g class="a-pop" style="--d:0ms"><rect class="boxa" x="190" y="8" width="240" height="42" rx="5"/><text x="310" y="27" text-anchor="middle" class="tb">Directive</text><text x="310" y="43" text-anchor="middle" class="t3">set by the manager, with a target</text></g>
+  <g class="a-pop" style="--d:0ms"><rect class="boxa" x="190" y="8" width="240" height="42" rx="5"/><text x="310" y="27" text-anchor="middle" class="tb">Directive</text><text x="310" y="43" text-anchor="middle" class="t3">manager; business outcome and target</text></g>
   <path class="ln a-draw" style="--d:350ms" d="M310 50 V 70"/>
-  <g class="a-pop" style="--d:550ms"><rect class="box" x="190" y="70" width="240" height="42" rx="5"/><text x="310" y="89" text-anchor="middle" class="tb">Objective</text><text x="310" y="105" text-anchor="middle" class="t3">a lead's commitment for the period</text></g>
+  <g class="a-pop" style="--d:550ms"><rect class="box" x="190" y="70" width="240" height="42" rx="5"/><text x="310" y="89" text-anchor="middle" class="tb">Objective</text><text x="310" y="105" text-anchor="middle" class="t3">lead's commitment; contributing outcome</text></g>
   <path class="ln a-draw" style="--d:900ms" d="M310 112 V 128 H 30 V 140 M310 128 V 140 M30 128 H 30 M310 128 H 590 V 140 M170 128 V 140 M450 128 V 140"/>
   <g class="a-rise" style="--d:1200ms"><rect class="boxa" x="-25" y="140" width="110" height="38" rx="4"/><text x="30" y="164" text-anchor="middle" class="tb">Journey change</text></g>
   <g class="a-rise" style="--d:1350ms"><rect class="box" x="115" y="140" width="110" height="38" rx="4"/><text x="170" y="164" text-anchor="middle" class="tb">Quality</text></g>
@@ -407,6 +411,19 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <p>The meeting tests three things. First, what each lead delivered against what they committed to. Second, whether that work produced a measured business result against the directive's target. Third, what the lead will focus on next month and next quarter. Leads submit their objectives in whatever form suits their own structure, and the manager accepts or edits them in the meeting.</p>
 <p>A mission can also run in <strong>watcher mode</strong>. In that mode, a lead's team delivers with its own system. The delivery system does not build or test anything. A watcher agent monitors the team's repositories, changes and contributors, and reports progress against the mission's objective in the same form as any other mission. A mission can also start with many builders in delivery mode, be handed over to the lead's team, and then continue in watcher mode without a break in its M2M progress.</p>
 <p>The mappings that hold this together live in a <strong>reference data service</strong> inside the command center. It maps directives to objectives to leads and remits, missions to the objectives and remits they roll up to, and systems to their owning remits. It also holds each lead's registered sources. Every session reads the same versioned reference data, so roll-ups never depend on any one session's memory.</p>
+<p>Reference data also defines what counts as a good outcome <span class="tag review">In review</span>. The definitions are kept there, and the dated measurements are kept in Atlas.</p>
+<table>
+<thead><tr><th>Field</th><th>Directive: business outcome</th><th>Objective: contributing outcome</th></tr></thead>
+<tbody>
+<tr><td>Written by</td><td>The manager, in his own words</td><td>The lead proposes; the manager accepts in M2M</td></tr>
+<tr><td>Metric</td><td>The business measure, defined exactly</td><td>The measure the objective moves</td></tr>
+<tr><td>Baseline, target, horizon</td><td>Value and date, target, quarter or year</td><td>Value and date, target, the period</td></tr>
+<tr><td>Expected effect</td><td>Not applicable</td><td>Contribution to the directive outcome, with its assumption</td></tr>
+<tr><td>Measurement window</td><td>Review cadence</td><td>When after release the effect is read</td></tr>
+<tr><td>Source and rule</td><td>A registered dashboard or system</td><td>A registered dashboard or system</td></tr>
+<tr><td>Attribution, guardrails</td><td>Metrics that must not worsen</td><td>Holdback, staged exposure or stated method; guardrails</td></tr>
+</tbody></table>
+<p>An objective is not accepted without a complete definition. When a measurement window closes, the M2M agent reads the source, compares the result with the baseline, the expected effect and the target, and places any miss on the manager's decision queue: iterate, revise the hypothesis, or retire the line of work.</p>
 </div>
 </section>
 
