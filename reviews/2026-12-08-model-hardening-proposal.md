@@ -1,6 +1,8 @@
 # Hardening the model: JSON, Python or Java
 
-Date: 2026-12-08. Status: **Proposal** for the owner's decision. It answers the owner's question of whether to harden the command center model in JSON, Python or Java, with a CLI on top for listing leads, missions, directives and the rest. The conceptual model it hardens is shown in [`data-model.html`](../data-model.html).
+Date: 2026-12-08. Status: **Decided: Java** (David, 2026-12-08), chosen for strong typing, with JVM start-up cost accepted; the high-level design stays language-neutral. The rest of this note, written before the decision, is kept as the record. Sample contracts: [`architecture/SCHEMA.md`](../architecture/SCHEMA.md).
+
+Original status: **Proposal** for the owner's decision. It answers the owner's question of whether to harden the command center model in JSON, Python or Java, with a CLI on top for listing leads, missions, directives and the rest. The conceptual model it hardens is shown in [`data-model.html`](../data-model.html).
 
 ## Recommendation
 

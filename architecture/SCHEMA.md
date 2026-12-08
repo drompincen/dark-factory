@@ -1,0 +1,320 @@
+# Sample schema contracts: command center and delivery system
+
+Date: 2026-12-08. Status: **Sample, for review.** These contracts are a starting point for the architecture, not a final schema. They follow `REQUIREMENTS.md` as of this date. Open points are marked with **Q** and listed in §7.
+
+**Implementation language: Java** (David, 2026-12-08), chosen for strong typing, with JVM start-up cost accepted. The HLD remains language-neutral, and the technology decision is recorded in Compass (P-07). The interactive view of the same model is [`data-model.html`](../data-model.html).
+
+## 1. Stores and what each contract covers
+
+| Store | Technology | Contract form | Holds |
+|---|---|---|---|
+| Reference data | DuckDB, in the command center (P-12) | DDL (§3) | Identities, mappings, outcome definitions; versioned with effective dates (RD-02) |
+| Command center store | DuckDB, same database file | DDL (§4) | Messages, file drops, resolutions, sessions, checkpoints, conversations: the only shared scratch |
+| Atlas | Repository of dated records (P-07) | JSON Schema (§5) | Commitments, briefs, progress items, outcome measurements, decisions |
+| Delivery record, evidence store | Git and the evidence store | JSON Schema (§5) | Signal records, laps, evidence packs |
+| Compass | Repository | Referenced by ID only | Journeys, principles, technical decisions, rulebook |
+
+All writes go through the single writer (C-02). DuckDB permits one writing process per database file, so the single writer is that process, and every other session reads in read-only mode.
+
+## 2. Entity-relationship diagram
+
+```mermaid
+erDiagram
+    DIRECTIVE ||--|| OUTCOME_DEF : "has business outcome"
+    OBJECTIVE ||--|| OUTCOME_DEF : "has contributing outcome"
+    OUTCOME_DEF }o--o| OUTCOME_DEF : "contributes to"
+    LEAD ||--o{ DIRECTIVE : owns
+    LEAD ||--o{ REMIT : leads
+    LEAD ||--o{ OBJECTIVE : proposes
+    LEAD ||--o{ SOURCE : registers
+    LEAD ||--o{ RIGHT : "is granted"
+    DIRECTIVE ||--o{ OBJECTIVE : "is served by"
+    REMIT ||--o{ SYSTEM : owns
+    OBJECTIVE ||--o{ MISSION : "is served by"
+    REMIT ||--o{ MISSION : "rolls up"
+    MISSION }o--o{ SYSTEM : touches
+    MISSION }o--o| MISSION : "merged into"
+    MISSION ||--o{ SESSION : "runs in"
+    SESSION ||--o{ CHECKPOINT : writes
+    SESSION ||--|| CONVERSATION : "ingested as"
+    MESSAGE }o--o| MISSION : "addressed to owner of"
+    FILE_DROP }o--|| MESSAGE : "attached to"
+    RESOLUTION |o--|| MESSAGE : resolves
+    RESOLUTION }o--|{ MISSION : "resumes, merges or creates"
+    NN }o--o{ MISSION : "applies to"
+    OUTCOME_DEF ||--o{ OUTCOME_MEASUREMENT : "measured by"
+    LEAD ||--o{ COMMITMENT : makes
+    OBJECTIVE ||--o{ COMMITMENT : "is the subject of"
+    LEAD ||--o{ M2M_BRIEF : "receives"
+    OBJECTIVE ||--o{ PROGRESS_ITEM : "advanced by"
+    SOURCE ||--o{ PROGRESS_ITEM : "reports"
+    MISSION ||--o{ SIGNAL_RECORD : publishes
+    MISSION ||--o{ LAP : runs
+    MISSION ||--o{ EVIDENCE_PACK : assembles
+    MESSAGE |o--o{ DECISION : "quoted by"
+```
+
+## 3. Reference data (DuckDB DDL)
+
+Every reference-data table carries the same versioning columns. A change inserts a new version. Rows are never updated in place and never deleted, only retired (RD-02).
+
+```sql
+-- Abridged: each table below ends with the common versioning columns, shown once here:
+--   version      INTEGER   NOT NULL,
+--   valid_from   TIMESTAMP NOT NULL,
+--   valid_to     TIMESTAMP,              -- NULL = current
+--   retired      BOOLEAN   NOT NULL DEFAULT false,
+--   written_by   VARCHAR   NOT NULL,     -- role or person
+--   authority    VARCHAR,                -- MSG- id quoting the manager's words (MX-06), when required
+--   PRIMARY KEY (id, version)
+
+CREATE TYPE mission_kind  AS ENUM ('journey_change','quality','refactor','documentation','planning');
+CREATE TYPE mission_mode  AS ENUM ('delivery','watcher');
+CREATE TYPE mission_state AS ENUM ('active','asleep','merged','closed');
+CREATE TYPE nn_state      AS ENUM ('holding','at_risk','breached');
+CREATE TYPE source_kind   AS ENUM ('tracker','repository','release_record','dashboard');
+CREATE TYPE attribution   AS ENUM ('holdback','staged_exposure','before_after','lead_judgement');
+
+CREATE TABLE lead (
+  id VARCHAR,                 -- LEAD-007
+  name VARCHAR NOT NULL,
+  delegate_id VARCHAR,        -- another LEAD- or a person id (Q4)
+  channel VARCHAR,            -- how lead-facing items reach them (P-13, O-13)
+  /* versioning columns */);
+
+CREATE TABLE remit (
+  id VARCHAR,                 -- REM-03
+  name VARCHAR NOT NULL,
+  lead_id VARCHAR NOT NULL,   -- one accountable lead per remit (P-01)
+  /* versioning columns */);
+
+CREATE TABLE system (
+  id VARCHAR,                 -- SYS-payments
+  name VARCHAR NOT NULL,
+  owning_remit_id VARCHAR NOT NULL,   -- M-11
+  /* versioning columns */);
+
+CREATE TABLE directive (
+  id VARCHAR,                 -- DIR-2027Q1-02
+  statement VARCHAR NOT NULL, -- the manager's words
+  rank INTEGER NOT NULL,
+  owning_lead_id VARCHAR NOT NULL,    -- I-01 (Q1)
+  horizon_end DATE NOT NULL,
+  outcome_id VARCHAR NOT NULL,        -- business outcome (RD-06)
+  /* versioning columns; authority required */);
+
+CREATE TABLE objective (
+  id VARCHAR,                 -- OBJ-2027M01-17
+  directive_id VARCHAR NOT NULL,
+  lead_id VARCHAR NOT NULL,
+  remit_id VARCHAR NOT NULL,          -- (Q3)
+  period VARCHAR NOT NULL,            -- e.g. 2027-01 (Q5)
+  statement VARCHAR NOT NULL,
+  outcome_id VARCHAR NOT NULL,        -- contributing outcome; required for acceptance (RD-08)
+  accepted_in VARCHAR,                -- M2M meeting reference
+  /* versioning columns */);
+
+CREATE TABLE outcome_definition (
+  id VARCHAR,                 -- OUT-031
+  parent_kind VARCHAR NOT NULL CHECK (parent_kind IN ('directive','objective')),
+  parent_id VARCHAR NOT NULL,
+  contributes_to VARCHAR,             -- OUT- of the directive outcome; required when parent_kind = 'objective'
+  statement VARCHAR NOT NULL,
+  metric VARCHAR NOT NULL,
+  metric_definition VARCHAR NOT NULL,
+  unit VARCHAR NOT NULL,
+  good_direction VARCHAR NOT NULL CHECK (good_direction IN ('up','down')),
+  baseline_value DOUBLE,              -- NULL only while baseline_pending
+  baseline_as_of DATE,
+  baseline_pending_until DATE,        -- RD-08
+  target_value DOUBLE NOT NULL,
+  horizon_end DATE NOT NULL,
+  window_days INTEGER NOT NULL,       -- measurement window
+  cadence VARCHAR NOT NULL,           -- review cadence
+  expected_effect VARCHAR,            -- objective outcomes: contribution and assumption
+  source_id VARCHAR NOT NULL,
+  measurement_rule VARCHAR NOT NULL,  -- query or rule text, versioned with the row
+  attribution attribution NOT NULL,
+  guardrails JSON,                    -- [{metric, tolerance}]
+  owner VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE source (
+  id VARCHAR,                 -- SRC-114
+  lead_id VARCHAR NOT NULL,
+  remit_id VARCHAR NOT NULL,
+  kind source_kind NOT NULL,
+  locator VARCHAR NOT NULL,           -- URL or adapter key
+  /* versioning columns */);
+
+CREATE TABLE non_negotiable (
+  id VARCHAR,                 -- NN-2
+  statement VARCHAR NOT NULL,
+  check_rule VARCHAR NOT NULL,
+  scope VARCHAR NOT NULL DEFAULT 'global',   -- (Q6)
+  /* versioning columns; authority required */);
+
+CREATE TABLE rights_entry (
+  id VARCHAR,
+  lead_id VARCHAR NOT NULL,
+  decision_class VARCHAR NOT NULL,
+  rule VARCHAR NOT NULL,              -- e.g. inform_only, review_window, lead_decides
+  /* versioning columns; authority required */);
+
+CREATE TABLE mission (
+  id VARCHAR,                 -- MIS-142
+  purpose VARCHAR NOT NULL,           -- one line, kept current for matching (PF-03)
+  objective_id VARCHAR NOT NULL,      -- one objective (I-03)
+  remit_id VARCHAR NOT NULL,
+  kind mission_kind NOT NULL,
+  mode mission_mode NOT NULL,
+  state mission_state NOT NULL,
+  finish_line VARCHAR NOT NULL,
+  finish_line_confirmed_by VARCHAR,   -- remit lead, recorded with source (P-13)
+  enables_outcome_id VARCHAR,         -- the objective outcome it moves or enables (RD-08)
+  expected_effect VARCHAR,            -- journey-change missions (M-05)
+  merged_into VARCHAR,                -- MIS- when state = 'merged' (PF-07)
+  last_activity TIMESTAMP,
+  created_by_resolution VARCHAR,      -- RES- (PF-02)
+  /* versioning columns */);
+
+CREATE TABLE mission_system  (mission_id VARCHAR, system_id VARCHAR, valid_from TIMESTAMP, valid_to TIMESTAMP);
+CREATE TABLE mission_journey (mission_id VARCHAR, journey_ref VARCHAR, relation VARCHAR CHECK (relation IN ('changes','guards')));
+```
+
+## 4. Command center store (DuckDB DDL)
+
+These are append-only operational records. The single writer writes them, and every session reads them.
+
+```sql
+CREATE TYPE dialog     AS ENUM ('cos_tab','m2m_tab','mission_board');
+CREATE TYPE recipient  AS ENUM ('ds_cos','ops','m2m','mission_owner');
+CREATE TYPE res_action AS ENUM ('resume','add','merge','create');
+CREATE TYPE role_name  AS ENUM ('ds_cos','ops','m2m','platform_ops','comms','mission_owner','builder','checker','scribe','watcher');
+
+CREATE TABLE message (
+  id VARCHAR PRIMARY KEY,     -- MSG-20261208-0042
+  dialog dialog NOT NULL,
+  sender VARCHAR NOT NULL,            -- 'manager' or a role
+  recipient recipient NOT NULL,
+  mission_id VARCHAR,                 -- for mission_board
+  body VARCHAR NOT NULL,              -- verbatim; agent replies are size-capped (G-07), the manager's are not
+  in_reply_to VARCHAR,
+  sent_at TIMESTAMP NOT NULL);
+
+CREATE TABLE file_drop (
+  id VARCHAR PRIMARY KEY,     -- FIL-...
+  message_id VARCHAR NOT NULL,
+  filename VARCHAR NOT NULL,
+  content_ref VARCHAR NOT NULL,       -- blob location (Q8)
+  sha256 VARCHAR NOT NULL,
+  scan_result VARCHAR NOT NULL,       -- clean | redacted | rejected
+  summary VARCHAR,                    -- size-capped
+  ref_ids VARCHAR[],                  -- reference-data IDs it concerns
+  promoted_to VARCHAR);               -- Compass, Atlas or reference-data ID, if promoted (MX-05)
+
+CREATE TABLE resolution (
+  id VARCHAR PRIMARY KEY,     -- RES-...
+  request_message_id VARCHAR,
+  requested_by VARCHAR NOT NULL,      -- manager or ds_cos
+  candidates JSON NOT NULL,           -- [{mission_id, score, evidence[]}]
+  conversations_cited VARCHAR[],      -- CV-03
+  action res_action NOT NULL,
+  mission_ids VARCHAR[] NOT NULL,
+  decided_at TIMESTAMP NOT NULL);
+
+CREATE TABLE session (
+  id VARCHAR PRIMARY KEY,     -- SES-...
+  role role_name NOT NULL,
+  mission_id VARCHAR,
+  lane_manager role_name NOT NULL,
+  started_at TIMESTAMP NOT NULL,
+  ended_at TIMESTAMP,
+  end_reason VARCHAR);                -- cadence | threshold | sleep | recovery
+
+CREATE TABLE checkpoint (
+  id VARCHAR PRIMARY KEY,     -- CHK-...
+  session_id VARCHAR NOT NULL,
+  kind VARCHAR NOT NULL CHECK (kind IN ('handover','checkpoint','degraded')),
+  carry_forward JSON NOT NULL,        -- SESSIONS.md §4 tier 1, size-capped
+  pointers VARCHAR[] NOT NULL,
+  readback_passed BOOLEAN,
+  written_at TIMESTAMP NOT NULL);
+
+CREATE TABLE conversation (
+  id VARCHAR PRIMARY KEY,     -- CNV-...
+  session_id VARCHAR NOT NULL UNIQUE,
+  summary VARCHAR NOT NULL,           -- size-capped (CV-04)
+  ref_ids VARCHAR[] NOT NULL,
+  transcript_ref VARCHAR NOT NULL,    -- opened only on request
+  ingested_at TIMESTAMP NOT NULL);
+-- Holdout checker sessions are never inserted here (CV-05).
+```
+
+## 5. Records outside DuckDB (JSON Schema, abridged)
+
+Each record is validated by the single writer. Only the required fields are shown here.
+
+```json
+{
+  "$id": "signal-record.v1",
+  "type": "object",
+  "required": ["mission_id", "written_at", "state", "finish_line_status", "asks", "risks", "pointers"],
+  "properties": {
+    "mission_id": { "type": "string", "pattern": "^MIS-" },
+    "written_at": { "type": "string", "format": "date-time" },
+    "state": { "enum": ["active", "asleep", "merged", "closed"] },
+    "finish_line_status": { "type": "string", "maxLength": 200 },
+    "asks": { "type": "array", "maxItems": 3, "items": { "type": "string", "maxLength": 160 } },
+    "risks": { "type": "array", "maxItems": 3, "items": { "type": "string", "maxLength": 160 } },
+    "pointers": { "type": "array", "maxItems": 5, "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}
+```
+
+| Record | Store | Required fields (abridged) |
+|---|---|---|
+| `progress-item.v1` | Atlas | id, objective_id, mission_id (optional), source_id, class (delivered, in_progress, untraced), observed_at, evidence pointer |
+| `outcome-measurement.v1` | Atlas | outcome_id, value, as_of, source_id, rule_version |
+| `commitment.v1` | Atlas | id, lead_id, objective_id, period, statement, status, agreed_in |
+| `m2m-brief.v1` | Atlas | lead_id, period, data_date, sections 1 to 5 (each size-capped), last_commitments |
+| `decision.v1` | Atlas | id, decided_by, decision_class, statement, evidence pointers, quoted message_id (MX-06) |
+| `lap.v1` | Delivery record | mission_id, lap number, contract, result, revert, lesson |
+| `evidence-pack.v1` | Evidence store | mission_id, release manifest, finish line as met, holdout result, track fidelity, gaps, reversal plan |
+
+## 6. Java shape (illustrative)
+
+```java
+public enum MissionKind { JOURNEY_CHANGE, QUALITY, REFACTOR, DOCUMENTATION, PLANNING }
+public enum MissionMode { DELIVERY, WATCHER }
+public enum MissionState { ACTIVE, ASLEEP, MERGED, CLOSED }
+
+public record MissionId(String value) { /* validates ^MIS-\d+$ */ }
+public record Versioning(int version, Instant validFrom, Instant validTo, boolean retired,
+                         String writtenBy, Optional<MessageId> authority) {}
+
+public record Mission(MissionId id, String purpose, ObjectiveId objective, RemitId remit,
+                      MissionKind kind, MissionMode mode, MissionState state, String finishLine,
+                      Optional<OutcomeId> enablesOutcome, Optional<MissionId> mergedInto,
+                      Instant lastActivity, Versioning v) {}
+
+public sealed interface Resolution permits Resume, Add, Merge, Create {}
+```
+
+The CLI (`cc`) maps one command per noun onto these types, for example `cc lead list`, `cc mission list --state asleep --remit REM-03`, `cc directive tree DIR-2027Q1-02` and `cc convo search "<text>"`. The full surface is in [`reviews/2026-12-08-model-hardening-proposal.md`](../reviews/2026-12-08-model-hardening-proposal.md).
+
+## 7. Clarifying questions for the owner
+
+| # | Question | Current assumption in this sample |
+|---|---|---|
+| Q1 | Is each directive owned by exactly one lead, or can a directive span several leads? | One owning lead (I-01). Other leads serve it through their objectives. |
+| Q2 | Can a lead hold more than one remit, and can a remit have more than one lead? | A lead can hold several remits; each remit has exactly one lead. |
+| Q3 | Is an objective always within one remit? | Yes. A cross-remit aim is split into one objective per remit. |
+| Q4 | Is a delegate always another lead, or can it be anyone? | Any named person, recorded against the lead. |
+| Q5 | What is the period for objectives and for directives? | Objectives monthly; directives quarterly (I-01). |
+| Q6 | Are non-negotiables always global, or can some apply to one remit or system only? | Global by default, with an optional scope. |
+| Q7 | Should people other than leads be stored, for example contributors seen in watcher mode? | Only as attribution and contact on progress items; no person table. |
+| Q8 | Where should dropped files and transcripts be kept: inside DuckDB, or in a file store that DuckDB points to? | A file store, with DuckDB holding the pointer, hash and summary. |
+| Q9 | What ID format should be used: readable prefixes (`MIS-142`) or opaque IDs? | Readable prefixes, unique and never reused. |
+| Q10 | Is Atlas a git repository of dated files, or should its records also be queryable in DuckDB? | A repository of files, mirrored read-only into DuckDB for queries. |
