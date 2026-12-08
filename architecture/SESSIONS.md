@@ -59,6 +59,8 @@ A handover is a typed record under the communication guardrails (G-07). It is di
 
 **Reference tier (pointers only, read on demand):** links to signal records, laps, briefs, decision log entries and Compass pages. No payloads.
 
+**Where scratch goes:** working data that another session will need is written to the command center (P-12), never to local files or side branches; the handover points to it.
+
 **What does not go in a handover:** durable knowledge. Lessons, principles and technical decisions go to Compass. Directives, commitments and progress go to Atlas. The handover carries only in-flight state and points to the rest. This keeps handovers small as the system ages.
 
 **Size scales with role.** The cap on the carry-forward tier is larger for long-cadence, wide-scope roles and smaller for short-cadence, narrow ones. For example, DS-CoS (monthly) is greater than Ops or M2M (weekly), which is greater than mission owner, which is greater than builder (daily). The specific caps are open decision O-07. The cap must leave enough room for the next session to act without re-deriving the state. That is the "remain useful" test in §6.
@@ -73,6 +75,19 @@ A handover is a typed record under the communication guardrails (G-07). It is di
 6. **End.** The lane manager ends the outgoing session. The handover, the read-back and the end are linked in the record.
 
 **Pause and resume** use a **checkpoint**, which has the same schema as a handover but a smaller cap. The paused session's state is not kept live. On resume, a new session reads the checkpoint and posts a read-back, exactly as in a handover.
+
+## 5a. Asleep missions
+
+Most missions are asleep at any time (PF-01). An asleep mission has no live sessions. Its state is its latest checkpoint plus its entries in reference data.
+
+| Step | Who | What happens |
+|---|---|---|
+| Sleep | Mission owner, or Ops if there is no owner | The crew writes its checkpoints; the owner writes the mission checkpoint; all crew sessions end; the state becomes asleep. |
+| Resume | Ops, on a resolved request, a dependency, a source change or a sweep decision | Ops starts a mission owner session from the mission checkpoint. The owner posts a read-back, then restarts the crew it needs, each from its own checkpoint. |
+| Merge | DS-CoS or Ops proposes; decided under PF-04 and PF-06 | The survivor's owner writes a merged checkpoint that takes in the absorbed missions' open items, finish-line criteria, do-not-redo entries and risks. Absorbed missions are marked merged; they are not woken. |
+| Close | As for merge | A final checkpoint is kept as the closing record. |
+
+When a session ends, hands over or is checkpointed, the conversation is ingested (CV-01), except for holdout checker sessions. Resuming never replays an old session. It always starts a fresh session from the checkpoint, as for a handover.
 
 ## 6. Measuring continuity
 
@@ -100,4 +115,5 @@ If a session ends abnormally, its lane manager builds a **degraded handover**. T
   - holdout handover isolation;
   - the recovery path;
   - flow (j): a weekly Ops rotation handed over to its successor, including the read-back check;
-  - flow (k): a builder's daily rotation within a mission.
+  - flow (k): a builder's daily rotation within a mission;
+  - flows (p) and (q) in BRIEF.md: request resolution against asleep missions, and the consolidation sweep with a merge.

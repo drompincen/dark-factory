@@ -64,6 +64,9 @@ These are summarised from REQUIREMENTS.md §1.
 - **I-08.** Missions run in delivery mode, where the system does the work, or in watcher mode, where a lead's team delivers with its own system and the system only monitors repositories, changes and contributors to report progress.
 - **I-09, RD-01.** A mission can start in delivery mode and be handed over to a lead's team in watcher mode. A reference data service in the command center holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and lead sources. It is versioned and shared across sessions.
 - **RD-06.** Reference data also holds an outcome definition for every directive (the business outcome) and every objective (the contributing outcome): metric, baseline, target, horizon, measurement window, expected effect, source and attribution method. Definitions live in reference data; dated measured values live in Atlas.
+- **PF-01, PF-02, PF-05.** There will be hundreds of missions, most of them asleep. When asked to do something, the DS-CoS and Ops resolve the request against existing missions first: resume, add, merge, and create only when nothing matches. They also sweep asleep and idle missions, using scribe output, M2M and GPS, and propose merges and closures. The design must keep the cost of an asleep mission to storage and the cost of resolution to the registry index and checkpoints.
+- **P-12.** The command center is the only store shared across sessions for scratch and working data. It runs on DuckDB, which backs the reference data and conversation ingestion. Durable records stay in their own stores.
+- **CV-01.** The command center includes a conversation ingestion service. The conversations are the Claude sessions themselves; each session transcript, with its handover records, is indexed by reference-data ID and summarised, so that prior conversations can be found easily. It uses DuckDB. Agents get summaries and pointers, never transcripts.
 - **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
 
 ## 5. Deliverable 1: `architecture/PRINCIPLES.md`
@@ -109,13 +112,14 @@ Use these sections in this order:
    - question router
    - timer service
    - progress adapters
-   - reference data service
+   - reference data service, on DuckDB
+   - conversation ingestion and search, on DuckDB (CV-01)
    - ranking and flag engine
    - evidence store
    - notification and digest service
 
    For each container, give its responsibility, its data and its interfaces, and say who may write to it.
-5. **Data model.** Define the core entities and their relationships: directive, objective, **outcome definition** (one per directive and one per objective, RD-06), **outcome measurement** (dated, in Atlas, RD-09), commitment, mission (with kind and finish line), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity: reference data, Atlas, Compass, the delivery record or the evidence store. Reference data owns the identities and mappings (RD-01). Atlas owns the dated records that refer to them.
+5. **Data model.** Define the core entities and their relationships: directive, objective, **outcome definition** (one per directive and one per objective, RD-06), **outcome measurement** (dated, in Atlas, RD-09), commitment, mission (with kind, mode, state and finish line, PF-01), mission checkpoint, resolution record, merge record, conversation (with summary and reference-data IDs, CV-01), journey, outcome, non-negotiable, release manifest, lap, proof, evidence pack, question, answer, decision, rights table, progress item (with source attribution), business result, flag. State which store owns each entity: reference data, Atlas, Compass, the delivery record or the evidence store. Reference data owns the identities and mappings (RD-01). Atlas owns the dated records that refer to them.
 6. **Key flows.** Draw a sequence diagram for each, with a short narrative:
    - (a) a directive becomes objectives, which become missions;
    - (b) one mission lap on the track, including revert, lesson and stop rules;
@@ -131,6 +135,8 @@ Use these sections in this order:
    - (m) a mission that starts in delivery mode with many builders, is handed over to a lead's team, and continues in watcher mode with unbroken M2M progress (I-09);
    - (n) a change to reference data, for example a new objective accepted in M2M with its outcome definition, propagating to every session and to roll-ups (RD-03, RD-04, RD-08);
    - (o) an outcome measurement cycle: the M2M agent reads a registered source for an objective outcome, writes the dated value to Atlas, rolls it up to the directive outcome, and, when a measurement window closes on a miss, places a decision (iterate, revise the hypothesis, retire) on the **Decide today** queue (RD-06 to RD-10, M-05);
+   - (p) request resolution at scale: the manager asks the DS-CoS for work; it searches a registry of several hundred mostly asleep missions, also finds the prior conversation in which the work was discussed (CV-03), identifies the matching mission, and Ops resumes it from its checkpoint; and the alternative path where nothing matches and a mission is created (PF-02 to PF-04);
+   - (q) the consolidation sweep: Ops or the DS-CoS reads scribe signal records, M2M progress and GPS course, proposes merging two asleep duplicates, the review window passes, and the survivor's checkpoint absorbs the other's open items with M2M progress unbroken (PF-05 to PF-07);
    - (l) a watcher-mode mission: its sources are registered in Atlas, the watcher monitors changes, publishes a signal record and posts progress items, and the M2M agent includes them.
 7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
 8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
@@ -139,7 +145,7 @@ Use these sections in this order:
 11. **Adoption path.** Give pilot scope, gates, kill criteria and the baseline comparison (Q-07). Explain how autonomy widens as evidence accumulates.
 12. **Risks and mitigations.** Include the ones the inputs already name: criteria gaming, holdout leakage, track drift, stale briefs (G-13), wrong matches (G-12), and record edits (K20).
 13. **Traceability matrix.** Map each requirement ID to the containers and flows that satisfy it. Every requirement must appear.
-14. **Open questions.** Include every open question (O-01 to O-09) from REQUIREMENTS.md and any contradictions you found. Do not resolve owner decisions yourself.
+14. **Open questions.** Include every open question (O-01 to O-10) from REQUIREMENTS.md and any contradictions you found. Do not resolve owner decisions yourself.
 
 Draw diagrams in Mermaid inside the markdown. Keep each diagram readable on one screen.
 

@@ -35,6 +35,9 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - Missions run in delivery mode, where the system does the work, or watcher mode, where a lead's team delivers with its own system and the system only monitors its repositories, changes and contributors.
 - A mission can start in delivery mode, be handed to a lead's team, and continue in watcher mode.
 - A reference data service in the command center, shared across sessions and versioned, holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and the sources registered for each lead. It also holds an outcome definition for every directive (the business outcome) and every objective (the contributing outcome): metric, baseline, target, measurement window, expected effect and source. Atlas holds the dated records, including measured outcome values, that refer to those mappings.
+- There will be hundreds of missions, most of them asleep. When asked to do something, the DS-CoS and Ops first resolve the request against existing missions: resume, add, merge, and create only when nothing matches. They also sweep asleep and idle missions, using scribe output, M2M and GPS, and propose merges and closures.
+- The command center ingests conversations, meaning the Claude sessions themselves, with their handovers, and indexes them by reference-data ID with a distilled summary, in DuckDB, so prior ones can be found easily. Agents get summaries and pointers, not transcripts.
+- The command center is the only store shared across sessions for scratch and working data. It runs on DuckDB, which backs both the reference data and conversation ingestion. Durable records stay in the delivery record, Atlas, Compass and the evidence store.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 
 ## Conventions
