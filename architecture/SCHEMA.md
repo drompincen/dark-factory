@@ -64,6 +64,14 @@ erDiagram
     MEMBER ||--o{ ALIAS : "known as"
     ALIAS |o--o{ JIRA_ISSUE : "assignee of"
     ALIAS |o--o{ GIT_COMMIT : "author of"
+    TRACK_INSTANCE ||--o{ TRACK_LEASE : "is leased through"
+    TRACK_LEASE }o--o| LEAD : "to lead"
+    TRACK_LEASE }o--o| MISSION : "or to mission"
+    TRACK_INSTANCE }o--o{ SYSTEM : runs
+    BRANCH_RULE }o--|| TRACK_INSTANCE : "deploys to"
+    TRACK_ACTIVITY }o--|| TRACK_INSTANCE : "observed on"
+    TRACK_ACTIVITY }o--|| LEAD : "attributed to"
+    TRACK_ACTIVITY }o--o| OBJECTIVE : "for feature of"
 ```
 
 ## 3. Reference data (DuckDB DDL)
@@ -423,6 +431,58 @@ CREATE VIEW lead_team_work AS
   WHERE ms.valid_to IS NULL;
 ```
 
+## 6c. Test track instances, leases and inferred activity (DuckDB DDL)
+
+```sql
+CREATE TYPE track_state AS ENUM ('available','leased','resetting','out_of_service');
+CREATE TYPE confidence  AS ENUM ('high','medium','low');
+
+CREATE TABLE track_instance (          -- reference data (TT-01)
+  id VARCHAR,                 -- TT4
+  name VARCHAR NOT NULL,
+  baseline_ref VARCHAR NOT NULL,       -- seeded synthetic baseline
+  state track_state NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE track_instance_system (instance_id VARCHAR, system_id VARCHAR, valid_from TIMESTAMP, valid_to TIMESTAMP);
+
+CREATE TABLE track_lease (             -- reference data, temporal (TT-02)
+  id VARCHAR,                 -- LSE-...
+  instance_id VARCHAR NOT NULL,
+  lessee_kind VARCHAR NOT NULL CHECK (lessee_kind IN ('lead','mission')),
+  lessee_id VARCHAR NOT NULL,          -- LEAD- or MIS-
+  starts_at TIMESTAMP NOT NULL,
+  ends_at TIMESTAMP,                   -- NULL = open-ended
+  reset_at_start BOOLEAN NOT NULL DEFAULT true,
+  /* versioning columns; written by Ops */);
+
+CREATE TABLE branch_deploy_rule (      -- per lead, where the pipeline's mapping is known (TT-04)
+  id VARCHAR,
+  lead_id VARCHAR NOT NULL,
+  repo VARCHAR NOT NULL,
+  branch_pattern VARCHAR NOT NULL,     -- e.g. 'release/tt4-*' or 'feature/*'
+  instance_id VARCHAR NOT NULL,
+  /* versioning columns */);
+
+CREATE TABLE track_activity (          -- command center store; derived, rebuilt on each extract
+  instance_id VARCHAR NOT NULL,
+  lead_id VARCHAR NOT NULL,
+  feature_key VARCHAR NOT NULL,        -- Jira key, or the branch name when no key is found
+  objective_id VARCHAR,                -- through external_link, when confirmed
+  first_seen TIMESTAMP NOT NULL,
+  last_seen TIMESTAMP NOT NULL,
+  basis VARCHAR NOT NULL CHECK (basis IN ('deploy_log','branch_rule','commit_inference')),
+  confidence confidence NOT NULL,      -- deploy_log = high; branch_rule = medium or high; inference = low or medium
+  evidence VARCHAR[] NOT NULL,         -- commit and issue references
+  built_with_rule_version INTEGER NOT NULL);
+```
+
+| Basis | When it applies | Confidence |
+|---|---|---|
+| Deployment log | The lead's CI/CD deployment log is a registered source | High |
+| Branch rule | A commit on a branch matching the lead's `branch_deploy_rule` for that instance | High when the branch carries a Jira key, otherwise medium |
+| Commit inference | No rule. A recent commit by a member of a lead holding the lease, with a Jira key, in a repository whose system runs on the instance | Low, or medium with several corroborating commits |
+
 ## 7. Clarifying questions for the owner
 
 | # | Question | Current assumption in this sample |
@@ -442,6 +502,8 @@ CREATE VIEW lead_team_work AS
 | Q13 | Do all leads use the same Jira hierarchy (initiative, epic, story)? | No; the mapping rule is set per lead. |
 | Q14 | Should member level (for example junior or senior) be recorded? | Optional, for context only; never used for ranking. |
 | Q15 | Should the roster record how a member's time is split across remits? | Optional percentage; when absent, primary membership only. |
+| Q16 | Can a lead hold more than one instance at a time, and can two leads share one? | A lead may hold several; an instance has one lessee at a time. |
+| Q17 | Do the leads' pipelines follow a branch naming convention that names the instance or carries a Jira key? | Not uniformly, so rules are set per lead and inference fills the gaps. |
 
 ## 8. Presentation layer contracts
 

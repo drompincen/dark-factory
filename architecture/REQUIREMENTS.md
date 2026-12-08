@@ -136,6 +136,17 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | RS-04 | **Not a productivity score.** The roster view shows assignment and attribution only. It does not rank members, and it never counts commits or items as individual output (M-02). Leads remain accountable for their remits (P-01). | M-02, P-01 | Owner concern |
 | RS-05 | **Roster changes.** The manager maintains the roster, from the team's own roster source if one is registered. A member who appears in a lead's sources without a membership is flagged as unmapped. | RD-03 | Owner concern |
 
+## 2g. Test track instances and leases
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| TT-01 | **Instances are reference data.** Each test track instance (TT1 to TTn) is a reference-data entry: its name, the systems it runs, its configuration baseline and its state (available, leased, resetting, out of service). The number of instances and the number of leads differ, for example 10 instances for 7 or for 14 leads. | David, 2026-12-08 | Settled |
+| TT-02 | **Leases.** An instance is leased to a lead, whose team pushes, tests and delivers features on it. A lease can also go to a delivery-mode mission. Leases are temporal but often long-lived, and are versioned with start and end dates (RD-02). Ops writes leases. When leads outnumber instances, Ops allocates by directive rank and the published rule, and the manager decides conflicts. The track is reset to its seeded baseline when a lease starts, not on every deployment (T-03). | David, 2026-12-08; T-03 | Settled |
+| TT-03 | **Deployments are automatic.** The leads' CI/CD pipelines deploy to their leased instances automatically. The command center does not deploy on their behalf and is not on that path. It learns what is on each instance from the evidence in TT-04. | David, 2026-12-08 | Settled |
+| TT-04 | **Inferred track activity.** The M2M agent infers that a lead's team is working on feature X in TT4 from three inputs. The first is the branch-to-instance mapping, registered per lead where it exists. The second is the commits on those branches. The third is the Jira keys in branch names and commit messages. The result is a track-activity record, built by a deterministic rule, with its evidence and a confidence of high, medium or low. Pages show it as inferred. | David, 2026-12-08; EX-02, EX-04 | Settled |
+| TT-05 | **Deployment records take precedence.** If a lead's CI/CD deployment log is registered as a source, it is used as fact, and inference fills only the gaps. Feature work on a track counts as in progress, never as delivered (M-02). | M-02, M-01 | Owner concern |
+| TT-06 | **Utilisation.** For each instance, Ops and M2M show the lessee, the features inferred on it, the last deployment seen and the number of idle days. A long-lived lease with no activity beyond the idle threshold is flagged, and Ops proposes reallocating it. | David, 2026-12-08; PF-05 | Owner concern |
+
 ## 3. Delivery loop
 
 | ID | Requirement | Source | Status |
@@ -244,5 +255,6 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | O-12 | Dialogs (MX-01 to MX-07): the size limit for file drops. |
 | O-13 | Reaching leads (P-13): the channel through which lead-facing items (evidence packs, confirmations, objections, objective requests) reach each lead's own system, and how the lead's answer comes back. |
 | O-14 | Jira and git (EX-01 to EX-06): which Jira instances and projects, and which repositories, are extracted; how often; and the default rule for tasks (objective or progress item). |
+| O-15 | Test tracks (TT-01 to TT-06): the number of instances; the allocation rule when leads outnumber instances; whether CI/CD deployment logs can be registered as sources; and the idle threshold before reallocation. |
 | O-11 | Conversation ingestion (CV-01 to CV-05): the retention period for full session transcripts. |
 | O-10 | Mission portfolio (PF-01 to PF-09): the idle threshold before sleep; the match confidence below which the DS-CoS or Ops asks the requester instead of choosing; and the age after which an asleep mission is proposed for closure. |
