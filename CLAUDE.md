@@ -28,7 +28,7 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - Agents work only on the test track and iterate until a mission's finish line is met. There is no human gate before a push to the track.
 - Missions have kinds: journey change, quality, refactor, documentation and planning. Each kind has its own finish line. Journeys are standing context and a regression guard. They are not what missions produce.
 - Progress comes mostly from the leads' own structures, such as trackers, repositories, releases and dashboards. It is never inferred from the delivery system's local codebase.
-- There are two repositories. Compass is static and shared with the team. It holds how to build: principles, designs, technical decisions and the rulebook. Atlas is temporal and is the management record: directives, the mapping of objectives to directives, lead progress, commitments and M2M, all organised by period.
+- There are two repositories. Compass is static and shared with the team. It holds how to build: principles, designs, technical decisions and the rulebook. Atlas is temporal and is the management record: lead progress, commitments, business results and M2M, all organised by period. Directives and mappings are kept in reference data.
 - Release and approval are decided by deterministic code, not by model judgment. Silence never changes rights, non-negotiables or directives.
 - Command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work. The DS-CoS and Ops work from scribe signal records, never from raw session content.
 - All communication is a typed, size-capped record. The single writer enforces this.
