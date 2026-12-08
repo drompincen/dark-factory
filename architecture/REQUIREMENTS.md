@@ -147,6 +147,16 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | TT-05 | **Deployment records take precedence.** If a lead's CI/CD deployment log is registered as a source, it is used as fact, and inference fills only the gaps. Feature work on a track counts as in progress, never as delivered (M-02). | M-02, M-01 | Owner concern |
 | TT-06 | **Utilisation.** For each instance, Ops and M2M show the lessee, the features inferred on it, the last deployment seen and the number of idle days. A long-lived lease with no activity beyond the idle threshold is flagged, and Ops proposes reallocating it. | David, 2026-12-08; PF-05 | Owner concern |
 
+## 2h. Repositories and branches
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| RB-01 | **Modelled repositories and branches.** The command center's DuckDB models every registered repository and its branches. A repository has its owning system and remit, the lead whose source it is, and its default branch. A branch has its head commit, last commit time, last author, the Jira keys parsed from its name, its merge state, and the test track instance it deploys to, if a branch rule matches (TT-04). | David, 2026-12-08 | Settled |
+| RB-02 | **They keep themselves current.** A sync process refreshes repositories, branches and new commits on a schedule and, where the host supports it, on push events. Every refresh writes through the single writer and records when it ran. Manual extracts (EX-02) remain possible for sources that the sync cannot reach. | David, 2026-12-08; C-02 | Settled |
+| RB-03 | **Staleness is visible.** Each repository shows when it was last synchronised. A repository that has not synchronised within its expected interval is flagged, and views built on it show the older data date (MX-09). | MX-09 | Owner concern |
+| RB-04 | **Branches drive inference.** Branch state is the main input to track activity (TT-04), to the changes-by-others check (L-03) and to watcher-mode monitoring (I-08). A branch merged without a release counts as in progress (M-02). Deleted branches are retired, not removed (RD-02). | TT-04, L-03, M-02 | Owner concern |
+| RB-05 | **Read-only access.** The sync uses read-only credentials to the leads' repositories. It never pushes, comments or changes their settings. | P-13, T-06 | Owner concern |
+
 ## 3. Delivery loop
 
 | ID | Requirement | Source | Status |
@@ -256,5 +266,6 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | O-13 | Reaching leads (P-13): the channel through which lead-facing items (evidence packs, confirmations, objections, objective requests) reach each lead's own system, and how the lead's answer comes back. |
 | O-14 | Jira and git (EX-01 to EX-06): which Jira instances and projects, and which repositories, are extracted; how often; and the default rule for tasks (objective or progress item). |
 | O-15 | Test tracks (TT-01 to TT-06): the number of instances; the allocation rule when leads outnumber instances; whether CI/CD deployment logs can be registered as sources; and the idle threshold before reallocation. |
+| O-16 | Repository sync (RB-01 to RB-05): which hosts are synchronised, the schedule, and whether push events are available. |
 | O-11 | Conversation ingestion (CV-01 to CV-05): the retention period for full session transcripts. |
 | O-10 | Mission portfolio (PF-01 to PF-09): the idle threshold before sleep; the match confidence below which the DS-CoS or Ops asks the requester instead of choosing; and the age after which an asleep mission is proposed for closure. |

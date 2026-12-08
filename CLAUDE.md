@@ -46,6 +46,7 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - Jira and git feed the model: initiative to directive (confirmed by the manager), epic to long-term objective, story to short-term objective. The manager hydrates DuckDB from Jira and git extracts through the CLI. Weekly reports go to Atlas, and the lead spotlight stays in DuckDB. Commits are evidence, never progress.
 - Reference data holds the team roster: members, the lead and remit each works with (one primary, possibly others across remits), and their Jira and git aliases. M2M shows who is working on what for each lead. It is attribution, never a productivity score.
 - Test track instances (TT1 to TTn) are reference data, leased by Ops to leads, often for long periods, and sometimes to missions. Leads' CI/CD deploys to them automatically. Which lead is working on which feature in which instance is inferred from branch mapping, commits and Jira keys, with evidence and a confidence level. Deployment logs take precedence when they are available.
+- The command center's DuckDB models repositories and branches and keeps them current through a read-only sync, on a schedule or on push events. Branch state drives track-activity inference, the changes-by-others check and watcher monitoring.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 
 ## Conventions

@@ -72,6 +72,11 @@ erDiagram
     TRACK_ACTIVITY }o--|| TRACK_INSTANCE : "observed on"
     TRACK_ACTIVITY }o--|| LEAD : "attributed to"
     TRACK_ACTIVITY }o--o| OBJECTIVE : "for feature of"
+    REPOSITORY }o--|| SYSTEM : "code of"
+    REPOSITORY ||--o{ BRANCH : has
+    BRANCH }o--o| TRACK_INSTANCE : "deploys to"
+    BRANCH ||--o{ GIT_COMMIT : contains
+    TRACK_ACTIVITY }o--o{ BRANCH : "inferred from"
 ```
 
 ## 3. Reference data (DuckDB DDL)
@@ -355,7 +360,7 @@ CREATE TABLE ext_git_commit (
   extracted_at TIMESTAMP NOT NULL,
   PRIMARY KEY (repo, sha));
 
-CREATE TABLE repo_system (repo VARCHAR, system_id VARCHAR, valid_from TIMESTAMP, valid_to TIMESTAMP);
+-- Repository-to-system mapping is held on the repository table (§6d).
 
 CREATE TABLE jira_mapping_rule (      -- per lead, versioned (EX-03)
   id VARCHAR, lead_id VARCHAR NOT NULL,
@@ -376,7 +381,7 @@ CREATE TABLE external_link (
 CREATE VIEW lead_spotlight_untraced AS
   SELECT c.repo, c.sha, c.author, c.committed_at, c.message_first_line, rs.system_id
   FROM ext_git_commit c
-  LEFT JOIN repo_system rs ON rs.repo = c.repo AND rs.valid_to IS NULL
+  LEFT JOIN repository rs ON rs.id = c.repo AND rs.valid_to IS NULL
   WHERE NOT EXISTS (SELECT 1 FROM external_link l
                     WHERE l.external_kind = 'git' AND l.external_ref = c.repo || '@' || c.sha
                       AND l.state = 'confirmed');
@@ -482,6 +487,49 @@ CREATE TABLE track_activity (          -- command center store; derived, rebuilt
 | Deployment log | The lead's CI/CD deployment log is a registered source | High |
 | Branch rule | A commit on a branch matching the lead's `branch_deploy_rule` for that instance | High when the branch carries a Jira key, otherwise medium |
 | Commit inference | No rule. A recent commit by a member of a lead holding the lease, with a Jira key, in a repository whose system runs on the instance | Low, or medium with several corroborating commits |
+
+## 6d. Repositories and branches (DuckDB DDL)
+
+A sync process keeps these tables current on a schedule and on push events where available (RB-02). Each refresh writes through the single writer.
+
+```sql
+CREATE TABLE repository (               -- reference data identity + synced state (RB-01)
+  id VARCHAR,                 -- e.g. 'git.example/payments/ledger'
+  system_id VARCHAR NOT NULL,
+  remit_id VARCHAR NOT NULL,
+  lead_id VARCHAR NOT NULL,             -- whose source it is
+  source_id VARCHAR NOT NULL,           -- registered source (RD-01)
+  default_branch VARCHAR NOT NULL,
+  sync_interval_minutes INTEGER NOT NULL,
+  last_synced_at TIMESTAMP,             -- RB-03
+  /* versioning columns */);
+
+CREATE TABLE branch (                   -- command center store; current state, history by retirement
+  repo_id VARCHAR NOT NULL,
+  name VARCHAR NOT NULL,
+  head_sha VARCHAR NOT NULL,
+  last_commit_at TIMESTAMP NOT NULL,
+  last_author_alias VARCHAR,            -- resolves to a member (RS-02)
+  jira_keys VARCHAR[],
+  merged BOOLEAN NOT NULL DEFAULT false,
+  merged_into VARCHAR,
+  deploys_to_instance VARCHAR,          -- from branch_deploy_rule (TT-04)
+  first_seen TIMESTAMP NOT NULL,
+  retired_at TIMESTAMP,                 -- deleted upstream (RB-04)
+  synced_at TIMESTAMP NOT NULL,
+  PRIMARY KEY (repo_id, name, first_seen));
+
+CREATE TABLE sync_run (
+  id VARCHAR PRIMARY KEY,
+  repo_id VARCHAR NOT NULL,
+  trigger VARCHAR NOT NULL CHECK (trigger IN ('schedule','push_event','manual')),
+  started_at TIMESTAMP NOT NULL,
+  finished_at TIMESTAMP,
+  branches_changed INTEGER,
+  commits_added INTEGER,
+  error VARCHAR);
+-- ext_git_commit (§6a) is filled by the same sync; manual extracts use the same table.
+```
 
 ## 7. Clarifying questions for the owner
 
