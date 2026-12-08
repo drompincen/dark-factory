@@ -29,8 +29,8 @@ The design is organised around how the agents work: the loop, question routing, 
 **Proposed change.**
 
 - **Directives and objectives are the frame. The delivery system is one contributor.** Progress is measured against each directive's target and each lead's agreed objectives, whatever produced it.
-- **Read from the leads' own structures.** For each remit, the record lists the sources the lead already uses: trackers (for example Jira epics), repositories and their merged changes, release records, and business dashboards. Adapters read those sources and do not require leads to change how they work. Each item is mapped to an objective and a directive.
-- **Infer progress from released changes and business results, not code activity.** A change counts toward an objective when it has been released and the related journey outcome or business metric is observed. Merged but unreleased work counts as in progress. Commits, laps and lines of code are never reported as progress.
+- **Read from the leads' own structures.** For each remit, Atlas lists the sources the lead already uses: trackers (for example Jira epics), repositories and their merged changes, release records, and business dashboards. Adapters read those sources and do not require leads to change how they work. Each item is mapped to an objective and a directive.
+- **Infer progress from released changes and business results, not code activity.** A change counts toward an objective when it has been released and the related journey outcome or business metric is observed. A quality, refactor, documentation or planning item counts when it has met its own finish line (item 7). Merged but unreleased work counts as in progress. Commits, laps and lines of code are never reported as progress.
 - **Look outward before reporting.** Before any report or "already done?" check, the mission owner and the scribe read the changes from other team members and other remits that touch the same journeys, systems and objectives. A report that cites only the delivery system's own work is flagged as incomplete.
 - **Attribute, do not claim.** Each movement on the portfolio view shows its source: the delivery system, a lead's team, or an outside change. This lets the manager see where progress actually came from.
 
@@ -58,13 +58,13 @@ Everything else goes to the digest. The ranking rule is visible on the page, so 
 
 **Current state.** The accepted M2M meeting structure (delivered, how, direction, decisions, focus) gives the agenda. There is no generated brief for each lead, and commitments made in the meeting are not carried into the next one.
 
-**Proposed change.** Generate a brief for each lead before each M2M meeting. It opens with the commitments from the last meeting and the status of each, then shows the ranked exceptions for that remit. Commitments agreed in the meeting are recorded on the record, so that the next brief checks them. The meeting therefore measures what was promised against what was delivered and what the business result was.
+**Proposed change.** Generate a brief for each lead before each M2M meeting. It opens with the commitments from the last meeting and the status of each, then shows the ranked exceptions for that remit. Commitments agreed in the meeting are recorded in Atlas, so that the next brief checks them. The meeting therefore measures what was promised against what was delivered and what the business result was.
 
 ### 5. Leads sending outcomes and objectives to the manager
 
 **Current state.** Only the manager enters missions (`cc mission record`, §13). The PR #5 draft gives leads an escalation format, but leads have no way to propose objectives or report results.
 
-**Proposed change.** Each month, before the M2M meeting, each lead submits proposed objectives and a short report of the results achieved. Each proposed objective names the directive it serves, the target and the expected business effect. The manager accepts or edits them in the meeting. Once accepted, they become the commitments that are tracked. Leads submit in whatever form fits their own structure. The record links each objective to the lead's own tracker items, so that results are read from those items (item 0) rather than re-entered. CLI commands such as `cc objective propose` and `cc result report` are an option, not a requirement. They record intent and do not approve delivery.
+**Proposed change.** Each month, before the M2M meeting, each lead submits proposed objectives and a short report of the results achieved. Each proposed objective names the directive it serves, the target and the expected business effect. The manager accepts or edits them in the meeting. Once accepted, they become the commitments that are tracked. Leads submit in whatever form fits their own structure. Atlas links each objective to the lead's own tracker items, so that results are read from those items (item 0) rather than re-entered. CLI commands such as `cc objective propose` and `cc result report` are an option, not a requirement. They record intent and do not approve delivery.
 
 ### 6. Progress or running in place
 
@@ -111,7 +111,7 @@ For every kind except journey change, the existing journeys act as a regression 
 
 ## Recommendation
 
-Give the manager one home page, generated from the record by rule, with three bands:
+Give the manager one home page, generated by rule from Atlas and the delivery record, with three bands:
 
 1. **Decide today:** item 1, ranked by the rule in item 3.
 2. **Are we moving:** items 0, 2 and 6, as the portfolio view with running-in-place flags. It shows progress towards each directive and objective from every source, with business outcomes and attribution.
