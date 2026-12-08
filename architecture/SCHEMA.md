@@ -355,7 +355,7 @@ CREATE TABLE ext_git_commit (
   author VARCHAR NOT NULL,            -- attribution only (Q7)
   committed_at TIMESTAMP NOT NULL,
   message_first_line VARCHAR NOT NULL,
-  jira_keys VARCHAR[],                -- parsed from the message and branch
+  jira_keys VARCHAR[],                -- from the commit message and Jira development links
   files_changed INTEGER,
   extracted_at TIMESTAMP NOT NULL,
   PRIMARY KEY (repo, sha));
@@ -465,7 +465,7 @@ CREATE TABLE branch_deploy_rule (      -- per lead, where the pipeline's mapping
   id VARCHAR,
   lead_id VARCHAR NOT NULL,
   repo VARCHAR NOT NULL,
-  branch_pattern VARCHAR NOT NULL,     -- e.g. 'release/tt4-*' or 'feature/*'
+  branch_name VARCHAR NOT NULL,        -- exact branch from the pipeline configuration; no naming convention exists
   instance_id VARCHAR NOT NULL,
   /* versioning columns */);
 
@@ -485,8 +485,11 @@ CREATE TABLE track_activity (          -- command center store; derived, rebuilt
 | Basis | When it applies | Confidence |
 |---|---|---|
 | Deployment log | The lead's CI/CD deployment log is a registered source | High |
-| Branch rule | A commit on a branch matching the lead's `branch_deploy_rule` for that instance | High when the branch carries a Jira key, otherwise medium |
-| Commit inference | No rule. A recent commit by a member of a lead holding the lease, with a Jira key, in a repository whose system runs on the instance | Low, or medium with several corroborating commits |
+| Pipeline mapping | The lead's pipeline configuration names the branch that deploys to the instance (`branch_deploy_rule`, recorded as an exact branch, not a naming pattern) | High when Jira links the branch to an issue, otherwise medium |
+| Jira development link | Jira links an issue to a branch, commit or pull request in a repository whose system runs on the leased instance | Medium |
+| Commit inference | No mapping and no link. A recent commit by a member of the lead holding the lease, with a Jira key in the message or pull request title, in a repository whose system runs on the instance | Low, or medium with several corroborating commits |
+
+There is no branch naming convention, so a branch name is never used on its own as evidence.
 
 ## 6d. Repositories and branches (DuckDB DDL)
 
@@ -510,10 +513,10 @@ CREATE TABLE branch (                   -- command center store; current state, 
   head_sha VARCHAR NOT NULL,
   last_commit_at TIMESTAMP NOT NULL,
   last_author_alias VARCHAR,            -- resolves to a member (RS-02)
-  jira_keys VARCHAR[],
+  jira_keys VARCHAR[],                -- from Jira development links and commits, not from the name
   merged BOOLEAN NOT NULL DEFAULT false,
   merged_into VARCHAR,
-  deploys_to_instance VARCHAR,          -- from branch_deploy_rule (TT-04)
+  deploys_to_instance VARCHAR,          -- from pipeline configuration or deployment record (TT-04)
   first_seen TIMESTAMP NOT NULL,
   retired_at TIMESTAMP,                 -- deleted upstream (RB-04)
   synced_at TIMESTAMP NOT NULL,
@@ -551,7 +554,7 @@ CREATE TABLE sync_run (
 | Q14 | Should member level (for example junior or senior) be recorded? | Optional, for context only; never used for ranking. |
 | Q15 | Should the roster record how a member's time is split across remits? | Optional percentage; when absent, primary membership only. |
 | Q16 | Can a lead hold more than one instance at a time, and can two leads share one? | A lead may hold several; an instance has one lessee at a time. |
-| Q17 | Do the leads' pipelines follow a branch naming convention that names the instance or carries a Jira key? | Not uniformly, so rules are set per lead and inference fills the gaps. |
+| Q17 | Do the leads' pipelines follow a branch naming convention? | Resolved 2026-12-08: no. Inference uses pipeline configuration, Jira development links, commit messages and leases, never branch names alone. |
 
 ## 8. Presentation layer contracts
 

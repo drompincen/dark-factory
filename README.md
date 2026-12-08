@@ -29,7 +29,7 @@ Design v0.4 of the delivery system with a command center: [`command-center/DESIG
 
 ## Architecture handoff
 
-The material another agent needs to produce the architecture principles and high-level design for the command center and the delivery system: [`architecture/BRIEF.md`](architecture/BRIEF.md) (the task), [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md) (consolidated requirements with sources and status), and [`architecture/ROLES.md`](architecture/ROLES.md) (human and agent roles, context discipline and communication guardrails). Agents should start from [`CLAUDE.md`](CLAUDE.md).
+Start with the anchor concepts: [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md). The material another agent needs to produce the architecture principles and high-level design for the command center and the delivery system: [`architecture/BRIEF.md`](architecture/BRIEF.md) (the task), [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md) (consolidated requirements with sources and status), and [`architecture/ROLES.md`](architecture/ROLES.md) (human and agent roles, context discipline and communication guardrails). Agents should start from [`CLAUDE.md`](CLAUDE.md).
 
 ## The Five Levels
 

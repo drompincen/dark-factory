@@ -6,11 +6,16 @@ This repository holds the concept, the design and the review record for an auton
 
 Start with [`architecture/BRIEF.md`](architecture/BRIEF.md). It defines the two deliverables, `architecture/PRINCIPLES.md` and `architecture/HLD.md`, together with the reading order, the binding premises and the acceptance criteria. The requirements are listed in [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md), and the roles are defined in [`architecture/ROLES.md`](architecture/ROLES.md).
 
+## Anchor concepts
+
+Read [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md) first. It defines the anchor concepts (directive, objective, outcome, lead, remit, team member, mission, test track instance and lease, repository and branch, stores, sessions and views) with the meaning every other document uses.
+
 ## Map
 
 | Path | What it is | Status |
 |---|---|---|
-| `architecture/` | Handoff for the architecture work: brief, requirements, roles, sessions | Current |
+| `architecture/CONCEPTS.md` | Anchor concepts: read first | Current |
+| `architecture/` | Handoff for the architecture work: brief, requirements, roles, sessions, schema | Current |
 | `command-center/DESIGN.md` | Design v0.4: layers, missions, journeys, roles, loop, routing, tabs, CLI | Baseline. Parts of it are superseded by settled requirements (see REQUIREMENTS.md) |
 | `command-center/command-center.html` | Static page showing the M2M, GPS and CLI specification | Baseline |
 | `questions/` | Dated open questions, answers and owner feedback | Review record |
@@ -45,7 +50,7 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - The command center is implemented in Java (decided 2026-12-08) and is strongly typed end to end: domain types for directives, objectives, outcomes, leads, remits, missions and sessions, and read-only view types for each tab, session and dialog, served as JSON. The architecture stays language-neutral; the sample contracts are in `architecture/SCHEMA.md`.
 - Jira and git feed the model: initiative to directive (confirmed by the manager), epic to long-term objective, story to short-term objective. The manager hydrates DuckDB from Jira and git extracts through the CLI. Weekly reports go to Atlas, and the lead spotlight stays in DuckDB. Commits are evidence, never progress.
 - Reference data holds the team roster: members, the lead and remit each works with (one primary, possibly others across remits), and their Jira and git aliases. M2M shows who is working on what for each lead. It is attribution, never a productivity score.
-- Test track instances (TT1 to TTn) are reference data, leased by Ops to leads, often for long periods, and sometimes to missions. Leads' CI/CD deploys to them automatically. Which lead is working on which feature in which instance is inferred from branch mapping, commits and Jira keys, with evidence and a confidence level. Deployment logs take precedence when they are available.
+- Test track instances (TT1 to TTn) are reference data, leased by Ops to leads, often for long periods, and sometimes to missions. Leads' CI/CD deploys to them automatically. Which lead is working on which feature in which instance is inferred from pipeline configuration, Jira development links, commit messages and leases, with evidence and a confidence level. There is no branch naming convention. Deployment logs take precedence when they are available.
 - The command center's DuckDB models repositories and branches and keeps them current through a read-only sync, on a schedule or on push events. Branch state drives track-activity inference, the changes-by-others check and watcher monitoring.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 

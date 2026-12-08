@@ -31,6 +31,7 @@ Supporting stores:
 
 Read these in order before writing anything.
 
+0. `architecture/CONCEPTS.md`. These are the anchor concepts and their exact meanings. Use these terms as defined, and make each concept evident in PRINCIPLES.md and HLD.md.
 1. `architecture/REQUIREMENTS.md`. This is the authoritative list, with IDs, sources and status. Its status rules tell you what is binding.
 2. `architecture/SESSIONS.md`. This covers the session lifecycle and the handover protocol, and it is binding.
 3. `architecture/ROLES.md`. This defines every human and agent role: its inputs, outputs, decision rights, limits, and the context-discipline rule. It is binding.
