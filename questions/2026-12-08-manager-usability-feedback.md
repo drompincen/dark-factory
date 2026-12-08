@@ -6,6 +6,8 @@ This file records David's concerns about the usability of the whole system from 
 
 > My concerns are about the usability and intuitiveness of the entire system. Can the owner or manager land on a page where he can see the latest and most important decisions for today? Can the manager see progress across areas? Is there a way to rank importance and separate signal from noise? Can the manager clearly find the important topics to cover with leads, and hold them accountable for outcomes? Can the leads send outcomes and objectives to the manager for tracking? Are we making progress, or running in place?
 
+> A common issue to avoid is the delivery system and mission owners reporting on the local codebase, instead of looking at changes from other team members and inferring the progress made. Progress will mostly come from the leads, and they have their own structure, not my delivery system. I need to see progress towards directives and objectives, and clear business outcomes.
+
 ## Overall assessment
 
 The design is organised around how the agents work: the loop, question routing, five tabs and a CLI. It is not organised around the manager's day. Most of the data the manager needs exists in the record, but no single page answers the questions above. The manager has to assemble the picture from several tabs and CLI commands.
@@ -18,11 +20,25 @@ The design is organised around how the agents work: the loop, question routing, 
 
 **Proposed change.** Add a "Today" page as the manager's landing page. It lists only items that need the manager. They are ranked, and each item shows its deadline and what waiting costs. The page covers proposals in the review window, lead escalations past or near their needed-by date, directive or rights changes awaiting the manager's words, and missions stopped by a budget or no-progress rule.
 
+### 0. Where progress comes from (governs items 2, 4, 5 and 6)
+
+**Concern.** The delivery system and mission owners must not report progress from the local codebase they work in. Most progress will come from the leads and their teams, who work in their own structures (their own repositories, trackers, release processes and dashboards), not through the delivery system. The manager needs to see progress towards directives and objectives, with clear business outcomes.
+
+**Current state.** v0.4 derives progress from inside the delivery system. M2M is computed from missions, laps and the proof ladder (§9, §12). The scribe and comms agents report from the mission record (§8). The mission owner's "already done?" check and the coordination model look at the delivery system's own queue (§9, L1 in §2). Nothing reads changes made by other team members or by teams outside the delivery system, so v0.4 would systematically under-report progress made elsewhere and over-weight the delivery system's own activity.
+
+**Proposed change.**
+
+- **Directives and objectives are the frame. The delivery system is one contributor.** Progress is measured against each directive's target and each lead's agreed objectives, whatever produced it.
+- **Read from the leads' own structures.** For each remit, the record lists the sources the lead already uses: trackers (for example Jira epics), repositories and their merged changes, release records, and business dashboards. Adapters read those sources and do not require leads to change how they work. Each item is mapped to an objective and a directive.
+- **Infer progress from released changes and business results, not code activity.** A change counts toward an objective when it has been released and the related journey outcome or business metric is observed. Merged but unreleased work counts as in progress. Commits, laps and lines of code are never reported as progress.
+- **Look outward before reporting.** Before any report or "already done?" check, the mission owner and the scribe read the changes from other team members and other remits that touch the same journeys, systems and objectives. A report that cites only the delivery system's own work is flagged as incomplete.
+- **Attribute, do not claim.** Each movement on the portfolio view shows its source: the delivery system, a lead's team, or an outside change. This lets the manager see where progress actually came from.
+
 ### 2. Progress across areas
 
 **Current state.** M2M has a mission view and a lead view (§10, §12). Nothing rolls them up across remits on a common scale.
 
-**Proposed change.** Add a portfolio view with one row per remit. Each row shows the directive target, the percentage of the way to target, the trend over the last periods, the GPS course and the limiting constraint. Every remit is shown on the same scale.
+**Proposed change.** Add a portfolio view with one row per remit. Each row shows the directive target, the percentage of the way to target, the trend over the last periods, the GPS course and the limiting constraint. Every remit is shown on the same scale. The figures come from the leads' own sources and the business metrics, as described in item 0, and not only from delivery-system missions.
 
 ### 3. Ranking importance and separating signal from noise
 
@@ -48,7 +64,7 @@ Everything else goes to the digest. The ranking rule is visible on the page, so 
 
 **Current state.** Only the manager enters missions (`cc mission record`, §13). The PR #5 draft gives leads an escalation format, but leads have no way to propose objectives or report results.
 
-**Proposed change.** Each month, before the M2M meeting, each lead submits proposed objectives and a short report of the results achieved. Each proposed objective names the directive it serves, the target and the expected business effect. The manager accepts or edits them in the meeting. Once accepted, they become the commitments that are tracked. Add CLI commands for this, such as `cc objective propose` and `cc result report`. These commands record intent and do not approve delivery.
+**Proposed change.** Each month, before the M2M meeting, each lead submits proposed objectives and a short report of the results achieved. Each proposed objective names the directive it serves, the target and the expected business effect. The manager accepts or edits them in the meeting. Once accepted, they become the commitments that are tracked. Leads submit in whatever form fits their own structure. The record links each objective to the lead's own tracker items, so that results are read from those items (item 0) rather than re-entered. CLI commands such as `cc objective propose` and `cc result report` are an option, not a requirement. They record intent and do not approve delivery.
 
 ### 6. Progress or running in place
 
@@ -61,18 +77,18 @@ Everything else goes to the digest. The ranking rule is visible on the page, so 
 - the same failure repeats across laps
 - the business metric stays flat against its target over the measurement window
 
-Show the flag on the portfolio view and in the lead's brief.
+These measures use all sources described in item 0, not only delivery-system missions. Show the flag on the portfolio view and in the lead's brief.
 
 ## Recommendation
 
 Give the manager one home page, generated from the record by rule, with three bands:
 
 1. **Decide today:** item 1, ranked by the rule in item 3.
-2. **Are we moving:** items 2 and 6, as the portfolio view with running-in-place flags.
+2. **Are we moving:** items 0, 2 and 6, as the portfolio view with running-in-place flags. It shows progress towards each directive and objective from every source, with business outcomes and attribution.
 3. **Leads:** items 4 and 5, showing commitments made against commitments delivered, the business results, and the next meeting's brief for each lead.
 
 The existing tabs remain as drill-downs behind the home page.
 
 ## Response requested
 
-For each numbered item, please state whether you agree, what you would change in the proposal, and which sections of `command-center/DESIGN.md` the change would touch. Record the response in a dated answer file in this folder.
+For each numbered item, starting with item 0,, please state whether you agree, what you would change in the proposal, and which sections of `command-center/DESIGN.md` the change would touch. Record the response in a dated answer file in this folder.
