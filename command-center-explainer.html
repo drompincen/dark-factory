@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Command Center and the Delivery System: an Explainer</title>
+<meta name="description" content="A step-by-step explainer of the command center and the autonomous delivery system: intent, missions and their finish lines, journeys, the test-track loop, the remit lead's release, question routing, and how the manager works with remit leads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F6F7F8; --surface: #FFFFFF; --fg: #1A1E23; --fg-2: #4D5560; --fg-3: #7A828C;
+  --line: #D8DCE1; --line-strong: #9AA2AC; --accent: #2A4A78; --accent-soft: #E6ECF4;
+  --ok: #2F6B4F; --ok-soft: #E3F0E8; --warn: #8A5A14; --warn-soft: #F6ECD9; --bad: #9A3A34; --bad-soft: #F6E3E1;
+  --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181C; --surface: #1C2026; --fg: #E4E7EB; --fg-2: #AEB5BE; --fg-3: #858D97;
+    --line: #2F353D; --line-strong: #5B636D; --accent: #9DB7DE; --accent-soft: #232C39;
+    --ok: #8CC4A6; --ok-soft: #1E2E26; --warn: #D9B36E; --warn-soft: #2F281C; --bad: #E09A93; --bad-soft: #33211F;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; overflow: hidden; }
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+
+header { border-bottom: 1px solid var(--line); background: var(--surface); padding: 0.75rem 1.25rem; padding-top: max(0.75rem, env(safe-area-inset-top)); }
+.hrow { max-width: 860px; margin: 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.title { font-family: var(--sans); font-weight: 600; font-size: 0.9375rem; letter-spacing: 0.01em; }
+.count { font-family: var(--mono); font-size: 0.8125rem; color: var(--fg-3); white-space: nowrap; }
+.bar { max-width: 860px; margin: 0.6rem auto 0; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 400ms ease; }
+
+main { overflow: hidden; position: relative; }
+.step { position: absolute; inset: 0; overflow-y: auto; padding: 2rem 1.25rem 3rem; opacity: 0; visibility: hidden; transition: opacity 300ms ease; }
+.step.active { opacity: 1; visibility: visible; }
+.col { max-width: 860px; margin: 0 auto; }
+.kicker { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 0.4rem; }
+h1, h2 { font-weight: 600; line-height: 1.25; margin: 0 0 0.9rem; }
+h1 { font-size: 2rem; } h2 { font-size: 1.625rem; }
+p { margin: 0 0 1rem; max-width: 66ch; color: var(--fg); }
+p.lede { font-size: 1.1875rem; color: var(--fg-2); }
+.note { font-family: var(--sans); font-size: 0.8125rem; color: var(--fg-3); max-width: 66ch; }
+.tag { display: inline-block; font-family: var(--sans); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.5rem; border-radius: 3px; vertical-align: middle; margin-left: 0.4rem; }
+.tag.design { background: var(--accent-soft); color: var(--accent); }
+.tag.review { background: var(--warn-soft); color: var(--warn); }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; margin: 1.25rem 0 1.25rem; }
+.fig svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.cap { font-family: var(--sans); font-size: 0.8125rem; color: var(--fg-3); margin-top: 0.75rem; }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); padding: 0.75rem 1.25rem; padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+.frow { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+button { font-family: var(--sans); font-size: 0.9375rem; font-weight: 500; border-radius: 4px; padding: 0.55rem 1.1rem; cursor: pointer; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); min-height: 44px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:disabled { opacity: 0.35; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.replay { font-size: 0.8125rem; padding: 0.35rem 0.75rem; min-height: 36px; color: var(--fg-2); }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.dots button { width: 10px; height: 10px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; }
+.dots button[aria-current="true"] { background: var(--accent); border-color: var(--accent); }
+
+/* SVG styling */
+svg text { fill: var(--fg); font-size: 13px; }
+svg .t2 { fill: var(--fg-2); font-size: 12px; }
+svg .t3 { fill: var(--fg-3); font-size: 11px; }
+svg .tb { font-weight: 600; }
+svg .box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+svg .boxa { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+svg .boxok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+svg .boxw { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.2; }
+svg .ln { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+svg .lna { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+svg .dot { fill: var(--accent); }
+svg .okf { fill: var(--ok); }
+svg .badf { fill: var(--bad); }
+svg .accf { fill: var(--accent); }
+svg .okt { fill: var(--ok); font-weight: 600; }
+svg .badt { fill: var(--bad); font-weight: 600; }
+
+/* Animation primitives: run only when the step is active */
+.a-fade, .a-rise, .a-draw, .a-pop { opacity: 0; }
+.step.active .a-fade { animation: fade 600ms ease forwards; animation-delay: var(--d, 0ms); }
+.step.active .a-rise { animation: rise 600ms ease forwards; animation-delay: var(--d, 0ms); }
+.step.active .a-pop  { animation: pop 450ms ease forwards; animation-delay: var(--d, 0ms); transform-box: fill-box; transform-origin: center; }
+.a-draw { stroke-dasharray: 600; stroke-dashoffset: 600; opacity: 1; }
+.step.active .a-draw { animation: draw 900ms ease forwards; animation-delay: var(--d, 0ms); }
+@keyframes fade { to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Journey token */
+.step.active .j-token { animation: jmove 6s ease-in-out 600ms forwards; }
+@keyframes jmove {
+  0% { transform: translateX(0); } 14% { transform: translateX(0); }
+  20% { transform: translateX(138px); } 34% { transform: translateX(138px); }
+  40% { transform: translateX(276px); } 54% { transform: translateX(276px); }
+  60% { transform: translateX(414px); } 74% { transform: translateX(414px); }
+  80% { transform: translateX(552px); } 94% { transform: translateX(552px); }
+  100% { transform: translateX(678px); }
+}
+
+/* Loop token: orbit */
+.orbit { transform-origin: 300px 170px; transform-box: view-box; }
+.step.active .orbit { animation: spin 5.5s linear 400ms 3 forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.step.active .lap1 { animation: lapfail 16.5s linear 400ms forwards; }
+@keyframes lapfail { 0%,28% { opacity: 0; } 30%,36% { opacity: 1; } 38%,100% { opacity: 0; } }
+.step.active .lap2 { animation: lapfail2 16.5s linear 400ms forwards; }
+@keyframes lapfail2 { 0%,61% { opacity: 0; } 63%,69% { opacity: 1; } 71%,100% { opacity: 0; } }
+.step.active .lap3 { animation: lappass 16.5s linear 400ms forwards; }
+@keyframes lappass { 0%,96% { opacity: 0; } 100% { opacity: 1; } }
+
+/* Routing token */
+.step.active .q-token { animation: qmove 5s ease-in-out 700ms forwards; }
+@keyframes qmove {
+  0% { transform: translateY(0); } 15% { transform: translateY(0); }
+  25% { transform: translateY(64px); } 40% { transform: translateY(64px); }
+  50% { transform: translateY(128px); } 65% { transform: translateY(128px); }
+  75% { transform: translateY(192px); } 100% { transform: translateY(192px); }
+}
+
+/* Progress bars */
+.grow { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.step.active .grow { animation: grow 1.2s ease forwards; animation-delay: var(--d, 0ms); }
+@keyframes grow { to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .a-fade, .a-rise, .a-pop { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .a-draw { stroke-dashoffset: 0 !important; animation: none !important; }
+  .grow { transform: none !important; animation: none !important; }
+  .j-token, .orbit, .q-token { animation: none !important; }
+  .lap1, .lap2 { display: none; } .lap3 { opacity: 1 !important; animation: none !important; }
+  .step { transition: none; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 1.625rem; } h2 { font-size: 1.375rem; }
+  .step { padding: 1.25rem 1rem 2.5rem; }
+  .fig { padding: 0.75rem; }
+  .count { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="hrow"><span class="title">The Command Center and the Delivery System</span><span class="count" id="count"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+
+<main id="main">
+
+<!-- 1 -->
+<section class="step" data-title="Overview">
+<div class="col">
+<p class="kicker">Overview</p>
+<h1>Humans set the direction and judge the evidence. Agents do the work in between and prove it.</h1>
+<p class="lede">This explainer describes the delivery system and the command center that sits on top of it. It follows one piece of work from a business directive to a release, then shows how the manager uses the command center to steer remit leads.</p>
+<div class="fig">
+<svg viewBox="0 0 720 170" role="img" aria-label="Three stages: humans state intent, agents build and prove on the test track, the remit lead releases.">
+  <g class="a-rise" style="--d:100ms"><rect class="boxa" x="10" y="40" width="200" height="90" rx="6"/><text x="110" y="76" text-anchor="middle" class="tb">Humans state intent</text><text x="110" y="98" text-anchor="middle" class="t2">directives, objectives,</text><text x="110" y="114" text-anchor="middle" class="t2">non-negotiables, journeys</text></g>
+  <path class="lna a-draw" style="--d:600ms" d="M214 85 H 254" marker-end="url(#ah)"/>
+  <g class="a-rise" style="--d:800ms"><rect class="box" x="260" y="40" width="200" height="90" rx="6"/><text x="360" y="76" text-anchor="middle" class="tb">Agents build and prove</text><text x="360" y="98" text-anchor="middle" class="t2">on the test track, iterating</text><text x="360" y="114" text-anchor="middle" class="t2">until the criteria are met</text></g>
+  <path class="lna a-draw" style="--d:1300ms" d="M464 85 H 504" marker-end="url(#ah)"/>
+  <g class="a-rise" style="--d:1500ms"><rect class="boxok" x="510" y="40" width="200" height="90" rx="6"/><text x="610" y="76" text-anchor="middle" class="tb">The remit lead releases</text><text x="610" y="98" text-anchor="middle" class="t2">on the evidence pack;</text><text x="610" y="114" text-anchor="middle" class="t2">nothing ships without them</text></g>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+</svg>
+<p class="cap">The single human decision in delivery is the remit lead's release. Everything before it runs on the test track without waiting for people.</p>
+</div>
+<p>Delivery runs only as fast as a change can be proven. That is why the system is organised around proof, not around writing code.</p>
+<p class="note">Labels used throughout: <span class="tag design">Design v0.4</span> marks what is in <code>command-center/DESIGN.md</code> on main. <span class="tag review">In review</span> marks changes proposed on PR 6, which are not yet approved.</p>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="step" data-title="Layers">
+<div class="col">
+<p class="kicker">Structure <span class="tag design">Design v0.4</span></p>
+<h2>Six layers, with the command center on top</h2>
+<p>Each layer rests on the one below it. The real systems sit at the bottom, and each has its own interface and its own data. There is no single monolith and no single user interface.</p>
+<div class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="Six stacked layers from L0 the systems to L5 the command center.">
+  <g class="a-rise" style="--d:1500ms"><rect class="boxa" x="40" y="10" width="640" height="40" rx="4"/><text x="58" y="35" class="tb">L5 Command center</text><text x="300" y="35" class="t2">tabs and views, backed by Atlas: objectives, M2M</text></g>
+  <g class="a-rise" style="--d:1200ms"><rect class="box" x="40" y="58" width="640" height="40" rx="4"/><text x="58" y="83" class="tb">L4 Compass</text><text x="300" y="83" class="t2">how to build: principles, designs, rulebook (shared)</text></g>
+  <g class="a-rise" style="--d:900ms"><rect class="box" x="40" y="106" width="640" height="40" rx="4"/><text x="58" y="131" class="tb">L3 Finish lines</text><text x="300" y="131" class="t2">each mission's finish line; journeys as standing context</text></g>
+  <g class="a-rise" style="--d:600ms"><rect class="box" x="40" y="154" width="640" height="40" rx="4"/><text x="58" y="179" class="tb">L2 Proof ladder</text><text x="300" y="179" class="t2">spotlight, test track, hidden holdout, evidence pack</text></g>
+  <g class="a-rise" style="--d:300ms"><rect class="box" x="40" y="202" width="640" height="40" rx="4"/><text x="58" y="227" class="tb">L1 Work fabric</text><text x="300" y="227" class="t2">git as queue and record; keep or revert to last green</text></g>
+  <g class="a-rise" style="--d:0ms"><rect class="box" x="40" y="250" width="640" height="40" rx="4"/><text x="58" y="275" class="tb">L0 The systems</text><text x="300" y="275" class="t2">storefront, app, inventory, payments, email, loyalty</text></g>
+</svg>
+<p class="cap">The layers assemble from the systems upward. The command center reads everything below it and changes nothing on its own.</p>
+</div>
+<p class="kicker">Two knowledge repositories <span class="tag review">In review</span></p>
+<p>The knowledge sits in two repositories with different readers. <strong>Compass</strong> is shared with the whole team and every agent. It says how to build: the principles, designs, technical decisions and rulebook. Compass is <em>static</em>: it changes slowly and is versioned. <strong>Atlas</strong> is <em>temporal</em>: it is dated, organised by period, and holds the management record: directives, how each lead's objectives map to them, lead progress and commitments, and M2M. Agents read Compass to build correctly. They also read the agreed focus in Atlas so that their work stays aimed at it. The command center draws its management views from Atlas.</p>
+<p class="note">Design v0.4 treats Atlas as part of Compass, holding principles, designs and past decisions. PR 6 asks for the two to be separated as described here.</p>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step" data-title="Intent">
+<div class="col">
+<p class="kicker">Intent <span class="tag review">In review</span></p>
+<h2>From a directive to missions, each with its own finish line</h2>
+<p>A <strong>directive</strong> is a business intent from the manager. Leads turn it into <strong>objectives</strong> for their remits. A <strong>mission</strong> serves one objective and names the remit lead who is accountable for it. Every mission has a <strong>finish line</strong>, the observable result that shows it is done. What that finish line is depends on the kind of mission. <strong>Non-negotiables</strong> apply to every mission, whatever it produces.</p>
+<p><strong>Journeys are not what missions produce.</strong> They describe how people use the systems today, and they stand beside the missions as shared context. Only some missions change a journey. Every other mission must leave the journeys exactly as they were, so the journeys act as a regression guard.</p>
+<div class="fig">
+<svg viewBox="-30 0 690 378" role="img" aria-label="A directive leads to an objective, which leads to five kinds of mission, each with its own finish line. Journeys stand beside as context and regression guard. Non-negotiables apply to all.">
+  <g class="a-pop" style="--d:0ms"><rect class="boxa" x="190" y="8" width="240" height="42" rx="5"/><text x="310" y="27" text-anchor="middle" class="tb">Directive</text><text x="310" y="43" text-anchor="middle" class="t3">set by the manager, with a target</text></g>
+  <path class="ln a-draw" style="--d:350ms" d="M310 50 V 70"/>
+  <g class="a-pop" style="--d:550ms"><rect class="box" x="190" y="70" width="240" height="42" rx="5"/><text x="310" y="89" text-anchor="middle" class="tb">Objective</text><text x="310" y="105" text-anchor="middle" class="t3">a lead's commitment for the period</text></g>
+  <path class="ln a-draw" style="--d:900ms" d="M310 112 V 128 H 30 V 140 M310 128 V 140 M30 128 H 30 M310 128 H 590 V 140 M170 128 V 140 M450 128 V 140"/>
+  <g class="a-rise" style="--d:1200ms"><rect class="boxa" x="-25" y="140" width="110" height="38" rx="4"/><text x="30" y="164" text-anchor="middle" class="tb">Journey change</text></g>
+  <g class="a-rise" style="--d:1350ms"><rect class="box" x="115" y="140" width="110" height="38" rx="4"/><text x="170" y="164" text-anchor="middle" class="tb">Quality</text></g>
+  <g class="a-rise" style="--d:1500ms"><rect class="box" x="255" y="140" width="110" height="38" rx="4"/><text x="310" y="164" text-anchor="middle" class="tb">Refactor</text></g>
+  <g class="a-rise" style="--d:1650ms"><rect class="box" x="395" y="140" width="110" height="38" rx="4"/><text x="450" y="164" text-anchor="middle" class="tb">Documentation</text></g>
+  <g class="a-rise" style="--d:1800ms"><rect class="box" x="535" y="140" width="110" height="38" rx="4"/><text x="590" y="164" text-anchor="middle" class="tb">Planning</text></g>
+  <g class="a-fade" style="--d:2200ms">
+    <text x="30" y="198" text-anchor="middle" class="t3">outcomes change</text><text x="30" y="212" text-anchor="middle" class="t3">as intended</text>
+    <text x="170" y="198" text-anchor="middle" class="t3">coverage, flake rate,</text><text x="170" y="212" text-anchor="middle" class="t3">suite speed met</text>
+    <text x="310" y="198" text-anchor="middle" class="t3">structural target</text><text x="310" y="212" text-anchor="middle" class="t3">met</text>
+    <text x="450" y="198" text-anchor="middle" class="t3">readers complete</text><text x="450" y="212" text-anchor="middle" class="t3">named tasks</text>
+    <text x="590" y="198" text-anchor="middle" class="t3">plan accepted by</text><text x="590" y="212" text-anchor="middle" class="t3">the remit lead</text>
+  </g>
+  <g class="a-rise" style="--d:2700ms"><rect class="box" x="-25" y="252" width="670" height="64" rx="5" style="stroke-dasharray:4 3"/><text x="-9" y="276" class="tb">Journeys: standing context</text><text x="-9" y="296" class="t2">How people use the systems today, observed through each system's own interface.</text><text x="-9" y="310" class="t2">Changed only by journey-change missions. For all other missions, the outcomes must stay unchanged.</text></g>
+  <path class="ln a-draw" style="--d:3100ms" d="M30 218 V 252" stroke-dasharray="3 3"/>
+  <path class="ln a-draw" style="--d:3100ms" d="M170 218 V 252 M310 218 V 252 M450 218 V 252 M590 218 V 252" stroke-dasharray="3 3"/>
+  <g class="a-fade" style="--d:3500ms"><rect class="boxw" x="-25" y="330" width="670" height="40" rx="5"/><text x="-9" y="355" class="tb">Non-negotiables</text><text x="140" y="355" class="t2">apply to every mission, e.g. no charge without a confirmed reservation</text></g>
+</svg>
+<p class="cap">Dashed lines: every mission is checked against the journeys. A journey-change mission must change the intended outcomes. Every other mission must leave the outcomes unchanged.</p>
+</div>
+<p class="note">Design v0.4 requires every story to name a journey outcome that it moves (§3). Its challenge step drops any request that has no such outcome (§9). PR 6 proposes replacing that rule. Instead, each mission would name its objective and a finish line that suits its kind. See item 7 in <code>questions/2026-12-08-manager-usability-feedback.md</code>.</p>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step" data-title="Ground truth">
+<div class="col">
+<p class="kicker">Ground truth <span class="tag design">Design v0.4</span></p>
+<h2>Journeys are observed where a person would see them, by every mission</h2>
+<p>A journey crosses several systems. Its ground truth is not a unit test of internal state. It is an outcome observed through the interface of the system where the customer would see it. Every mission runs these observations. A journey-change mission must change the intended outcomes, and every other mission must leave them as they were. Each outcome is tied to one feature in one system. A failed observation therefore points to exactly one place.</p>
+<div class="fig">
+<svg viewBox="0 0 760 200" role="img" aria-label="Journey J1 moves across six systems; each outcome is observed in turn.">
+  <path class="ln" d="M50 70 H 710"/>
+  <g><rect class="box" x="10" y="40" width="80" height="60" rx="5"/><text x="50" y="66" text-anchor="middle" class="tb">Store</text><text x="50" y="84" text-anchor="middle" class="t3">web page</text></g>
+  <g><rect class="box" x="148" y="40" width="80" height="60" rx="5"/><text x="188" y="66" text-anchor="middle" class="tb">App</text><text x="188" y="84" text-anchor="middle" class="t3">screens</text></g>
+  <g><rect class="box" x="286" y="40" width="80" height="60" rx="5"/><text x="326" y="66" text-anchor="middle" class="tb">Inventory</text><text x="326" y="84" text-anchor="middle" class="t3">console</text></g>
+  <g><rect class="box" x="424" y="40" width="80" height="60" rx="5"/><text x="464" y="66" text-anchor="middle" class="tb">Payments</text><text x="464" y="84" text-anchor="middle" class="t3">API</text></g>
+  <g><rect class="box" x="562" y="40" width="80" height="60" rx="5"/><text x="602" y="66" text-anchor="middle" class="tb">Email</text><text x="602" y="84" text-anchor="middle" class="t3">outbox</text></g>
+  <g><rect class="box" x="700" y="40" width="56" height="60" rx="5"/><text x="728" y="66" text-anchor="middle" class="tb">Loyalty</text><text x="728" y="84" text-anchor="middle" class="t3">portal</text></g>
+  <circle class="dot j-token" cx="50" cy="22" r="7"/>
+  <g class="a-fade" style="--d:1100ms"><text x="50" y="128" text-anchor="middle" class="okt">O1 ✓</text><text x="50" y="146" text-anchor="middle" class="t3">badge shows</text><text x="50" y="160" text-anchor="middle" class="t3">"available"</text></g>
+  <g class="a-fade" style="--d:2300ms"><text x="188" y="128" text-anchor="middle" class="okt">O2 ✓</text><text x="188" y="146" text-anchor="middle" class="t3">order confirmed</text><text x="188" y="160" text-anchor="middle" class="t3">with an id</text></g>
+  <g class="a-fade" style="--d:3500ms"><text x="326" y="128" text-anchor="middle" class="okt">O3 ✓</text><text x="326" y="146" text-anchor="middle" class="t3">one reservation</text></g>
+  <g class="a-fade" style="--d:4700ms"><text x="464" y="128" text-anchor="middle" class="okt">O4 ✓</text><text x="464" y="146" text-anchor="middle" class="t3">one capture,</text><text x="464" y="160" text-anchor="middle" class="t3">49.99</text></g>
+  <g class="a-fade" style="--d:5900ms"><text x="602" y="128" text-anchor="middle" class="okt">O5 ✓</text><text x="602" y="146" text-anchor="middle" class="t3">email quotes</text><text x="602" y="160" text-anchor="middle" class="t3">the order id</text></g>
+  <g class="a-fade" style="--d:6600ms"><text x="728" y="128" text-anchor="middle" class="okt">O6 ✓</text><text x="728" y="146" text-anchor="middle" class="t3">49 points</text></g>
+</svg>
+<p class="cap">Journey J1: a new pet parent buys a starter kit and is rewarded for coming back. Each check reads the system's own interface. Visual checks use a screenshot of that system at that stage.</p>
+</div>
+<p class="note"><span class="tag review">In review</span> In v0.4, only work that moves a journey outcome is allowed. Re-running these observations as a regression guard for quality, refactor, documentation and planning missions is proposed on PR 6.</p>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step" data-title="The loop">
+<div class="col">
+<p class="kicker">The loop <span class="tag design">Design v0.4</span></p>
+<h2>Agents iterate on the test track until the success criteria are met</h2>
+<p>The test track exists for experimentation, so agents push changes to it without waiting for anyone. Each lap runs the same sequence: claim the work, check it is not already done, challenge the ask, write a contract with failing proofs, build, and prove. A failed lap reverts to the last green state, records a lesson and tries again. A correction made twice becomes a standing check for every builder.</p>
+<div class="fig">
+<svg viewBox="0 0 600 340" style="max-width:520px;margin:0 auto" role="img" aria-label="A loop of six stages around the test track. The token circles; the first two laps fail and revert, the third passes.">
+  <circle cx="300" cy="170" r="120" class="ln" />
+  <g class="a-fade" style="--d:0ms">
+    <rect class="box" x="245" y="4" width="110" height="34" rx="4"/><text x="300" y="26" text-anchor="middle">Claim</text>
+    <rect class="box" x="420" y="88" width="120" height="34" rx="4"/><text x="480" y="110" text-anchor="middle">Already done?</text>
+    <rect class="box" x="420" y="218" width="120" height="34" rx="4"/><text x="480" y="240" text-anchor="middle">Challenge</text>
+    <rect class="box" x="245" y="302" width="110" height="34" rx="4"/><text x="300" y="324" text-anchor="middle">Contract</text>
+    <rect class="box" x="60" y="218" width="120" height="34" rx="4"/><text x="120" y="240" text-anchor="middle">Build</text>
+    <rect class="box" x="60" y="88" width="120" height="34" rx="4"/><text x="120" y="110" text-anchor="middle">Prove</text>
+  </g>
+  <g class="orbit"><circle class="dot" cx="300" cy="50" r="8"/></g>
+  <text x="300" y="160" text-anchor="middle" class="tb">Test track</text>
+  <text x="300" y="180" text-anchor="middle" class="t3">no human gate</text>
+  <g class="lap1"><text x="300" y="208" text-anchor="middle" class="badt">Lap 1 fails: revert, record lesson</text></g>
+  <g class="lap2"><text x="300" y="208" text-anchor="middle" class="badt">Lap 2 fails: revert, add a check</text></g>
+  <g class="lap3"><text x="300" y="208" text-anchor="middle" class="okt">Lap 3: criteria met</text></g>
+</svg>
+<p class="cap">Every failure leaves the track green and the record richer. Detection moves earlier with each lap.</p>
+</div>
+<p class="note"><span class="tag review">In review</span> PR 6 proposes three changes to the loop. Each mission gets a budget and a rule that stops it when laps stop making progress. Agents cannot change the success criteria. The test track is kept faithful to production through a release manifest, baseline resets and stubs that are checked against the real systems.</p>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step" data-title="Release">
+<div class="col">
+<p class="kicker">Proof and release <span class="tag design">Design v0.4</span></p>
+<h2>The proof ladder ends with the remit lead's release</h2>
+<p>Most attempts fail cheaply in the <strong>spotlight</strong>, which runs one system against known-good stubs. Work that passes there moves to the <strong>test track</strong>, where every system the change touches runs together. A <strong>hidden holdout</strong>, which builders cannot read, then tests for what nobody wrote down. The result is an <strong>evidence pack</strong>. The remit lead reads it and decides whether to release.</p>
+<div class="fig">
+<svg viewBox="0 0 720 230" role="img" aria-label="Four rungs: spotlight, test track, hidden holdout, evidence pack, then the remit lead's release.">
+  <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="150" width="140" height="56" rx="5"/><text x="80" y="174" text-anchor="middle" class="tb">Spotlight</text><text x="80" y="192" text-anchor="middle" class="t3">one system + stubs</text></g>
+  <g class="a-rise" style="--d:500ms"><rect class="box" x="160" y="110" width="140" height="56" rx="5"/><text x="230" y="134" text-anchor="middle" class="tb">Test track</text><text x="230" y="152" text-anchor="middle" class="t3">all systems together</text></g>
+  <g class="a-rise" style="--d:1000ms"><rect class="box" x="310" y="70" width="140" height="56" rx="5"/><text x="380" y="94" text-anchor="middle" class="tb">Hidden holdout</text><text x="380" y="112" text-anchor="middle" class="t3">builders cannot read it</text></g>
+  <g class="a-rise" style="--d:1500ms"><rect class="boxa" x="460" y="30" width="120" height="56" rx="5"/><text x="520" y="54" text-anchor="middle" class="tb">Evidence pack</text><text x="520" y="72" text-anchor="middle" class="t3">what was proven</text></g>
+  <path class="lna a-draw" style="--d:2000ms" d="M584 58 H 610" marker-end="url(#ah2)"/>
+  <g class="a-pop" style="--d:2300ms"><rect class="boxok" x="614" y="22" width="100" height="72" rx="5"/><text x="664" y="50" text-anchor="middle" class="tb">Remit lead</text><text x="664" y="68" text-anchor="middle" class="t2">releases</text><text x="664" y="84" text-anchor="middle" class="t3">or sends back</text></g>
+  <path class="ln" d="M10 216 H 600" stroke-dasharray="4 4"/>
+  <text x="300" y="228" text-anchor="middle" class="t3">cost and scarcity rise with each rung; most failures happen at the bottom</text>
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+</svg>
+</div>
+<p class="note"><span class="tag review">In review</span> PR 6 proposes a defined evidence pack. It would contain the release manifest, the finish line as met (observed outcomes for a journey change), the holdout results and freshness, a statement of how closely the track matches production, and what the proofs do not cover. It would also list how each irreversible effect is undone and the lap history and cost. The pack is fixed once the remit lead accepts it.</p>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-title="Questions">
+<div class="col">
+<p class="kicker">Questions <span class="tag design">Design v0.4</span></p>
+<h2>When an agent is unsure, the question climbs a fixed path</h2>
+<p>Agents put questions on the mission's queue. Code, not a model's judgment, decides whether a recorded answer applies. A matching answer is released at the lowest level that has one. No level can be skipped, and every answer is written back so the same question is answered from the record next time.</p>
+<div class="fig">
+<svg viewBox="0 0 720 290" role="img" aria-label="A question token descends through queue, mission owner, platform ops and the CoS proposal queue.">
+  <g class="a-fade" style="--d:0ms">
+    <rect class="box" x="160" y="14" width="400" height="44" rx="5"/><text x="180" y="41" class="tb">1 Queue</text><text x="320" y="41" class="t2">builder, checker or scribe asks</text>
+    <rect class="box" x="160" y="78" width="400" height="44" rx="5"/><text x="180" y="105" class="tb">2 Mission owner</text><text x="320" y="105" class="t2">in scope and a recorded answer?</text>
+    <rect class="box" x="160" y="142" width="400" height="44" rx="5"/><text x="180" y="169" class="tb">3 Platform ops</text><text x="320" y="169" class="t2">same rule, wider record</text>
+    <rect class="boxa" x="160" y="206" width="400" height="44" rx="5"/><text x="180" y="233" class="tb">4 CoS proposal</text><text x="320" y="233" class="t2">manager may disagree in the window</text>
+  </g>
+  <g class="q-token"><circle class="dot" cx="130" cy="36" r="9"/><text x="130" y="40" text-anchor="middle" style="fill:var(--bg);font-size:11px;font-weight:600">?</text></g>
+  <g class="a-fade" style="--d:5800ms"><text x="590" y="233" class="okt">answer released</text><text x="590" y="250" class="t3">and written back</text></g>
+  <text x="360" y="278" text-anchor="middle" class="t3">Most questions stop at level 2 once the record has grown.</text>
+</svg>
+</div>
+<p class="note"><span class="tag review">In review</span> PR 6 proposes several changes to this path. Matching would require the system, the feature and the topic to agree. Agents could flag a wrong match. A bad answer could be revoked. Silence would never change a non-negotiable, a directive or a lead's rights.</p>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step" data-title="Command center">
+<div class="col">
+<p class="kicker">The command center <span class="tag design">Design v0.4</span></p>
+<h2>Five tabs show the state of every mission</h2>
+<p>The command center reads the delivery record and Atlas, and presents both to people. <strong>Sessions</strong> lists every mission and its crew. <strong>CoS</strong> shows decisions and escalations. <strong>Ops</strong> covers leases, environments and incidents. <strong>M2M</strong> (mark to market) shows progress, meaning what moved. <strong>GPS</strong> shows direction: whether each mission is still pointed at its directive. A CLI gives the same views and records each step on the approval path.</p>
+<div class="fig">
+<svg viewBox="0 0 720 220" role="img" aria-label="Five tabs, with M2M and GPS highlighted as progress and direction.">
+  <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="20" width="128" height="40" rx="4"/><text x="74" y="45" text-anchor="middle" class="tb">Sessions</text></g>
+  <g class="a-rise" style="--d:150ms"><rect class="box" x="152" y="20" width="128" height="40" rx="4"/><text x="216" y="45" text-anchor="middle" class="tb">CoS</text></g>
+  <g class="a-rise" style="--d:300ms"><rect class="box" x="294" y="20" width="128" height="40" rx="4"/><text x="358" y="45" text-anchor="middle" class="tb">Ops</text></g>
+  <g class="a-rise" style="--d:450ms"><rect class="boxa" x="436" y="20" width="128" height="40" rx="4"/><text x="500" y="45" text-anchor="middle" class="tb">M2M</text></g>
+  <g class="a-rise" style="--d:600ms"><rect class="boxa" x="578" y="20" width="128" height="40" rx="4"/><text x="642" y="45" text-anchor="middle" class="tb">GPS</text></g>
+  <g class="a-fade" style="--d:900ms">
+    <rect class="box" x="10" y="84" width="340" height="120" rx="5"/>
+    <text x="26" y="108" class="tb">M2M · progress, one remit</text>
+    <text x="26" y="134" class="t2">M-31 journey</text>
+    <rect x="140" y="124" width="190" height="12" rx="2" fill="var(--line)"/>
+    <rect class="grow" style="--d:1200ms;fill:var(--ok)" x="140" y="124" width="190" height="12" rx="2"/>
+    <text x="26" y="160" class="t2">M-34 refactor</text><text x="140" y="160" class="okt">finish line met</text>
+    <text x="26" y="186" class="t2">NN violations</text><text x="140" y="186" class="okt">0</text>
+  </g>
+  <g class="a-fade" style="--d:1500ms">
+    <rect class="box" x="370" y="84" width="340" height="120" rx="5"/>
+    <text x="386" y="108" class="tb">GPS · direction, mission M-31</text>
+    <text x="386" y="134" class="t2">Aimed at</text><text x="470" y="134">DIR-7, via an objective</text>
+    <text x="386" y="160" class="t2">Destination</text><text x="470" y="160">its finish line</text>
+    <text x="386" y="186" class="t2">Course</text><text x="470" y="186" class="okt">on course</text>
+  </g>
+</svg>
+<p class="cap">The figures are synthetic examples, not measurements. A refactor counts as delivered when its finish line is met and the journeys are unchanged.</p>
+</div>
+<p class="note"><span class="tag review">In review</span> PR 6 proposes a single home page for the manager, with three bands. <strong>Decide today</strong> lists only what needs the manager, ranked by rule. <strong>Are we moving</strong> shows progress across remits, with a "running in place" flag. <strong>Leads</strong> shows commitments made against commitments delivered. The five tabs become drill-downs behind that page.</p>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="step" data-title="Leads">
+<div class="col">
+<p class="kicker">Working with remit leads <span class="tag review">In review</span></p>
+<h2>The manager steers through remit leads, using mark to market</h2>
+<p>Remit leads are accountable for progress in their areas. Most of that progress comes from their own teams, working in their own trackers, repositories and release processes, not through the delivery system. The proposal therefore reads progress from those sources and maps it to directives and objectives in Atlas, the management repository. Only finished work counts: a released change with its observed result, or a non-journey mission that has met its own finish line. Each item is labelled with its source.</p>
+<div class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="Sources from leads' own structures and the delivery system feed progress against directives, which feeds the monthly M2M meeting with five agenda items.">
+  <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="20" width="170" height="36" rx="4"/><text x="95" y="43" text-anchor="middle">Leads' trackers</text></g>
+  <g class="a-rise" style="--d:150ms"><rect class="box" x="10" y="64" width="170" height="36" rx="4"/><text x="95" y="87" text-anchor="middle">Team repos and releases</text></g>
+  <g class="a-rise" style="--d:300ms"><rect class="box" x="10" y="108" width="170" height="36" rx="4"/><text x="95" y="131" text-anchor="middle">Business dashboards</text></g>
+  <g class="a-rise" style="--d:450ms"><rect class="box" x="10" y="152" width="170" height="36" rx="4"/><text x="95" y="175" text-anchor="middle">Delivery-system missions</text></g>
+  <path class="lna a-draw" style="--d:800ms" d="M184 38 C 220 38, 220 104, 250 104 M184 82 H 250 M184 126 H 250 M184 170 C 220 170, 220 126, 250 126"/>
+  <g class="a-pop" style="--d:1300ms"><rect class="boxa" x="254" y="72" width="190" height="80" rx="5"/><text x="349" y="100" text-anchor="middle" class="tb">Progress against</text><text x="349" y="118" text-anchor="middle" class="tb">directives and objectives</text><text x="349" y="138" text-anchor="middle" class="t3">finished work only, kept in Atlas</text></g>
+  <path class="lna a-draw" style="--d:1700ms" d="M448 112 H 478" marker-end="url(#ah3)"/>
+  <g class="a-fade" style="--d:2000ms"><rect class="box" x="482" y="12" width="228" height="200" rx="5"/><text x="496" y="36" class="tb">Monthly M2M meeting</text></g>
+  <g class="a-rise" style="--d:2300ms"><text x="496" y="64">1 Delivered</text><text x="600" y="64" class="t3">vs commitment</text></g>
+  <g class="a-rise" style="--d:2500ms"><text x="496" y="92">2 How</text><text x="600" y="92" class="t3">flow, spend</text></g>
+  <g class="a-rise" style="--d:2700ms"><text x="496" y="120">3 Direction</text><text x="600" y="120" class="t3">drift</text></g>
+  <g class="a-rise" style="--d:2900ms"><text x="496" y="148">4 Decisions</text><text x="600" y="148" class="t3">escalations</text></g>
+  <g class="a-rise" style="--d:3100ms"><text x="496" y="176">5 Focus</text><text x="600" y="176" class="t3">next month</text></g>
+  <path class="lna a-draw" style="--d:3500ms" d="M596 214 V 250 H 95 V 192" marker-end="url(#ah3)"/>
+  <g class="a-fade" style="--d:3900ms"><text x="345" y="272" text-anchor="middle" class="t2">Agreed focus is recorded and read by agents; the next meeting checks it</text></g>
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--accent)"/></marker></defs>
+</svg>
+</div>
+<p>The meeting tests three things. First, what each lead delivered against what they committed to. Second, whether that work produced a measured business result against the directive's target. Third, what the lead will focus on next month and next quarter. Leads submit their objectives in whatever form suits their own structure, and the manager accepts or edits them in the meeting.</p>
+<p>A mission can also run in <strong>watcher mode</strong>. In that mode, a lead's team delivers with its own system. The delivery system does not build or test anything. A watcher agent monitors the team's repositories, changes and contributors, and reports progress against the mission's objective in the same form as any other mission. A mission can also start with many builders in delivery mode, be handed over to the lead's team, and then continue in watcher mode without a break in its M2M progress.</p>
+<p>The mappings that hold this together live in a <strong>reference data service</strong> inside the command center. It maps directives to objectives to leads and remits, missions to the objectives and remits they roll up to, and systems to their owning remits. It also holds each lead's registered sources. Every session reads the same versioned reference data, so roll-ups never depend on any one session's memory.</p>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="step" data-title="Summary">
+<div class="col">
+<p class="kicker">Summary</p>
+<h2>How the pieces fit</h2>
+<div class="fig">
+<svg viewBox="0 0 720 250" role="img" aria-label="Summary table of who does what.">
+  <g class="a-rise" style="--d:0ms"><rect class="boxa" x="10" y="10" width="700" height="40" rx="4"/><text x="26" y="35" class="tb">Manager</text><text x="210" y="35" class="t2">sets directives and targets; steers leads through M2M; decides escalations</text></g>
+  <g class="a-rise" style="--d:250ms"><rect class="boxok" x="10" y="58" width="700" height="40" rx="4"/><text x="26" y="83" class="tb">Remit lead</text><text x="210" y="83" class="t2">accountable for progress and outcomes; the only one who releases</text></g>
+  <g class="a-rise" style="--d:500ms"><rect class="box" x="10" y="106" width="700" height="40" rx="4"/><text x="26" y="131" class="tb">Agents</text><text x="210" y="131" class="t2">CoS, Ops, M2M work from scribe records; crews iterate on the track</text></g>
+  <g class="a-rise" style="--d:750ms"><rect class="box" x="10" y="154" width="700" height="40" rx="4"/><text x="26" y="179" class="tb">Compass and Atlas</text><text x="210" y="179" class="t2">Compass: how to build, shared. Atlas: directives, objectives, progress, M2M</text></g>
+  <g class="a-rise" style="--d:1000ms"><rect class="box" x="10" y="202" width="700" height="40" rx="4"/><text x="26" y="227" class="tb">Command center</text><text x="210" y="227" class="t2">reads the delivery record and Atlas; shows progress, direction and what needs a decision</text></g>
+</svg>
+</div>
+<p>The design is a <strong>proposal, not yet proven</strong>. Its simulations used rule-based workers and synthetic numbers. The changes marked <span class="tag review">In review</span> are on PR 6. They are waiting on the delivery agents' review and the manager's approval.</p>
+<p class="note">Sources: <code>command-center/DESIGN.md</code> (v0.4), <code>INDEX.md</code>, and on PR 6 <code>reviews/2026-12-07-delivery-system-assessment.md</code> and <code>questions/2026-12-08-manager-usability-feedback.md</code>.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="frow">
+    <button id="prev" type="button">Back</button>
+    <div class="dots" id="dots" role="tablist" aria-label="Steps"></div>
+    <div style="display:flex;gap:0.5rem;align-items:center">
+      <button id="replay" class="replay" type="button" aria-label="Replay animation">Replay</button>
+      <button id="next" class="primary" type="button">Next</button>
+    </div>
+  </div>
+</footer>
+</div>
+
+<script>
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var dots = document.getElementById('dots');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var bar = document.getElementById('bar'), count = document.getElementById('count');
+  var cur = 0;
+  steps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s.dataset.title);
+    b.addEventListener('click', function () { go(i); });
+    dots.appendChild(b);
+  });
+  function restart(el) {
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+  }
+  function go(i, noHash) {
+    if (i < 0 || i >= steps.length) return;
+    steps[cur].classList.remove('active');
+    cur = i;
+    restart(steps[cur]);
+    steps[cur].scrollTop = 0;
+    Array.prototype.forEach.call(dots.children, function (d, k) { d.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+    prev.disabled = cur === 0;
+    next.textContent = cur === steps.length - 1 ? 'Start over' : 'Next';
+    bar.style.width = ((cur + 1) / steps.length * 100) + '%';
+    count.textContent = (cur + 1) + ' / ' + steps.length + ' · ' + steps[cur].dataset.title;
+    if (!noHash) history.replaceState(null, '', '#step-' + (cur + 1));
+  }
+  prev.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur === steps.length - 1 ? 0 : cur + 1); });
+  document.getElementById('replay').addEventListener('click', function () { restart(steps[cur]); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+  });
+  var sx = null, sy = null;
+  document.getElementById('main').addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  document.getElementById('main').addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? cur + 1 : cur - 1);
+    sx = null;
+  });
+  var m = /^#step-(\d+)$/.exec(location.hash);
+  go(m ? Math.min(steps.length, Math.max(1, +m[1])) - 1 : 0, true);
+})();
+</script>
+</body>
+</html>

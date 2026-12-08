@@ -1,0 +1,48 @@
+# CLAUDE.md: orientation for agents working in this repository
+
+This repository holds the concept, the design and the review record for an autonomous delivery system and its command center. It is published as a static GitHub Pages site from `main`. The owner is David.
+
+## If you were asked to produce the architecture
+
+Start with [`architecture/BRIEF.md`](architecture/BRIEF.md). It defines the two deliverables, `architecture/PRINCIPLES.md` and `architecture/HLD.md`, together with the reading order, the binding premises and the acceptance criteria. The requirements are listed in [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md), and the roles are defined in [`architecture/ROLES.md`](architecture/ROLES.md).
+
+## Map
+
+| Path | What it is | Status |
+|---|---|---|
+| `architecture/` | Handoff for the architecture work: brief, requirements, roles, sessions | Current |
+| `command-center/DESIGN.md` | Design v0.4: layers, missions, journeys, roles, loop, routing, tabs, CLI | Baseline. Parts of it are superseded by settled requirements (see REQUIREMENTS.md) |
+| `command-center/command-center.html` | Static page showing the M2M, GPS and CLI specification | Baseline |
+| `questions/` | Dated open questions, answers and owner feedback | Review record |
+| `reviews/` | Dated assessments of the design | Review record |
+| `command-center-explainer.html` | Animated explainer of the whole system | Current |
+| `INDEX.md` | Index for expert review, simulation results and known failures | Reference |
+| `index.html`, `executive-animation.html`, `autonomous-delivery.html` | Concept pages for the site | Published |
+| Branch `add-proof-driven-delivery-system` | v0.3.1 operating detail. It is unmerged and predates the owner's premises | Reference only |
+
+## Settled premises you must not contradict
+
+The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
+
+- The remit lead is accountable for a remit, and nothing reaches production without the remit lead's release.
+- Agents work only on the test track and iterate until a mission's finish line is met. There is no human gate before a push to the track.
+- Missions have kinds: journey change, quality, refactor, documentation and planning. Each kind has its own finish line. Journeys are standing context and a regression guard. They are not what missions produce.
+- Progress comes mostly from the leads' own structures, such as trackers, repositories, releases and dashboards. It is never inferred from the delivery system's local codebase.
+- There are two repositories. Compass is static and shared with the team. It holds how to build: principles, designs, technical decisions and the rulebook. Atlas is temporal and is the management record: lead progress, commitments, business results and M2M, all organised by period. Directives and mappings are kept in reference data.
+- Release and approval are decided by deterministic code, not by model judgment. Silence never changes rights, non-negotiables or directives.
+- Command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work. The DS-CoS and Ops work from scribe signal records, never from raw session content.
+- All communication is a typed, size-capped record. The single writer enforces this.
+- Missions run in delivery mode, where the system does the work, or watcher mode, where a lead's team delivers with its own system and the system only monitors its repositories, changes and contributors.
+- A mission can start in delivery mode, be handed to a lead's team, and continue in watcher mode.
+- A reference data service in the command center, shared across sessions and versioned, holds every mapping: directives to objectives to leads and remits, missions to objectives and remits, systems to remits, and the sources registered for each lead. Atlas holds the dated records that refer to those mappings.
+- Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
+
+## Conventions
+
+- **Formats.** Use markdown, text and HTML only. Add no shell, Python or other executable scripts.
+- **Writing style.** Write for senior readers: plain, precise and near-academic. Do not use sales language, filler or gimmicks. Prefer tables and diagrams.
+- **Labels.** Mark what is in design v0.4 and what is proposed or under review. Never present simulated results as proven.
+- **Dated files.** Questions, answers, feedback and reviews are dated `YYYY-MM-DD-<topic>.md`. Respond in a new dated file rather than editing someone else's.
+- **Changes to the design.** `command-center/DESIGN.md` changes only after the owner approves the change. Propose changes in a dated file or in a PR.
+- **New pages.** Add new site pages at the repository root and link them from `README.md`.
+- **Pull requests.** Work on a branch and open a PR. The owner merges.
