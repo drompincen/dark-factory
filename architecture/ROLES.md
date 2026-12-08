@@ -119,6 +119,9 @@ Every agent acts through the CLI service, the single signed writer (C-02). Each 
 
 ## Mission crew (one per mission)
 
+A mission's crew depends on its mode (I-08). A **delivery** mission has the full crew described below. A **watcher** mission has only a watcher, described at the end of this section.
+
+
 ### Mission owner
 
 **Purpose:** drive one mission from claim to evidence pack.
@@ -156,7 +159,19 @@ Every agent acts through the CLI service, the single signed writer (C-02). Each 
 | Responsibilities | Publish the mission's **signal record**: fixed schema, size cap, written when the state changes. It is the only mission content the DS-CoS and Ops read. Answer drill-down requests from the command center agents with targeted, bounded summaries. Filter noise out of the crew's context. Record each lap, failure, lesson and decision in the delivery record. Propose updates to Compass from technical decisions; the librarian scribe maintains Compass. Post mission results to Atlas through code, for the M2M agent. |
 | Must not | Write to Atlas management fields (targets, commitments, ranks). Report the mission's own activity as organisational progress. |
 
+### Watcher (watcher-mode missions only)
+
+**Purpose:** follow a mission that a lead's team is delivering with its own system, and report on it as if it were any other mission.
+
+| Aspect | Detail |
+|---|---|
+| Inputs | The repositories, trackers, release records and dashboards named for the mission in Atlas, read through progress adapters |
+| Responsibilities | (1) Monitor changes: merged changes, releases, tracker state and the finish-line evidence the team produces. (2) Identify who is working on the mission, as contributors and contacts, so the DS-CoS and the lead know whom to ask. (3) Publish the mission's signal record in the same schema as a delivery-mission scribe. (4) Post progress items with their source to Atlas for the M2M agent, classified as delivered, in progress or untraced. (5) Note drift from the objective or focus, and risks to NNs, from what is observed. (6) Hand over like a scribe (SESSIONS.md). |
+| Must not | Push to the team's repositories, create work for the team, or open a test track. Score or rank individual people. Contributor information serves attribution and contact only (assumption, pending David's confirmation). Count commits or activity as progress (M-02). |
+| Managed by | The mission owner, if one is assigned; otherwise Ops (assumption). |
+| Escalates to | The DS-CoS, through the signal record, when there is drift, a missed commitment or a risk to an NN. |
+
 ## Required in the deliverables
 
 - **PRINCIPLES.md:** at least one principle on separating duties between agent roles; one on the fact that agents act only through the single writer within their write scope; one on context discipline, meaning that command center agents consume scribe signal records, not raw session content; and one on communication guardrails, meaning typed, capped records that are enforced at the writer.
-- **HLD.md:** the schema and field limits for every record type, the point where they are enforced, and the rejection path; the schema of the signal record and the drill-down request; the context budget for each command center agent, and how it is kept; a role-to-container matrix showing which role reads and which role writes each container, and a RACI table for flows (a) to (h) in BRIEF.md §6. Every responsibility listed above must map to a flow or a container.
+- **HLD.md:** both mission modes, and how a mission switches between delivery and watcher; the schema and field limits for every record type, the point where they are enforced, and the rejection path; the schema of the signal record and the drill-down request; the context budget for each command center agent, and how it is kept; a role-to-container matrix showing which role reads and which role writes each container, and a RACI table for flows (a) to (h) in BRIEF.md §6. Every responsibility listed above must map to a flow or a container.

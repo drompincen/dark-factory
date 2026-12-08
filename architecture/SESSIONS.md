@@ -17,6 +17,7 @@ A long-running agent session accumulates context until it is too large, too stal
 | Builders | Daily, per mission | The task changes system, or the context threshold is reached |
 | Checkers, scribes | At mission end, or at the context threshold | Assumption: same as builders when the mission runs for many days |
 | Platform ops, comms | Assumption: weekly | Context budget threshold reached |
+| Watcher (watcher-mode missions) | Assumption: weekly | Context budget threshold reached |
 
 Cadences and thresholds are configurable (open decision O-08). A rotation is never skipped because a session "still has room". The cadence is the default, and the threshold forces an earlier rotation.
 
@@ -24,10 +25,10 @@ Cadences and thresholds are configurable (open decision O-08). A rotation is nev
 
 | Manager of the lane | Can create, pause, resume and end sessions of |
 |---|---|
-| Mission owner | Its own swimlane: the mission's builders, checkers and scribes |
+| Mission owner | Its own swimlane: the mission's builders, checkers and scribes, or its watcher in watcher mode |
 | Ops | M2M agent, mission owners, DS-CoS |
 | DS-CoS | Ops |
-| Assumption: Ops | Platform ops, comms |
+| Assumption: Ops | Platform ops, comms, and watchers on missions that have no mission owner |
 
 Rules:
 

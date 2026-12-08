@@ -61,6 +61,7 @@ These are summarised from REQUIREMENTS.md §1.
 - **P-11, G-05, G-06.** The command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work, as described in ROLES.md. The DS-CoS and Ops consume scribe signal records, never raw session content.
 - **G-08.** Sessions rotate on a cadence and hand over through a distilled record with a read-back check. Lane managers control the lifecycle as set out in SESSIONS.md.
 - **G-07.** Communication guardrails: every message between agents, and from agents to people, is a typed, size-capped record. Code enforces the cap at the single writer, and an oversized or raw message is rejected so that its sender distils it.
+- **I-08.** Missions run in delivery mode, where the system does the work, or in watcher mode, where a lead's team delivers with its own system and the system only monitors repositories, changes and contributors to report progress.
 - **P-10.** The systems are separate and integrate through APIs and events. Every check looks through each system's own interface.
 
 ## 5. Deliverable 1: `architecture/PRINCIPLES.md`
@@ -123,7 +124,8 @@ Use these sections in this order:
    - (h) a running-in-place flag;
    - (i) a scribe publishes a signal record, and the DS-CoS or Ops drills down by request;
    - (j) a weekly Ops rotation, handed over to the next Ops session with a read-back check;
-   - (k) a builder's daily rotation within a mission.
+   - (k) a builder's daily rotation within a mission;
+   - (l) a watcher-mode mission: its sources are registered in Atlas, the watcher monitors changes, publishes a signal record and posts progress items, and the M2M agent includes them.
 7. **Manager and lead experience.** Describe the landing page with its three bands, the lead view and the drill-downs. List what each page shows and the rule behind each item. Do not use visual polish to stand in for content.
 8. **Security and isolation.** Cover the boundaries between the track, production and the holdout; credentials; untrusted input; least privilege for each role; and the audit trail.
 9. **Quality attributes.** Explain how the design meets Q-01 to Q-07, including the scaling approach for concurrent missions.
@@ -154,7 +156,7 @@ The deliverables are accepted when all of the following hold:
 1. Every requirement in REQUIREMENTS.md traces to at least one principle and to at least one container or flow.
 2. No Settled premise is contradicted anywhere.
 3. Every container has one stated owner for each kind of write.
-4. The eleven key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
+4. The twelve key flows (§6, item 6) are each diagrammed and narrated, and every responsibility in ROLES.md maps to a flow or a container.
 5. The manager's landing page can answer the three questions in Q-04 using only data the design says it holds.
 6. Open questions are listed, not decided.
 7. Both documents can be read without the conversation history that produced them.

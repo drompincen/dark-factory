@@ -32,6 +32,7 @@ The full list is in `architecture/REQUIREMENTS.md` §1 and §8.
 - Release and approval are decided by deterministic code, not by model judgment. Silence never changes rights, non-negotiables or directives.
 - Command center agents (DS-CoS, Ops, platform ops, M2M and comms) do real work. The DS-CoS and Ops work from scribe signal records, never from raw session content.
 - All communication is a typed, size-capped record. The single writer enforces this.
+- Missions run in delivery mode, where the system does the work, or watcher mode, where a lead's team delivers with its own system and the system only monitors its repositories, changes and contributors.
 - Sessions rotate on a cadence and hand over through a distilled record that the next session reads back. Lane managers control the lifecycle (`architecture/SESSIONS.md`).
 
 ## Conventions
