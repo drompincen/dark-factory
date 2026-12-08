@@ -126,9 +126,12 @@ Every command has the form `cc <noun> <verb> [<id>] [--flags]`. Nouns are the an
 | `cc decision list [--due] [--class]` / `show` | Read | | The decision log; `--due` is Decide today | M-07 |
 | `cc decision record --class --statement --quote <MSG-id>` | Write | Manager | | MX-06 |
 | `cc report weekly [--lead <id> \| --portfolio] [--publish]` | Read / Write | M2M agent; `--publish` writes to Atlas | | EX-05 |
+| `cc report export <RPT-id> --format confluence\|jira\|markdown\|pdf [--out <path>]` | Write (record) | Manager | Records the export and its hash in Atlas; the file is for the manager to send | EX-07 |
+| `cc report send <RPT-id> --to confluence:<page> \| jira:<issue>` | Write (external) | Manager only | Posts to the lead's registered target with scoped credentials; `--plan` previews | EX-07, P-13 |
+| `cc report target set <LEAD-id> --confluence <page> \| --jira <issue>` | Write | Manager | Registers where a lead's reports go | EX-07 |
 | `cc spotlight <LEAD-id>` | Read | | The lead spotlight views in DuckDB | EX-06 |
 | `cc question queue` / `review` / `answer` / `escalate` / `ask` | As v0.4 | As v0.4 | Unchanged from design v0.4 | D§13 |
-| `cc proposal list` / `disagree` | As v0.4 | As v0.4 | | D§13 |
+| `cc proposal list [--expiring <minutes>] [--needs-manager]` / `show <id>` / `disagree <id> --edit "<text>" \| --reject` | Read / Write | Manager for `disagree` | The answer queue on the CoS tab. Release on expiry is by code, never by this command | D§13, R-06 |
 
 ## 8. Dialogs, sessions and conversations
 
@@ -155,8 +158,8 @@ The v0.4 `cc tab <name>` commands become `cc view <name>`, and `cc tab` remains 
 |---|---|---|
 | `cc view home` | `HomeView`: Decide today, Are we moving, Leads | M-07 |
 | `cc view gps [--directive <id>] [--mission <id>]` | `GpsView`, read only | MX-08 |
-| `cc view m2m [--lead <id>]` | `LeadView` | MX-01a, M-04 |
-| `cc view cos` | Decisions, escalations and the CoS dialog | MX-01 |
+| `cc view m2m [--lead <id>]` | `LeadView`, including the latest weekly report and its export actions | MX-01a, M-04, EX-07 |
+| `cc view cos` | `CosView`: the answer queue with time left in each review window, decisions, escalations and the CoS dialog | MX-01, R-06 |
 | `cc view board [--state asleep]` | `MissionBoardView` | MX-02 |
 | `cc view ops` | Tracks, leases, sessions, sweeps | TT-06, PF-05 |
 

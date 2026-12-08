@@ -31,6 +31,8 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 | **Finish line** | The observable result that shows a mission is done. It depends on the mission's kind. | Reference data | Mission board | I-03 |
 | **Journey** | How people use the systems today, stage by stage. Standing context and a regression guard. Not what missions produce. | Compass | Mission board | P-06, I-07 |
 | **Delivery mode / watcher mode** | In delivery mode the delivery system does the work on a test track. In watcher mode a lead's team delivers with its own system, and the command center only monitors. A mission can move from one mode to the other. | Reference data | Mission board | I-08, I-09 |
+| **Question** | Something a builder, checker or scribe needs answered before work can continue. It follows a fixed route: the mission owner in scope, then platform ops, then the CoS proposal queue. | Delivery record | Mission board | R-01 |
+| **Answer queue and review window** | The CoS's proposed answers, shown on the CoS tab. Each one is released by code when its review window expires, unless the manager disagrees. Proposals touching a right, an NN or a directive are never released by expiry. | Delivery record | CoS tab | R-01, R-06, P-09 |
 | **Resolution** | Before creating a mission, Ops searches existing missions and conversations and then resumes, adds, merges or creates, in that order of preference. | Command center store | CoS, Ops | PF-02, MX-03 |
 | **Sweep** | Ops weekly and the DS-CoS monthly look for duplicate, superseded, off-focus and idle missions, and propose merges and closures. | Command center store | Ops | PF-05 |
 
@@ -91,9 +93,9 @@ The command center is **the manager's tool alone** (P-13). It is implemented in 
 |---|---|---|---|
 | **Home** | What needs me today, are we moving, how are the leads | None | M-07 |
 | **GPS** | Read only, per mission and per directive: how work is doing against directives and NNs | None | MX-08, M-10 |
-| **M2M** | The per-lead view: commitments, delivered work, results, who is working on what, track activity | M2M agent | MX-01a, M-04 |
-| **CoS** | Decisions, escalations, help with directives and leads | DS-CoS, Ops, M2M agent | MX-01 |
+| **M2M** | The per-lead view: commitments, delivered work, results, who is working on what, track activity, and the weekly report export | M2M agent | MX-01a, M-04, EX-07 |
+| **CoS** | The answer queue (proposals in their review window, with disagree), decisions, escalations, help with directives and leads | DS-CoS, Ops, M2M agent | MX-01, R-06 |
 | **Mission board** | The mission owner view: every mission, active or asleep | Each mission owner | MX-02 |
 | **Ops** | Test track instances and leases, sessions, sweeps, incidents | Through the CoS tab | D§10, TT-06 |
 | **Lead spotlight** | The manager's per-lead working views in DuckDB | None | EX-06 |
-| **Weekly report** | A dated report per lead and for the portfolio | None | EX-05 |
+| **Weekly report** | A dated report per lead and for the portfolio, showing how the lead is doing against each directive. It is exported from the M2M tab to Confluence, Jira, Markdown or PDF for the manager to send to the lead. | Export on the M2M tab | EX-05, EX-07 |

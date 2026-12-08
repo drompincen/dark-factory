@@ -306,7 +306,11 @@ Each record is validated by the single writer. Only the required fields are show
 | `outcome-measurement.v1` | Atlas | outcome_id, value, as_of, source_id, rule_version |
 | `commitment.v1` | Atlas | id, lead_id, objective_id, period, statement, status, agreed_in |
 | `m2m-brief.v1` | Atlas | lead_id, period, data_date, sections 1 to 5 (each size-capped), last_commitments |
+| `weekly-report.v1` | Atlas | id, lead_id (or portfolio), week, data_date, mapping_rule_version, per directive: outcome status, objectives, delivered, commitments, track activity, untraced, risks |
+| `report-export.v1` | Atlas | report_id, format (confluence, jira, markdown, pdf), sha256, exported_at, sent_to (target, if posted), sent_by (manager) |
 | `decision.v1` | Atlas | id, decided_by, decision_class, statement, evidence pointers, quoted message_id (MX-06) |
+| `question.v1` | Delivery record | id, mission_id, asked_by (role), text, blocked_work, topic, route_level, status |
+| `proposed-answer.v1` | Delivery record | id, question_id, proposed_by (ds_cos), text, relies_on (recorded answer ids), topic_class, window_ends_at, needs_manager (true for rights, NN or directive topics), outcome (released, disagreed, edited, rejected) |
 | `lap.v1` | Delivery record | mission_id, lap number, contract, result, revert, lesson |
 | `evidence-pack.v1` | Evidence store | mission_id, release manifest, finish line as met, holdout result, track fidelity, gaps, reversal plan |
 
@@ -577,6 +581,12 @@ public record ViewMeta(Instant dataAsOf, int refDataVersion, List<String> warnin
 public record Action(String label, String cliCommand, boolean needsManagerWords) {}
 
 // Home (M-07)
+public record CosView(ViewMeta meta, List<ProposalRow> answerQueue, List<DecisionItem> decisions,
+                      List<EscalationRow> escalations, DialogThread dialog) {}
+public record ProposalRow(ProposalId id, QuestionId question, MissionId mission, String topic,
+                          String proposedText, List<AnswerId> reliesOn, Instant windowEndsAt,
+                          boolean needsManager, List<Action> actions) {}  // actions: disagree (edit or reject)
+
 public record HomeView(ViewMeta meta, List<DecisionItem> decideToday,
                        List<RemitRow> areWeMoving, List<LeadSummary> leads) {}
 
@@ -592,7 +602,8 @@ public record NnStatus(NnId id, String statement, NnState state, List<MissionId>
 // M2M: per lead, with a dialog (MX-01a)
 public record LeadView(ViewMeta meta, LeadId id, String name, List<CommitmentRow> commitments,
                        List<OutcomeStatus> results, Flow flow, Optional<String> runningInPlaceReason,
-                       BriefRef nextBrief, DialogThread dialog) {}
+                       BriefRef nextBrief, ReportRef latestWeeklyReport, DialogThread dialog) {}
+public record ReportRef(ReportId id, LocalDate week, Instant dataAsOf, List<Action> actions) {}  // export, send
 
 // Mission board: the mission owner view, with a dialog per owner (MX-02)
 public record MissionBoardView(ViewMeta meta, List<MissionRow> rows, Filters filters) {}
