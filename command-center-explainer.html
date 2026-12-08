@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Command Center and the Delivery System: an Explainer</title>
-<meta name="description" content="A step-by-step explainer of the command center and the autonomous delivery system: intent, journeys, the test-track loop, the remit lead's release, question routing, and how the manager works with remit leads.">
+<meta name="description" content="A step-by-step explainer of the command center and the autonomous delivery system: intent, missions and their finish lines, journeys, the test-track loop, the remit lead's release, question routing, and how the manager works with remit leads.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -188,7 +188,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <svg viewBox="0 0 720 300" role="img" aria-label="Six stacked layers from L0 the systems to L5 the command center.">
   <g class="a-rise" style="--d:1500ms"><rect class="boxa" x="40" y="10" width="640" height="40" rx="4"/><text x="58" y="35" class="tb">L5 Command center</text><text x="300" y="35" class="t2">tabs and views, backed by Atlas: objectives, M2M</text></g>
   <g class="a-rise" style="--d:1200ms"><rect class="box" x="40" y="58" width="640" height="40" rx="4"/><text x="58" y="83" class="tb">L4 Compass</text><text x="300" y="83" class="t2">how to build: principles, designs, rulebook (shared)</text></g>
-  <g class="a-rise" style="--d:900ms"><rect class="box" x="40" y="106" width="640" height="40" rx="4"/><text x="58" y="131" class="tb">L3 Journeys</text><text x="300" y="131" class="t2">human journeys, features, observed outcomes</text></g>
+  <g class="a-rise" style="--d:900ms"><rect class="box" x="40" y="106" width="640" height="40" rx="4"/><text x="58" y="131" class="tb">L3 Finish lines</text><text x="300" y="131" class="t2">each mission's finish line; journeys as standing context</text></g>
   <g class="a-rise" style="--d:600ms"><rect class="box" x="40" y="154" width="640" height="40" rx="4"/><text x="58" y="179" class="tb">L2 Proof ladder</text><text x="300" y="179" class="t2">spotlight, test track, hidden holdout, evidence pack</text></g>
   <g class="a-rise" style="--d:300ms"><rect class="box" x="40" y="202" width="640" height="40" rx="4"/><text x="58" y="227" class="tb">L1 Work fabric</text><text x="300" y="227" class="t2">git as queue and record; keep or revert to last green</text></g>
   <g class="a-rise" style="--d:0ms"><rect class="box" x="40" y="250" width="640" height="40" rx="4"/><text x="58" y="275" class="tb">L0 The systems</text><text x="300" y="275" class="t2">storefront, app, inventory, payments, email, loyalty</text></g>
@@ -204,48 +204,45 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <!-- 3 -->
 <section class="step" data-title="Intent">
 <div class="col">
-<p class="kicker">Intent <span class="tag design">Design v0.4</span></p>
-<h2>From a directive to a finish line</h2>
-<p>A <strong>directive</strong> is a business intent from the manager or a lead. A <strong>mission</strong> serves a directive or an objective under it, and it names the remit lead who is accountable for it. Every mission has a <strong>finish line</strong>: the observable result that tells everyone it is done. <strong>Non-negotiables</strong> apply to every mission, whatever it produces.</p>
-<p>Not every mission changes a customer journey. Improving tests, refactoring, writing documentation and planning all serve directives without changing what a customer sees. Each kind of mission has its own finish line.</p>
+<p class="kicker">Intent <span class="tag review">In review</span></p>
+<h2>From a directive to missions, each with its own finish line</h2>
+<p>A <strong>directive</strong> is a business intent from the manager. Leads turn it into <strong>objectives</strong> for their remits. A <strong>mission</strong> serves one objective and names the remit lead who is accountable for it. Every mission has a <strong>finish line</strong>, the observable result that shows it is done. What that finish line is depends on the kind of mission. <strong>Non-negotiables</strong> apply to every mission, whatever it produces.</p>
+<p><strong>Journeys are not what missions produce.</strong> They describe how people use the systems today, and they stand beside the missions as shared context. Only some missions change a journey. Every other mission must leave the journeys exactly as they were, so the journeys act as a regression guard.</p>
 <div class="fig">
-<svg viewBox="0 0 720 260" role="img" aria-label="Directive DIR-7 leads to mission M-31, which leads to journey J1, which leads to six observed outcomes. Non-negotiables apply throughout.">
-  <g class="a-pop" style="--d:0ms"><rect class="boxa" x="250" y="10" width="220" height="44" rx="5"/><text x="360" y="30" text-anchor="middle" class="tb">DIR-7 Directive</text><text x="360" y="46" text-anchor="middle" class="t3">grow repeat purchases</text></g>
-  <path class="ln a-draw" style="--d:400ms" d="M360 54 V 78"/>
-  <g class="a-pop" style="--d:600ms"><rect class="box" x="250" y="78" width="220" height="44" rx="5"/><text x="360" y="98" text-anchor="middle" class="tb">M-31 Mission</text><text x="360" y="114" text-anchor="middle" class="t3">one remit, one remit lead</text></g>
-  <path class="ln a-draw" style="--d:1000ms" d="M360 122 V 146"/>
-  <g class="a-pop" style="--d:1200ms"><rect class="box" x="250" y="146" width="220" height="40" rx="5"/><text x="360" y="171" text-anchor="middle" class="tb">J1 Journey</text></g>
-  <path class="ln a-draw" style="--d:1600ms" d="M360 186 V 200 H 85 V 214 M360 200 H 635 V 214 M195 200 V 214 M305 200 V 214 M415 200 V 214 M525 200 V 214"/>
-  <g class="a-pop" style="--d:1900ms"><rect class="boxok" x="45" y="214" width="80" height="30" rx="4"/><text x="85" y="234" text-anchor="middle" class="tb">O1</text></g>
-  <g class="a-pop" style="--d:2050ms"><rect class="boxok" x="155" y="214" width="80" height="30" rx="4"/><text x="195" y="234" text-anchor="middle" class="tb">O2</text></g>
-  <g class="a-pop" style="--d:2200ms"><rect class="boxok" x="265" y="214" width="80" height="30" rx="4"/><text x="305" y="234" text-anchor="middle" class="tb">O3</text></g>
-  <g class="a-pop" style="--d:2350ms"><rect class="boxok" x="375" y="214" width="80" height="30" rx="4"/><text x="415" y="234" text-anchor="middle" class="tb">O4</text></g>
-  <g class="a-pop" style="--d:2500ms"><rect class="boxok" x="485" y="214" width="80" height="30" rx="4"/><text x="525" y="234" text-anchor="middle" class="tb">O5</text></g>
-  <g class="a-pop" style="--d:2650ms"><rect class="boxok" x="595" y="214" width="80" height="30" rx="4"/><text x="635" y="234" text-anchor="middle" class="tb">O6</text></g>
-  <g class="a-fade" style="--d:2900ms"><rect class="boxw" x="10" y="10" width="200" height="112" rx="5"/><text x="22" y="32" class="tb">Non-negotiables</text><text x="22" y="54" class="t2">NN-1 no charge without a</text><text x="22" y="70" class="t2">confirmed reservation</text><text x="22" y="92" class="t2">NN-2 systems integrate only</text><text x="22" y="108" class="t2">through APIs and events</text></g>
+<svg viewBox="-30 0 690 378" role="img" aria-label="A directive leads to an objective, which leads to five kinds of mission, each with its own finish line. Journeys stand beside as context and regression guard. Non-negotiables apply to all.">
+  <g class="a-pop" style="--d:0ms"><rect class="boxa" x="190" y="8" width="240" height="42" rx="5"/><text x="310" y="27" text-anchor="middle" class="tb">Directive</text><text x="310" y="43" text-anchor="middle" class="t3">set by the manager, with a target</text></g>
+  <path class="ln a-draw" style="--d:350ms" d="M310 50 V 70"/>
+  <g class="a-pop" style="--d:550ms"><rect class="box" x="190" y="70" width="240" height="42" rx="5"/><text x="310" y="89" text-anchor="middle" class="tb">Objective</text><text x="310" y="105" text-anchor="middle" class="t3">a lead's commitment for the period</text></g>
+  <path class="ln a-draw" style="--d:900ms" d="M310 112 V 128 H 30 V 140 M310 128 V 140 M30 128 H 30 M310 128 H 590 V 140 M170 128 V 140 M450 128 V 140"/>
+  <g class="a-rise" style="--d:1200ms"><rect class="boxa" x="-25" y="140" width="110" height="38" rx="4"/><text x="30" y="164" text-anchor="middle" class="tb">Journey change</text></g>
+  <g class="a-rise" style="--d:1350ms"><rect class="box" x="115" y="140" width="110" height="38" rx="4"/><text x="170" y="164" text-anchor="middle" class="tb">Quality</text></g>
+  <g class="a-rise" style="--d:1500ms"><rect class="box" x="255" y="140" width="110" height="38" rx="4"/><text x="310" y="164" text-anchor="middle" class="tb">Refactor</text></g>
+  <g class="a-rise" style="--d:1650ms"><rect class="box" x="395" y="140" width="110" height="38" rx="4"/><text x="450" y="164" text-anchor="middle" class="tb">Documentation</text></g>
+  <g class="a-rise" style="--d:1800ms"><rect class="box" x="535" y="140" width="110" height="38" rx="4"/><text x="590" y="164" text-anchor="middle" class="tb">Planning</text></g>
+  <g class="a-fade" style="--d:2200ms">
+    <text x="30" y="198" text-anchor="middle" class="t3">outcomes change</text><text x="30" y="212" text-anchor="middle" class="t3">as intended</text>
+    <text x="170" y="198" text-anchor="middle" class="t3">coverage, flake rate,</text><text x="170" y="212" text-anchor="middle" class="t3">suite speed met</text>
+    <text x="310" y="198" text-anchor="middle" class="t3">structural target</text><text x="310" y="212" text-anchor="middle" class="t3">met</text>
+    <text x="450" y="198" text-anchor="middle" class="t3">readers complete</text><text x="450" y="212" text-anchor="middle" class="t3">named tasks</text>
+    <text x="590" y="198" text-anchor="middle" class="t3">plan accepted by</text><text x="590" y="212" text-anchor="middle" class="t3">the remit lead</text>
+  </g>
+  <g class="a-rise" style="--d:2700ms"><rect class="box" x="-25" y="252" width="670" height="64" rx="5" style="stroke-dasharray:4 3"/><text x="-9" y="276" class="tb">Journeys: standing context</text><text x="-9" y="296" class="t2">How people use the systems today, observed through each system's own interface.</text><text x="-9" y="310" class="t2">Changed only by journey-change missions. For all other missions, the outcomes must stay unchanged.</text></g>
+  <path class="ln a-draw" style="--d:3100ms" d="M30 218 V 252" stroke-dasharray="3 3"/>
+  <path class="ln a-draw" style="--d:3100ms" d="M170 218 V 252 M310 218 V 252 M450 218 V 252 M590 218 V 252" stroke-dasharray="3 3"/>
+  <g class="a-fade" style="--d:3500ms"><rect class="boxw" x="-25" y="330" width="670" height="40" rx="5"/><text x="-9" y="355" class="tb">Non-negotiables</text><text x="140" y="355" class="t2">apply to every mission, e.g. no charge without a confirmed reservation</text></g>
 </svg>
-<p class="cap">The pet-store example from the design shows one kind of mission: one that changes a journey and finishes when the journey's outcomes are observed.</p>
+<p class="cap">Dashed lines: every mission is checked against the journeys. A journey-change mission must change the intended outcomes. Every other mission must leave the outcomes unchanged.</p>
 </div>
-<p class="kicker">Kinds of mission <span class="tag review">In review</span></p>
-<div class="fig">
-<svg viewBox="0 0 720 300" role="img" aria-label="Five kinds of mission, each with its own finish line.">
-  <g class="a-rise" style="--d:0ms"><rect class="boxa" x="10" y="10" width="700" height="48" rx="4"/><text x="26" y="39" class="tb">Journey change</text><text x="200" y="31" class="t2">Finish line: the journey's outcomes change as intended, observed through</text><text x="200" y="47" class="t2">each system's own interface.</text></g>
-  <g class="a-rise" style="--d:250ms"><rect class="box" x="10" y="66" width="700" height="48" rx="4"/><text x="26" y="95" class="tb">Quality</text><text x="200" y="87" class="t2">Finish line: targets for tests and proofs are met (coverage by flow, flake rate,</text><text x="200" y="103" class="t2">suite speed), and every journey outcome is unchanged.</text></g>
-  <g class="a-rise" style="--d:500ms"><rect class="box" x="10" y="122" width="700" height="48" rx="4"/><text x="26" y="151" class="tb">Refactor</text><text x="200" y="143" class="t2">Finish line: the structural target is met (for example a boundary, a dependency</text><text x="200" y="159" class="t2">or latency), and every journey outcome is unchanged.</text></g>
-  <g class="a-rise" style="--d:750ms"><rect class="box" x="10" y="178" width="700" height="48" rx="4"/><text x="26" y="207" class="tb">Documentation</text><text x="200" y="199" class="t2">Finish line: the named readers can complete the named tasks, and the documents</text><text x="200" y="215" class="t2">match the running systems.</text></g>
-  <g class="a-rise" style="--d:1000ms"><rect class="box" x="10" y="234" width="700" height="48" rx="4"/><text x="26" y="263" class="tb">Planning</text><text x="200" y="255" class="t2">Finish line: a decision-ready plan, decomposition or estimate that the remit</text><text x="200" y="271" class="t2">lead accepts, with each part traced to a directive or objective.</text></g>
-</svg>
-<p class="cap">For a mission that does not change a journey, the existing journeys act as a regression guard: their outcomes must stay exactly as they were. Design v0.4 assumes every story names a journey outcome it moves, so PR 6 asks for this distinction to be added.</p>
-</div>
+<p class="note">Design v0.4 requires every story to name a journey outcome that it moves (§3). Its challenge step drops any request that has no such outcome (§9). PR 6 proposes replacing that rule. Instead, each mission would name its objective and a finish line that suits its kind. See item 7 in <code>questions/2026-12-08-manager-usability-feedback.md</code>.</p>
 </div>
 </section>
 
 <!-- 4 -->
-<section class="step" data-title="Journeys">
+<section class="step" data-title="Ground truth">
 <div class="col">
 <p class="kicker">Ground truth <span class="tag design">Design v0.4</span></p>
-<h2>A journey crosses several systems, and each outcome is observed where a person would see it</h2>
-<p>For missions that change a journey, ground truth is not a unit test of internal state. It is an outcome observed through the interface of the system where the customer would see it. Each outcome is tied to one feature in one system. A failed observation therefore points to exactly one place.</p>
+<h2>Journeys are observed where a person would see them, by every mission</h2>
+<p>A journey crosses several systems. Its ground truth is not a unit test of internal state. It is an outcome observed through the interface of the system where the customer would see it. Every mission runs these observations. A journey-change mission must change the intended outcomes, and every other mission must leave them as they were. Each outcome is tied to one feature in one system. A failed observation therefore points to exactly one place.</p>
 <div class="fig">
 <svg viewBox="0 0 760 200" role="img" aria-label="Journey J1 moves across six systems; each outcome is observed in turn.">
   <path class="ln" d="M50 70 H 710"/>
@@ -265,6 +262,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 </svg>
 <p class="cap">Journey J1: a new pet parent buys a starter kit and is rewarded for coming back. Each check reads the system's own interface. Visual checks use a screenshot of that system at that stage.</p>
 </div>
+<p class="note"><span class="tag review">In review</span> In v0.4, only work that moves a journey outcome is allowed. Re-running these observations as a regression guard for quality, refactor, documentation and planning missions is proposed on PR 6.</p>
 </div>
 </section>
 
@@ -303,7 +301,7 @@ svg .badt { fill: var(--bad); font-weight: 600; }
 <div class="col">
 <p class="kicker">Proof and release <span class="tag design">Design v0.4</span></p>
 <h2>The proof ladder ends with the remit lead's release</h2>
-<p>Most attempts fail cheaply in the <strong>spotlight</strong>, which runs one system against known-good stubs. Work that passes there moves to the <strong>test track</strong>, where every system in the journey runs together. A <strong>hidden holdout</strong>, which builders cannot read, then tests for what nobody wrote down. The result is an <strong>evidence pack</strong>. The remit lead reads it and decides whether to release.</p>
+<p>Most attempts fail cheaply in the <strong>spotlight</strong>, which runs one system against known-good stubs. Work that passes there moves to the <strong>test track</strong>, where every system the change touches runs together. A <strong>hidden holdout</strong>, which builders cannot read, then tests for what nobody wrote down. The result is an <strong>evidence pack</strong>. The remit lead reads it and decides whether to release.</p>
 <div class="fig">
 <svg viewBox="0 0 720 230" role="img" aria-label="Four rungs: spotlight, test track, hidden holdout, evidence pack, then the remit lead's release.">
   <g class="a-rise" style="--d:0ms"><rect class="box" x="10" y="150" width="140" height="56" rx="5"/><text x="80" y="174" text-anchor="middle" class="tb">Spotlight</text><text x="80" y="192" text-anchor="middle" class="t3">one system + stubs</text></g>
@@ -359,22 +357,22 @@ svg .badt { fill: var(--bad); font-weight: 600; }
   <g class="a-rise" style="--d:600ms"><rect class="boxa" x="578" y="20" width="128" height="40" rx="4"/><text x="642" y="45" text-anchor="middle" class="tb">GPS</text></g>
   <g class="a-fade" style="--d:900ms">
     <rect class="box" x="10" y="84" width="340" height="120" rx="5"/>
-    <text x="26" y="108" class="tb">M2M · progress, mission M-31</text>
-    <text x="26" y="134" class="t2">J1 completion</text>
+    <text x="26" y="108" class="tb">M2M · progress, one remit</text>
+    <text x="26" y="134" class="t2">M-31 journey</text>
     <rect x="140" y="124" width="190" height="12" rx="2" fill="var(--line)"/>
     <rect class="grow" style="--d:1200ms;fill:var(--ok)" x="140" y="124" width="190" height="12" rx="2"/>
-    <text x="26" y="160" class="t2">NN-1 violations</text><text x="140" y="160" class="okt">0</text>
-    <text x="26" y="186" class="t2">Limiting constraint</text><text x="140" y="186">rework from proof failures</text>
+    <text x="26" y="160" class="t2">M-34 refactor</text><text x="140" y="160" class="okt">finish line met</text>
+    <text x="26" y="186" class="t2">NN violations</text><text x="140" y="186" class="okt">0</text>
   </g>
   <g class="a-fade" style="--d:1500ms">
     <rect class="box" x="370" y="84" width="340" height="120" rx="5"/>
     <text x="386" y="108" class="tb">GPS · direction, mission M-31</text>
-    <text x="386" y="134" class="t2">Aimed at</text><text x="470" y="134">DIR-7 repeat purchases</text>
-    <text x="386" y="160" class="t2">Destination</text><text x="470" y="160">J1 outcomes O1 to O6</text>
+    <text x="386" y="134" class="t2">Aimed at</text><text x="470" y="134">DIR-7, via an objective</text>
+    <text x="386" y="160" class="t2">Destination</text><text x="470" y="160">its finish line</text>
     <text x="386" y="186" class="t2">Course</text><text x="470" y="186" class="okt">on course</text>
   </g>
 </svg>
-<p class="cap">The figures are the design's synthetic example, not measurements.</p>
+<p class="cap">The figures are synthetic examples, not measurements. A refactor counts as delivered when its finish line is met and the journeys are unchanged.</p>
 </div>
 <p class="note"><span class="tag review">In review</span> PR 6 proposes a single home page for the manager, with three bands. <strong>Decide today</strong> lists only what needs the manager, ranked by rule. <strong>Are we moving</strong> shows progress across remits, with a "running in place" flag. <strong>Leads</strong> shows commitments made against commitments delivered. The five tabs become drill-downs behind that page.</p>
 </div>
