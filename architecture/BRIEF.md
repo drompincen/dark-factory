@@ -115,7 +115,7 @@ Use these sections in this order:
    - holdout service
    - question router
    - timer service
-   - progress adapters
+   - progress adapters, including Jira and git extract ingestion through the CLI (EX-02)
    - reference data service, on DuckDB
    - conversation ingestion and search, on DuckDB (CV-01)
    - ranking and flag engine

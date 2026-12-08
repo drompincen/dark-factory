@@ -115,6 +115,17 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | MX-09 | **Typed views.** The command center is strongly typed end to end. Each tab, session view and dialog has a view type that is computed read-only from the stores. It carries its data date and reference-data version, and lists the actions it allows with the CLI command for each. The UI and CLI receive the same JSON, validated against a schema generated from the type (SCHEMA.md §8). | David, 2026-12-08 | Settled |
 | MX-07 | **Record and reach.** Every dialog, every message and every file drop is ingested (CV-01) and linked to its mission or objective. A message that carries a decision appears in the Atlas decision log. The CLI offers the same actions, for example `cc msg cos\|ops\|m2m "<text>" [--file <path>]` (the M2M tab dialog uses `m2m`) and `cc msg mission <id> "<text>" [--file <path>]`. The dialogs are the manager's only; leads have none (P-13). | C-03, C-04 | Owner concern |
 
+## 2e. External sources: Jira and git
+
+| ID | Requirement | Source | Status |
+|---|---|---|---|
+| EX-01 | **Jira hierarchy maps to the intent model.** A Jira initiative maps to a directive. An epic maps to a long-term objective. A story maps to a short-term objective. A task maps to a short-term objective or to a progress item, by a rule set per lead. Objectives therefore have a **horizon** (long-term or short-term), and a short-term objective may name the long-term objective it serves. | David, 2026-12-08 | Settled |
+| EX-02 | **Hydration through the CLI.** The manager extracts Jira issues and git commits and loads them into DuckDB through the CLI. Raw extracts land in staging tables. A mapping step then links each item to reference data through an **external link** (Jira key or commit hash to a reference-data ID). The link is versioned like any other reference-data entry (RD-02). | David, 2026-12-08 | Settled |
+| EX-03 | **Mapping authority.** An imported initiative becomes a directive only when the manager confirms it in his own words (P-09, MX-06). Until then it is a candidate. Epics and stories from a lead's Jira become objectives through the normal acceptance in M2M (I-02). The mapping rules are kept per lead in reference data, because leads use Jira differently, and they are applied by code. | P-09, I-02, P-13 | Owner concern |
+| EX-04 | **Commits are evidence, not progress.** A git commit is linked to systems through its repository (system ownership, M-11), and to objectives and missions through the Jira keys in its message or branch. Commits feed attribution (M-03), the changes-by-others check (L-03) and watcher-mode monitoring (I-08). They never count as progress (M-02). Unlinked commits are reported as untraced work. | M-02, M-03, L-03 | Owner concern |
+| EX-05 | **Weekly reports go to Atlas.** A weekly report per lead, and one for the portfolio, is generated from DuckDB and written to Atlas as a dated record. The report names the extract dates and the mapping-rule version it was built from. | David, 2026-12-08; I-05 | Settled |
+| EX-06 | **The lead spotlight stays in DuckDB.** The manager's lead-focused spotlight is a set of DuckDB views per lead: their Jira hierarchy mapped to directives and objectives, recent commits by system, untraced work and outcome status. It is working data, not a record, and it feeds the M2M tab. It is called the **lead spotlight** to keep it distinct from the spotlight rung of the proof ladder (T-01). | David, 2026-12-08; P-12 | Settled |
+
 ## 3. Delivery loop
 
 | ID | Requirement | Source | Status |
@@ -222,5 +233,6 @@ The system will hold hundreds of missions, and most of them will be asleep at an
 | O-09 | Outcome definitions (RD-06 to RD-10): the minimum acceptable attribution method, and whether a lead's recorded judgement is acceptable where no holdback or staged exposure is possible; the default measurement window per mission kind; and how a directive outcome is handled when its objectives sit in more than one remit. |
 | O-12 | Dialogs (MX-01 to MX-07): the size limit for file drops. |
 | O-13 | Reaching leads (P-13): the channel through which lead-facing items (evidence packs, confirmations, objections, objective requests) reach each lead's own system, and how the lead's answer comes back. |
+| O-14 | Jira and git (EX-01 to EX-06): which Jira instances and projects, and which repositories, are extracted; how often; and the default rule for tasks (objective or progress item). |
 | O-11 | Conversation ingestion (CV-01 to CV-05): the retention period for full session transcripts. |
 | O-10 | Mission portfolio (PF-01 to PF-09): the idle threshold before sleep; the match confidence below which the DS-CoS or Ops asks the requester instead of choosing; and the age after which an asleep mission is proposed for closure. |

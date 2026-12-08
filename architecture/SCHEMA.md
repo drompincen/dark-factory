@@ -52,6 +52,12 @@ erDiagram
     MISSION ||--o{ LAP : runs
     MISSION ||--o{ EVIDENCE_PACK : assembles
     MESSAGE |o--o{ DECISION : "quoted by"
+    OBJECTIVE }o--o| OBJECTIVE : "short-term serves long-term"
+    EXTERNAL_LINK }o--|| JIRA_ISSUE : links
+    EXTERNAL_LINK }o--|| GIT_COMMIT : links
+    EXTERNAL_LINK }o--|| DIRECTIVE : "initiative to"
+    EXTERNAL_LINK }o--|| OBJECTIVE : "epic or story to"
+    GIT_COMMIT }o--|| SYSTEM : "in repository of"
 ```
 
 ## 3. Reference data (DuckDB DDL)
@@ -109,6 +115,8 @@ CREATE TABLE objective (
   lead_id VARCHAR NOT NULL,
   remit_id VARCHAR NOT NULL,          -- (Q3)
   period VARCHAR NOT NULL,            -- e.g. 2027-01 (Q5)
+  horizon VARCHAR NOT NULL CHECK (horizon IN ('long_term','short_term')),  -- epic or story (EX-01)
+  parent_objective_id VARCHAR,        -- a short-term objective's long-term objective
   statement VARCHAR NOT NULL,
   outcome_id VARCHAR NOT NULL,        -- contributing outcome; required for acceptance (RD-08)
   accepted_in VARCHAR,                -- M2M meeting reference
@@ -304,6 +312,72 @@ public sealed interface Resolution permits Resume, Add, Merge, Create {}
 
 The CLI (`cc`) maps one command per noun onto these types, for example `cc lead list`, `cc mission list --state asleep --remit REM-03`, `cc directive tree DIR-2027Q1-02` and `cc convo search "<text>"`. The full surface is in [`reviews/2026-12-08-model-hardening-proposal.md`](../reviews/2026-12-08-model-hardening-proposal.md).
 
+## 6a. External sources: Jira and git (DuckDB DDL)
+
+Raw extracts are loaded by the CLI into staging tables, for example `cc ingest jira --file issues.json --lead LEAD-007` and `cc ingest git --repo <path> --since 2026-12-01`. The mapping step then writes external links. Staging tables are replaced on each load, while external links are versioned (EX-02).
+
+```sql
+CREATE TABLE ext_jira_issue (
+  issue_key VARCHAR PRIMARY KEY,      -- e.g. PAY-1423
+  issue_type VARCHAR NOT NULL,        -- initiative | epic | story | task | sub-task
+  parent_key VARCHAR,
+  summary VARCHAR NOT NULL,
+  status VARCHAR NOT NULL,
+  assignee VARCHAR,
+  project VARCHAR NOT NULL,
+  lead_id VARCHAR,                    -- whose Jira this came from
+  updated_at TIMESTAMP NOT NULL,
+  resolved_at TIMESTAMP,
+  extracted_at TIMESTAMP NOT NULL);
+
+CREATE TABLE ext_git_commit (
+  repo VARCHAR NOT NULL,
+  sha VARCHAR NOT NULL,
+  author VARCHAR NOT NULL,            -- attribution only (Q7)
+  committed_at TIMESTAMP NOT NULL,
+  message_first_line VARCHAR NOT NULL,
+  jira_keys VARCHAR[],                -- parsed from the message and branch
+  files_changed INTEGER,
+  extracted_at TIMESTAMP NOT NULL,
+  PRIMARY KEY (repo, sha));
+
+CREATE TABLE repo_system (repo VARCHAR, system_id VARCHAR, valid_from TIMESTAMP, valid_to TIMESTAMP);
+
+CREATE TABLE jira_mapping_rule (      -- per lead, versioned (EX-03)
+  id VARCHAR, lead_id VARCHAR NOT NULL,
+  issue_type VARCHAR NOT NULL,
+  maps_to VARCHAR NOT NULL CHECK (maps_to IN ('directive_candidate','long_term_objective','short_term_objective','progress_item','ignore')),
+  /* versioning columns */);
+
+CREATE TABLE external_link (
+  id VARCHAR,
+  external_kind VARCHAR NOT NULL CHECK (external_kind IN ('jira','git')),
+  external_ref VARCHAR NOT NULL,      -- issue key, or repo@sha
+  ref_kind VARCHAR NOT NULL,          -- directive | objective | mission | system | progress_item
+  ref_id VARCHAR NOT NULL,
+  state VARCHAR NOT NULL CHECK (state IN ('candidate','confirmed','rejected')),
+  /* versioning columns; authority required to confirm a directive */);
+
+-- Lead spotlight (EX-06): working views in DuckDB, not records.
+CREATE VIEW lead_spotlight_untraced AS
+  SELECT c.repo, c.sha, c.author, c.committed_at, c.message_first_line, rs.system_id
+  FROM ext_git_commit c
+  LEFT JOIN repo_system rs ON rs.repo = c.repo AND rs.valid_to IS NULL
+  WHERE NOT EXISTS (SELECT 1 FROM external_link l
+                    WHERE l.external_kind = 'git' AND l.external_ref = c.repo || '@' || c.sha
+                      AND l.state = 'confirmed');
+```
+
+| Jira | Command center | Store | Note |
+|---|---|---|---|
+| Initiative | Directive (candidate until the manager confirms) | Reference data | P-09 |
+| Epic | Long-term objective | Reference data | Accepted in M2M |
+| Story | Short-term objective, serving its epic's objective | Reference data | Accepted in M2M |
+| Task, sub-task | Short-term objective or progress item, by lead rule | Reference data or Atlas | O-14 |
+| Status change to done, with release | Progress item, delivered once released with result observed | Atlas | M-02 |
+| Git commit | Evidence: attribution, changes by others, untraced work | DuckDB staging | Never progress (M-02) |
+| Weekly report | Dated record per lead and portfolio | Atlas | EX-05 |
+
 ## 7. Clarifying questions for the owner
 
 | # | Question | Current assumption in this sample |
@@ -319,6 +393,8 @@ The CLI (`cc`) maps one command per noun onto these types, for example `cc lead 
 | Q9 | What ID format should be used: readable prefixes (`MIS-142`) or opaque IDs? | Readable prefixes, unique and never reused. |
 | Q10 | Is Atlas a git repository of dated files, or should its records also be queryable in DuckDB? | A repository of files, mirrored read-only into DuckDB for queries. |
 | Q11 | Should the presentation view types sit in the domain module or in a separate module (§8)? | A separate presentation module that depends on the domain. |
+| Q12 | Are directives also initiatives in Jira today, or will Jira initiatives be created from directives? | Initiatives exist and are imported as candidate directives for you to confirm. |
+| Q13 | Do all leads use the same Jira hierarchy (initiative, epic, story)? | No; the mapping rule is set per lead. |
 
 ## 8. Presentation layer contracts
 
