@@ -27,6 +27,10 @@ An entity-relationship view of the command center's concepts, the store that own
 
 Design v0.4 of the delivery system with a command center: [`command-center/DESIGN.md`](command-center/DESIGN.md). Static page for the M2M progress tab, the GPS direction tab, and the CLI specification: [`command-center/command-center.html`](command-center/command-center.html).
 
+## Agent factory
+
+Mockups of the agent factory platform: **[View them](https://drompincen.github.io/dark-factory/agent-factory.html)** (source: [`agent-factory.html`](agent-factory.html), self-contained). Seven screens cover the platform map, the manager dashboard, and the five pieces: scope (persona repo), work (journeys and tasks), how (policy and procedures), proficiency (a customised Braintrust evaluation service) and leash (oversight and quality control). The design note, covering how agents are released on demonstrated proficiency against collected or fabricated ground truth and what the platform still lacks, is [`agent-factory/DESIGN.md`](agent-factory/DESIGN.md).
+
 ## Architecture handoff
 
 Start with the anchor concepts: [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md). The material another agent needs to produce the architecture principles and high-level design for the command center and the delivery system: [`architecture/BRIEF.md`](architecture/BRIEF.md) (the task), [`architecture/REQUIREMENTS.md`](architecture/REQUIREMENTS.md) (consolidated requirements with sources and status), and [`architecture/ROLES.md`](architecture/ROLES.md) (human and agent roles, context discipline and communication guardrails). Agents should start from [`CLAUDE.md`](CLAUDE.md).
