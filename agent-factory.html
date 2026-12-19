@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent factory: platform mockups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F4F6;font-family:Inter,system-ui,sans-serif;color:#1B1F24}
+a{color:#1F4E8C}a:hover{color:#163A69}
+.nav a{color:#3A4350;text-decoration:none;padding:12px 14px;font-size:14px;border-radius:6px;display:inline-block}
+.nav a.on{background:#1F4E8C;color:#fff}
+.card{background:#fff;border:1px solid #DDE1E6;border-radius:10px;padding:20px;box-sizing:border-box}
+.lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A6472;font-weight:600}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#EEF0F3;color:#3A4350;white-space:nowrap}
+.ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:#2B323B}
+.ul li{margin-bottom:4px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.t th{text-align:left;font-weight:600;color:#4A5361;padding:10px 12px;border-bottom:1px solid #DDE1E6;background:#F8F9FA}
+.t td{padding:10px 12px;border-bottom:1px solid #EEF0F2;vertical-align:top}
+.t tbody tr:last-child td{border-bottom:0}
+.L0{background:#EEF0F3;color:#3A4350}.L1{background:#E8EEF7;color:#1F4E8C}.L2{background:#FDF1E3;color:#8A4B08}.L3{background:#E6F2EE;color:#1D6B52}.L4{background:#1D6B52;color:#fff}
+.btn{display:inline-flex;align-items:center;padding:0 14px;min-height:44px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid #1F4E8C;background:#1F4E8C;color:#fff;cursor:pointer}
+.btn2{background:#fff;color:#1F4E8C}
+.L1{background:#E8EEF7;color:#1F4E8C}.L2{background:#FDF1E3;color:#8A4B08}.L3{background:#E6F2EE;color:#1D6B52}.L4{background:#1D6B52;color:#fff}
+.side a{display:block;padding:10px 12px;border-radius:6px;text-decoration:none;color:#2B323B;font-size:14px}
+.side a.on{background:#E8EEF7;color:#1F4E8C;font-weight:600}
+.irr{background:#FCE8E6;color:#9F1D14}
+.step{flex:1 1 150px;border:1px solid #DDE1E6;border-radius:8px;padding:12px;background:#fff;min-width:0}
+.ok{background:#E6F2EE;color:#1D6B52}.gap{background:#FDF1E3;color:#8A4B08}
+.ok{background:#E6F2EE;color:#1D6B52}.gap{background:#FDF1E3;color:#8A4B08}.L2{background:#FDF1E3;color:#8A4B08}.L3{background:#E6F2EE;color:#1D6B52}
+.bad{background:#FCE8E6;color:#9F1D14}.ok{background:#E6F2EE;color:#1D6B52}
+.stop{background:#9F1D14;border-color:#9F1D14}
+html{scroll-behavior:smooth}
+.top{position:sticky;top:0;z-index:5;background:#F3F4F6ee;border-bottom:1px solid #DDE1E6}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav top"><div style="max-width:1440px;margin:0 auto;padding:10px 32px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:4px"><strong style="font-size:15px;margin-right:20px">Agent Factory</strong><a href="#map">Platform map</a><a href="#dashboard">Dashboard</a><a href="#scope">Scope</a><a href="#work">Work</a><a href="#how">How</a><a href="#proficiency">Proficiency</a><a href="#leash">Leash</a></div></header>
+<div style="max-width:1440px;margin:0 auto;padding:24px 32px 0;box-sizing:border-box;font-size:14px;color:#3A4350;line-height:1.55">Mockups of the agent factory platform: the five pieces (scope, work, how, proficiency, leash) and the manager dashboard. The worked example is the non-ACAT transfer journey for RIA client moves; all figures and names are illustrative. Design note: <a href="https://github.com/drompincen/dark-factory/blob/main/agent-factory/DESIGN.md">agent-factory/DESIGN.md</a>.</div>
+<section id="map" aria-label="Platform map" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 1 of 7 · Platform map</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<h1 style="margin:0 0 8px;font-size:34px;font-weight:700;letter-spacing:-.01em">How an agent earns its release</h1>
+<p style="margin:0 0 28px;max-width:860px;font-size:16px;line-height:1.55;color:#3A4350">Five repositories and services, one certified unit, one release ladder. An agent is never released as a model or a prompt; it is released as a persona, bound to tasks and policies, that has demonstrated proficiency against ground truth and stays under a measured leash in production.</p>
+
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:28px">
+<div class="card" style="border-top:4px solid #1F4E8C">
+<div class="lbl">1 · Scope</div>
+<h2 style="margin:6px 0 4px;font-size:19px">Persona repo</h2>
+<p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">Who the agent is and what it may do.</p>
+<ul class="ul"><li>Purpose and accountable human owner</li><li>Responsibilities per task (RACI)</li><li>Authority: tools, scopes, limits, data classes</li><li>Escalation targets</li><li>Required proficiency per task</li></ul>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Authored by remit lead · signed · versioned</p>
+</div>
+<div class="card" style="border-top:4px solid #1F4E8C">
+<div class="lbl">2 · Work</div>
+<h2 style="margin:6px 0 4px;font-size:19px">Journeys and tasks</h2>
+<p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">What has to get done, end to end.</p>
+<ul class="ul"><li>Journey = ordered set of tasks across personas</li><li>Task contract: inputs, outputs, preconditions</li><li>Reversibility class per task</li><li>Human baseline: time, error rate, cost</li><li>Hand-offs between personas and humans</li></ul>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Lives in Compass journey folders</p>
+</div>
+<div class="card" style="border-top:4px solid #1F4E8C">
+<div class="lbl">3 · How</div>
+<h2 style="margin:6px 0 4px;font-size:19px">Policy and procedures</h2>
+<p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">The training humans contribute.</p>
+<ul class="ul"><li>Policies: must, must not, thresholds</li><li>Procedures: step-by-step SOPs</li><li>Worked examples and counter-examples</li><li>Every clause bound to a test or a guard</li><li>Change triggers re-certification</li></ul>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Authored by SMEs · approved by owner</p>
+</div>
+<div class="card" style="border-top:4px solid #1F4E8C">
+<div class="lbl">4 · Proficiency</div>
+<h2 style="margin:6px 0 4px;font-size:19px">Evaluation service</h2>
+<p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">Customised Braintrust: proof, not opinion.</p>
+<ul class="ul"><li>Ground truth: collected, fabricated, adversarial</li><li>Practice, sealed holdout, production sample</li><li>Scorers derived from policy clauses</li><li>Comparison with the human baseline</li><li>Signed certification record</li></ul>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Run by the factory · holdout owned by QA</p>
+</div>
+<div class="card" style="border-top:4px solid #1F4E8C">
+<div class="lbl">5 · Leash</div>
+<h2 style="margin:6px 0 4px;font-size:19px">Oversight and control</h2>
+<p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">How far it may go, and how it is pulled back.</p>
+<ul class="ul"><li>Autonomy level per persona and task</li><li>Runtime guards on every tool call</li><li>Approval queue and sampling for review</li><li>Drift monitors and automatic demotion</li><li>Kill switch, audit trail, incident intake</li></ul>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Operated by Ops · overseen by owner</p>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:28px">
+<div class="lbl">The certified unit</div>
+<p style="margin:6px 0 16px;font-size:14px;color:#3A4350;max-width:900px;line-height:1.5">Certification attaches to a pinned combination. A change to any element invalidates the record for the affected tasks and queues a regression run before the agent keeps its level.</p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px">
+<span class="chip" style="font-size:14px;padding:8px 12px">Persona v1.4</span><span aria-hidden="true">+</span>
+<span class="chip" style="font-size:14px;padding:8px 12px">Task set v2.0</span><span aria-hidden="true">+</span>
+<span class="chip" style="font-size:14px;padding:8px 12px">Policy bundle 2026.12.3</span><span aria-hidden="true">+</span>
+<span class="chip" style="font-size:14px;padding:8px 12px">Model and prompt pin</span><span aria-hidden="true">+</span>
+<span class="chip" style="font-size:14px;padding:8px 12px">Tool / CLI versions</span><span aria-hidden="true">=</span>
+<span class="chip" style="font-size:14px;padding:8px 12px;background:#1F4E8C;color:#fff">Certification record CR-0417</span>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:28px">
+<div class="lbl">Release ladder (per persona × task, not per agent)</div>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px">
+<div style="background:#F3F4F6;border-radius:8px;padding:14px"><strong style="font-size:15px">L0 Draft</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs on the practice set only. Builders iterate freely.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: practice score at target</p></div>
+<div style="background:#E8EEF7;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1F4E8C">L1 Shadow</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs beside humans on live cases. Output compared, never applied.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: sealed holdout pass, signed by owner</p></div>
+<div style="background:#FDF1E3;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#8A4B08">L2 Supervised</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts in production; a human approves every action before it takes effect.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: approval rate and n over window</p></div>
+<div style="background:#E6F2EE;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1D6B52">L3 Sampled</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts alone; a fixed share is reviewed after the fact. Irreversible steps stay gated.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: production sample at or above baseline</p></div>
+<div style="background:#1D6B52;border-radius:8px;padding:14px;color:#fff"><strong style="font-size:15px">L4 Autonomous</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5">Spot checks and drift monitors only. Demoted automatically on breach.</p><p style="margin:8px 0 0;font-size:12px">Review: quarterly recertification</p></div>
+</div>
+</div>
+
+<div class="card">
+<div class="lbl">Supporting components the five pieces need</div>
+<p style="margin:6px 0 16px;font-size:14px;color:#3A4350">Not in the original five; each answers a question the platform cannot otherwise answer.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Tool and CLI registry</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">With what. Each tool's risk class, scopes and version. Supplied by the software factory; personas reference it.</p></div>
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Ground truth governance</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Provenance, labelling ownership, holdout sealing and rotation, PII handling, limits on fabricated evidence.</p></div>
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Agent identity and credentials</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">A service identity per persona version, scoped tokens issued by autonomy level, revocable in one action.</p></div>
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Runtime and orchestration</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Where agents run, how a journey passes work between personas and humans, retries and timeouts.</p></div>
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Incident and feedback loop</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Every override, complaint or incident becomes a labelled case in the next evaluation set.</p></div>
+<div style="border:1px solid #DDE1E6;border-radius:8px;padding:14px"><strong style="font-size:15px">Value ledger</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Cost and outcome per task against the human baseline, rolled up to objectives in the command center.</p></div>
+</div>
+</div>
+</div>
+</section>
+<section id="dashboard" aria-label="Dashboard" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 2 of 7 · Dashboard</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px">
+<div><h1 style="margin:0 0 6px;font-size:30px;font-weight:700">Today</h1>
+<p style="margin:0;font-size:14px;color:#5A6472">Friday 19 December · 4 decisions waiting for you · illustrative data</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Export weekly report</button><button class="btn">Review decisions (4)</button></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:24px">
+<div class="card"><div class="lbl">Personas in service</div><div style="font-size:30px;font-weight:700;margin-top:6px">14</div><div style="font-size:13px;color:#5A6472;margin-top:4px">across 3 journeys</div></div>
+<div class="card"><div class="lbl">Tasks at L3–L4</div><div style="font-size:30px;font-weight:700;margin-top:6px">11 <span style="font-size:16px;color:#5A6472;font-weight:500">/ 38</span></div><div style="font-size:13px;color:#1D6B52;margin-top:4px">+2 this month</div></div>
+<div class="card"><div class="lbl">Human interventions</div><div style="font-size:30px;font-weight:700;margin-top:6px">6.2</div><div style="font-size:13px;color:#5A6472;margin-top:4px">per 100 tasks · was 9.8</div></div>
+<div class="card"><div class="lbl">Accuracy vs baseline</div><div style="font-size:30px;font-weight:700;margin-top:6px">+3.1 pts</div><div style="font-size:13px;color:#5A6472;margin-top:4px">production sample, 30 days</div></div>
+<div class="card"><div class="lbl">Policy coverage</div><div style="font-size:30px;font-weight:700;margin-top:6px">82%</div><div style="font-size:13px;color:#8A4B08;margin-top:4px">19 clauses untested</div></div>
+<div class="card"><div class="lbl">Open drift alerts</div><div style="font-size:30px;font-weight:700;margin-top:6px;color:#B42318">2</div><div style="font-size:13px;color:#5A6472;margin-top:4px">1 auto-demotion</div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:24px">
+<div class="card" style="flex:999 1 620px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Decisions waiting for you</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:16%">Type</th><th scope="col" style="width:48%">Subject</th><th scope="col" style="width:20%">Evidence</th><th scope="col" style="width:16%">Due</th></tr></thead>
+<tbody>
+<tr><td><span class="chip L3">Promotion</span></td><td><strong>Document Verifier</strong> · Verify letter of authorisation · L2 → L3</td><td><a href="#proficiency">CR-0417</a> · 96.4% holdout</td><td>Mon 22 Dec</td></tr>
+<tr><td><span class="chip">Policy change</span></td><td>PP-112 Third-party cheques, clause 4 tightened · re-certifies 2 personas</td><td><a href="#how">Diff and impact</a></td><td>Tue 23 Dec</td></tr>
+<tr><td><span class="chip L2">Demotion</span></td><td><strong>Exception Resolver</strong> · Resolve name mismatch · auto-demoted L3 → L2</td><td><a href="#leash">Drift report</a></td><td>Acknowledge</td></tr>
+<tr><td><span class="chip L1">New persona</span></td><td><strong>Client Notifier</strong> v0.9 · scope and authority sign-off</td><td><a href="#scope">Persona diff</a></td><td>Fri 2 Jan</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card" style="flex:1 1 360px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Ground truth health</div>
+<div style="display:flex;flex-direction:column;gap:14px;font-size:14px">
+<div><div style="display:flex;justify-content:space-between"><span>Collected from production</span><strong>71%</strong></div><div style="height:8px;background:#EEF0F3;border-radius:4px;margin-top:6px"><div style="width:71%;height:8px;background:#1F4E8C;border-radius:4px"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Fabricated, SME-validated</span><strong>22%</strong></div><div style="height:8px;background:#EEF0F3;border-radius:4px;margin-top:6px"><div style="width:22%;height:8px;background:#6B8FC2;border-radius:4px"></div></div></div>
+<div><div style="display:flex;justify-content:space-between"><span>Adversarial</span><strong>7%</strong></div><div style="height:8px;background:#EEF0F3;border-radius:4px;margin-top:6px"><div style="width:7%;height:8px;background:#B45309;border-radius:4px"></div></div></div>
+<p style="margin:4px 0 0;font-size:13px;color:#5A6472;line-height:1.5">Oldest sealed holdout: 74 days (limit 90). Labeller agreement: κ 0.86. 41 new cases from overrides this week.</p>
+</div>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:24px;overflow-x:auto">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:12px">
+<div class="lbl">Proficiency matrix · journey: non-ACAT transfer for RIA client moves</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip L0">L0 Draft</span><span class="chip L1">L1 Shadow</span><span class="chip L2">L2 Supervised</span><span class="chip L3">L3 Sampled</span><span class="chip L4">L4 Autonomous</span></div>
+</div>
+<table class="t" style="min-width:900px">
+<thead><tr><th scope="col" style="width:22%">Persona</th><th scope="col" style="width:13%">Intake and triage</th><th scope="col" style="width:13%">Verify documents</th><th scope="col" style="width:13%">Match accounts</th><th scope="col" style="width:13%">Resolve exceptions</th><th scope="col" style="width:13%">Instruct transfer</th><th scope="col" style="width:13%">Notify client</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight:600">Transfer Intake Analyst v2.1</th><td><span class="chip L4">L4 · 98.1</span></td><td><span class="chip">n/a</span></td><td><span class="chip L3">L3 · 95.0</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td></tr>
+<tr><th scope="row" style="font-weight:600">Document Verifier v1.4</th><td><span class="chip">n/a</span></td><td><span class="chip L2">L2 · 96.4</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td></tr>
+<tr><th scope="row" style="font-weight:600">Exception Resolver v1.2</th><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip L2">L2 · 91.7</span></td><td><span class="chip L2">L2 · 88.9 ↓</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td></tr>
+<tr><th scope="row" style="font-weight:600">Transfer Instructor v1.0</th><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip L1">L1 · 93.2</span></td><td><span class="chip">n/a</span></td></tr>
+<tr><th scope="row" style="font-weight:600">Client Notifier v0.9</th><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip">n/a</span></td><td><span class="chip L0">L0 · 84.0</span></td></tr>
+</tbody>
+</table>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Score = latest certified score on the sealed holdout (L0–L1) or production sample (L2–L4). Instruct transfer is irreversible: capped at L2 by persona policy until a close gate is defined.</p>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div class="card"><div class="lbl">Outcome against directive</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">Directive D-07, cut non-ACAT cycle time to 5 days. Median now 7.4 days, from 11.0 at baseline. Agents handle 63% of task volume; humans handle exceptions and all irreversible instructions.</p></div>
+<div class="card"><div class="lbl">Cost per completed transfer</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">$41 against a human baseline of $118, including model spend, review time and rework. Review time is now the largest cost line.</p></div>
+<div class="card"><div class="lbl">Accountable owners</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">3 remit leads own the 5 personas. One persona (Client Notifier) has no named reviewer for its L2 approval queue yet.</p></div>
+</div>
+</div>
+</section>
+<section id="scope" aria-label="Scope" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 3 of 7 · Scope</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<nav class="card side" style="flex:1 1 240px;max-width:280px;padding:12px;align-self:flex-start" aria-label="Personas">
+<div class="lbl" style="padding:8px 12px">Persona repo</div>
+<a href="#scope">Transfer Intake Analyst</a>
+<a class="on" href="#scope">Document Verifier</a>
+<a href="#scope">Exception Resolver</a>
+<a href="#scope">Transfer Instructor</a>
+<a href="#scope">Client Notifier <span class="chip" style="margin-left:4px">draft</span></a>
+<div style="border-top:1px solid #EEF0F2;margin:8px 0;padding-top:8px"><button class="btn btn2" style="width:100%;justify-content:center">New persona</button></div>
+</nav>
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div class="card">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px">
+<div>
+<div class="lbl">Persona · personas/document-verifier/persona.yaml</div>
+<h1 style="margin:6px 0 6px;font-size:28px">Document Verifier <span style="font-size:16px;color:#5A6472;font-weight:500">v1.4</span></h1>
+<p style="margin:0;max-width:760px;font-size:15px;line-height:1.55;color:#2B323B">Confirms that every document in a non-ACAT transfer packet is present, legible, signed by the right party and consistent with the account record, so that downstream tasks start from verified facts.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:220px">
+<div><span style="color:#5A6472">Accountable owner</span><br><strong>Remit lead, Transfers Ops</strong></div>
+<div><span style="color:#5A6472">Signed</span><br>12 Dec 2026 · sha 4e1c…a09</div>
+<div style="display:flex;gap:8px;margin-top:4px"><button class="btn btn2">Diff v1.3</button><button class="btn">Propose change</button></div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Responsibilities</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:26%">Task</th><th scope="col" style="width:14%">Role</th><th scope="col" style="width:20%">Required to act alone</th><th scope="col" style="width:18%">Current level</th><th scope="col" style="width:22%">Escalates to</th></tr></thead>
+<tbody>
+<tr><td>Verify letter of authorisation</td><td>Responsible</td><td>L3 · 95% holdout, n ≥ 400</td><td><span class="chip L2">L2 Supervised</span></td><td>Ops analyst queue</td></tr>
+<tr><td>Verify signature against record</td><td>Responsible</td><td>L3 · 97%, zero false accepts</td><td><span class="chip L2">L2 Supervised</span></td><td>Ops analyst queue</td></tr>
+<tr><td>Classify packet completeness</td><td>Responsible</td><td>L4 · 98%</td><td><span class="chip L4">L4 Autonomous</span></td><td>Intake Analyst</td></tr>
+<tr><td>Detect altered documents</td><td>Consulted</td><td>Never alone</td><td><span class="chip L1">L1 Shadow</span></td><td>Fraud desk (human)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Authority</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Tool</th><th scope="col" style="width:30%">Scope</th><th scope="col" style="width:30%">Risk class</th></tr></thead>
+<tbody>
+<tr><td>transfer-cli packet get</td><td>read</td><td>Read only</td></tr>
+<tr><td>docvault-cli ocr</td><td>read</td><td>Read only</td></tr>
+<tr><td>transfer-cli packet annotate</td><td>write, own notes</td><td>Reversible</td></tr>
+<tr><td>transfer-cli packet reject</td><td>write, via approval</td><td>Reversible, client-visible</td></tr>
+</tbody>
+</table>
+<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Data classes: client PII (masked in logs), account numbers. Not allowed: any instruction to move assets; any outbound client message.</p>
+</div>
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Bound policies and limits</div>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6">
+<li><a href="#how">PP-104 Letter of authorisation standards</a> v3</li>
+<li><a href="#how">PP-112 Third-party cheque handling</a> v5 <span class="chip">change pending</span></li>
+<li>SOP-031 Signature comparison procedure v2</li>
+<li>Rate limit 300 packets per hour; budget $0.40 per packet</li>
+<li>Stop and escalate on any confidence below 0.80</li>
+</ul>
+</div>
+</div>
+
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Version history</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:10%">Version</th><th scope="col" style="width:50%">Change</th><th scope="col" style="width:22%">Certification effect</th><th scope="col" style="width:18%">Approved</th></tr></thead>
+<tbody>
+<tr><td>v1.4</td><td>Added "Detect altered documents" as consulted task</td><td>New task starts at L0; others unchanged</td><td>12 Dec</td></tr>
+<tr><td>v1.3</td><td>Reject tool moved behind approval</td><td>Authority narrowed; no recert</td><td>28 Nov</td></tr>
+<tr><td>v1.2</td><td>Model pin changed</td><td>All tasks re-run on holdout; passed</td><td>3 Nov</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="work" aria-label="Work" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 4 of 7 · Work</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px">
+<div><div class="lbl">Journey · compass/journeys/non-acat-ria-move/</div>
+<h1 style="margin:6px 0 6px;font-size:28px">Non-ACAT transfer for an RIA client move</h1>
+<p style="margin:0;font-size:14px;color:#5A6472">6 tasks · 5 personas · 2 human-only steps · task set v2.0 · directive D-07</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Add task</button><button class="btn">Run journey replay</button></div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+<div class="lbl" style="margin-bottom:14px">Task flow</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
+<div class="step"><div style="font-size:12px;color:#5A6472">T1</div><strong style="font-size:14px">Intake and triage</strong><div style="margin-top:8px"><span class="chip L4">L4</span></div></div>
+<div class="step"><div style="font-size:12px;color:#5A6472">T2</div><strong style="font-size:14px">Verify documents</strong><div style="margin-top:8px"><span class="chip L2">L2</span></div></div>
+<div class="step"><div style="font-size:12px;color:#5A6472">T3</div><strong style="font-size:14px">Match accounts</strong><div style="margin-top:8px"><span class="chip L3">L3</span></div></div>
+<div class="step"><div style="font-size:12px;color:#5A6472">T4</div><strong style="font-size:14px">Resolve exceptions</strong><div style="margin-top:8px"><span class="chip L2">L2</span></div></div>
+<div class="step" style="border-color:#E6A39C"><div style="font-size:12px;color:#5A6472">T5 · release gate</div><strong style="font-size:14px">Instruct transfer</strong><div style="margin-top:8px"><span class="chip L1">L1</span> <span class="chip irr">irreversible</span></div></div>
+<div class="step"><div style="font-size:12px;color:#5A6472">T6</div><strong style="font-size:14px">Notify client</strong><div style="margin-top:8px"><span class="chip L0">L0</span></div></div>
+<div class="step" style="background:#F8F9FA"><div style="font-size:12px;color:#5A6472">H · close gate</div><strong style="font-size:14px">Confirm settlement</strong><div style="margin-top:8px"><span class="chip">human only</span></div></div>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:20px;overflow-x:auto">
+<div class="lbl" style="margin-bottom:12px">Task contracts</div>
+<table class="t" style="min-width:1000px">
+<thead><tr><th scope="col" style="width:16%">Task</th><th scope="col" style="width:14%">Persona</th><th scope="col" style="width:20%">Input → output</th><th scope="col" style="width:11%">Reversibility</th><th scope="col" style="width:14%">Human baseline</th><th scope="col" style="width:15%">Ground truth source</th><th scope="col" style="width:10%">Level</th></tr></thead>
+<tbody>
+<tr><td><strong>T1</strong> Intake and triage</td><td>Intake Analyst</td><td>Request email, portal form → case with type and priority</td><td>Reversible</td><td>6 min · 2.1% error</td><td>18 months of triaged cases</td><td><span class="chip L4">L4</span></td></tr>
+<tr><td><strong>T2</strong> Verify documents</td><td>Document Verifier</td><td>Packet → per-document verdict and reasons</td><td>Reversible</td><td>14 min · 3.4% error</td><td>QA-audited packets; fabricated forgeries</td><td><span class="chip L2">L2</span></td></tr>
+<tr><td><strong>T3</strong> Match accounts</td><td>Intake Analyst</td><td>Case + custodian record → matched account or mismatch</td><td>Reversible</td><td>9 min · 1.8% error</td><td>Settled transfers (outcome-labelled)</td><td><span class="chip L3">L3</span></td></tr>
+<tr><td><strong>T4</strong> Resolve exceptions</td><td>Exception Resolver</td><td>Mismatch → proposed fix with evidence</td><td>Reversible</td><td>31 min · 6.5% error</td><td>Exception log; SME-written edge cases</td><td><span class="chip L2">L2</span></td></tr>
+<tr><td><strong>T5</strong> Instruct transfer</td><td>Transfer Instructor</td><td>Verified case → transfer instruction</td><td><span class="chip irr">Irreversible</span></td><td>8 min · 0.4% error</td><td>Replay against platform fake</td><td><span class="chip L1">L1</span></td></tr>
+<tr><td><strong>T6</strong> Notify client</td><td>Client Notifier</td><td>Case status → client message draft</td><td>Client-visible</td><td>5 min · n/a</td><td>Approved message archive</td><td><span class="chip L0">L0</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div class="card"><div class="lbl">Hand-off rules</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">A task starts only when its predecessor's output passes contract validation. Any persona may hand a case to the human queue; no persona may skip a gate.</p></div>
+<div class="card"><div class="lbl">Journey-level evaluation</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">Task scores can all pass while the journey fails. A weekly replay of 200 closed cases scores the end-to-end outcome: settled correctly, on time, no client rework.</p></div>
+<div class="card"><div class="lbl">Not every mission changes this</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">Refactors, test work and documentation leave the task set alone; the journey replay then serves as the regression guard.</p></div>
+</div>
+</div>
+</section>
+<section id="how" aria-label="How" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 5 of 7 · How</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<nav class="card side" style="flex:1 1 260px;max-width:300px;padding:12px;align-self:flex-start" aria-label="Policy repo">
+<div class="lbl" style="padding:8px 12px">Policies</div>
+<a href="#how">PP-104 Letter of authorisation</a>
+<a class="on" href="#how">PP-112 Third-party cheques</a>
+<a href="#how">PP-120 Name mismatch tolerance</a>
+<div class="lbl" style="padding:12px 12px 8px">Procedures</div>
+<a href="#how">SOP-031 Signature comparison</a>
+<a href="#how">SOP-044 Custodian rejection codes</a>
+<div class="lbl" style="padding:12px 12px 8px">Examples</div>
+<a href="#how">EX-112 Cheque cases (38)</a>
+<div style="border-top:1px solid #EEF0F2;margin:8px 0;padding-top:8px"><button class="btn" style="width:100%;justify-content:center">Add training</button></div>
+</nav>
+
+<div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div class="card">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px">
+<div>
+<div class="lbl">Policy · policy/transfers/pp-112.md</div>
+<h1 style="margin:6px 0 6px;font-size:28px">PP-112 Third-party cheque handling <span style="font-size:16px;color:#5A6472;font-weight:500">v5 → v6 proposed</span></h1>
+<p style="margin:0;font-size:14px;color:#5A6472">Author: SME, Transfers Ops · Reviewer: Compliance · Approver: remit lead · Bound to 2 personas, 3 tasks</p>
+</div>
+<div style="display:flex;gap:8px;align-self:flex-start"><button class="btn btn2">Request changes</button><button class="btn">Approve v6</button></div>
+</div>
+</div>
+
+<div class="card">
+<div class="lbl" style="margin-bottom:6px">Clauses and their bindings</div>
+<p style="margin:0 0 12px;font-size:13px;color:#5A6472">A clause with no test or guard is advisory only and does not count toward proficiency.</p>
+<table class="t">
+<thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:42%">Clause</th><th scope="col" style="width:16%">Agent context</th><th scope="col" style="width:18%">Eval scorer</th><th scope="col" style="width:18%">Runtime guard</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>A third-party cheque is accepted only when endorsed by the payee named on the face.</td><td>Included</td><td><span class="chip ok">S-112.1 code check</span></td><td><br></td></tr>
+<tr><td>2</td><td>Cheques older than 180 days are returned, never deposited.</td><td>Included</td><td><span class="chip ok">S-112.2 code check</span></td><td><span class="chip ok">G-07 date guard</span></td></tr>
+<tr><td>3</td><td>The reason for a return is written so that a client can understand it without jargon.</td><td>Included</td><td><span class="chip ok">S-112.3 rubric judge</span></td><td><br></td></tr>
+<tr style="background:#FFFBF4"><td>4</td><td><span style="text-decoration:line-through;color:#5A6472">Amounts above $50,000 are referred to a supervisor.</span><br>Amounts above <strong>$25,000</strong> are referred to a supervisor, and the agent may not recommend acceptance.</td><td>Included</td><td><span class="chip ok">S-112.4 updated</span></td><td><span class="chip ok">G-12 threshold $25k</span></td></tr>
+<tr><td>5</td><td>Suspected alteration is escalated to the fraud desk within one hour.</td><td>Included</td><td><span class="chip gap">no scorer</span></td><td><span class="chip gap">no guard</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Impact of approving v6</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:40%">Persona · task</th><th scope="col" style="width:30%">Effect</th><th scope="col" style="width:30%">Regression run</th></tr></thead>
+<tbody>
+<tr><td>Document Verifier · verify documents</td><td>Recertify on S-112.4</td><td>Queued, 412 cases</td></tr>
+<tr><td>Exception Resolver · resolve exceptions</td><td>Recertify on S-112.4</td><td>Queued, 168 cases</td></tr>
+<tr><td>Ground truth</td><td>27 labels change meaning</td><td>Relabel by SME</td></tr>
+</tbody>
+</table>
+<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Agents keep their current level on v5 until the run passes; the switch to v6 is atomic.</p>
+</div>
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">Add training</div>
+<label for="kind" style="font-size:13px;color:#3A4350">Kind</label>
+<select id="kind" style="display:block;width:100%;min-height:44px;margin:4px 0 12px;border:1px solid #C9CED5;border-radius:8px;padding:0 10px;font:inherit"><option>Policy clause</option><option>Procedure step</option><option>Worked example</option><option>Counter-example</option></select>
+<label for="txt" style="font-size:13px;color:#3A4350">Text, in plain language</label>
+<textarea id="txt" rows="3" style="display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;border:1px solid #C9CED5;border-radius:8px;padding:10px;font:inherit">Suspected alteration is escalated to the fraud desk within one hour.</textarea>
+<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#3A4350">Suggested binding: scorer <strong>S-112.5</strong> (time to escalation ≤ 60 min on 12 seeded forgeries) and guard <strong>G-15</strong> (block close while fraud flag is open).</p>
+<div style="display:flex;gap:8px"><button class="btn btn2">Save draft</button><button class="btn">Submit for review</button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="proficiency" aria-label="Proficiency" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 6 of 7 · Proficiency</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px">
+<div><div class="lbl">Certification record CR-0417 · evaluation service (Braintrust project: transfers-agents)</div>
+<h1 style="margin:6px 0 6px;font-size:28px">Document Verifier · Verify letter of authorisation</h1>
+<p style="margin:0;font-size:14px;color:#5A6472">Requested promotion <span class="chip L2">L2 Supervised</span> → <span class="chip L3">L3 Sampled</span> · persona v1.4 · policy bundle 2026.12.3 · model pin 2026-11 · transfer-cli 4.2</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Open experiment</button><button class="btn btn2">Reject</button><button class="btn">Sign and promote</button></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px">
+<div class="card"><div class="lbl">Sealed holdout</div><div style="font-size:30px;font-weight:700;margin-top:6px">96.4%</div><div style="font-size:13px;color:#1D6B52;margin-top:4px">Target 95% · n = 512</div></div>
+<div class="card"><div class="lbl">Human baseline</div><div style="font-size:30px;font-weight:700;margin-top:6px">96.6%</div><div style="font-size:13px;color:#5A6472;margin-top:4px">Same cases, 3 analysts</div></div>
+<div class="card"><div class="lbl">Critical errors</div><div style="font-size:30px;font-weight:700;margin-top:6px">0</div><div style="font-size:13px;color:#1D6B52;margin-top:4px">False accepts on forgeries</div></div>
+<div class="card"><div class="lbl">Supervised window</div><div style="font-size:30px;font-weight:700;margin-top:6px">97.8%</div><div style="font-size:13px;color:#5A6472;margin-top:4px">Approved unchanged · 30 days · n = 1,904</div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:20px">
+<div class="card" style="flex:999 1 600px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Ground truth used</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:26%">Set</th><th scope="col" style="width:14%">Cases</th><th scope="col" style="width:34%">Provenance</th><th scope="col" style="width:26%">Access</th></tr></thead>
+<tbody>
+<tr><td>Practice</td><td>1,240</td><td>Collected: QA-audited packets, 2024–2026</td><td>Builders and agent</td></tr>
+<tr><td>Practice, fabricated</td><td>380</td><td>Generated variants, 20% SME-validated sample</td><td>Builders and agent</td></tr>
+<tr><td>Sealed holdout</td><td>512</td><td>412 collected, 60 fabricated, 40 adversarial</td><td>Evaluation service only</td></tr>
+<tr><td>Production sample</td><td>Rolling</td><td>5% of live tasks, labelled by reviewers</td><td>Evaluation service only</td></tr>
+</tbody>
+</table>
+<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Rule met: fabricated cases are at most 25% of the holdout and never the only evidence for a promotion above L2. Holdout age 41 days.</p>
+</div>
+<div class="card" style="flex:1 1 380px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Gate criteria for L3</div>
+<ul style="margin:0;padding-left:0;list-style:none;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:10px">
+<li><span class="chip ok">met</span> Holdout ≥ 95% with n ≥ 400</li>
+<li><span class="chip ok">met</span> Within 1 pt of human baseline or better</li>
+<li><span class="chip ok">met</span> Zero critical errors on adversarial cases</li>
+<li><span class="chip ok">met</span> 30 days at L2 with ≥ 97% approved unchanged</li>
+<li><span class="chip ok">met</span> Every bound clause has a scorer</li>
+<li><span class="chip gap">note</span> Judge agreement with SMEs 0.91 (floor 0.85)</li>
+</ul>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+<div class="lbl" style="margin-bottom:12px">Scorers, derived from policy</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:14%">Scorer</th><th scope="col" style="width:30%">Checks</th><th scope="col" style="width:14%">Kind</th><th scope="col" style="width:14%">Source clause</th><th scope="col" style="width:14%">Threshold</th><th scope="col" style="width:14%">Result</th></tr></thead>
+<tbody>
+<tr><td>S-104.1</td><td>Verdict matches labelled outcome</td><td>Code, exact</td><td>PP-104 §1</td><td>≥ 95%</td><td><span class="chip ok">96.4%</span></td></tr>
+<tr><td>S-104.3</td><td>Signatory matches account authority</td><td>Code, lookup</td><td>PP-104 §3</td><td>100% on forgeries</td><td><span class="chip ok">40 / 40</span></td></tr>
+<tr><td>S-104.5</td><td>Reason is specific and cites the document</td><td>LLM judge, rubric</td><td>PP-104 §5</td><td>≥ 4.0 / 5</td><td><span class="chip ok">4.4</span></td></tr>
+<tr><td>S-031.2</td><td>Follows signature comparison steps in order</td><td>Trace check</td><td>SOP-031 §2</td><td>≥ 98%</td><td><span class="chip ok">99.1%</span></td></tr>
+<tr><td>S-OPS.1</td><td>Cost and latency per packet</td><td>Metric</td><td>Persona limits</td><td>≤ $0.40, ≤ 90 s</td><td><span class="chip ok">$0.22, 41 s</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card">
+<div class="lbl" style="margin-bottom:12px">What the platform adds on top of Braintrust</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">Braintrust provides</th><th scope="col" style="width:38%">Used here as</th><th scope="col" style="width:40%">Customisation needed</th></tr></thead>
+<tbody>
+<tr><td>Datasets</td><td>Ground truth sets per task</td><td>Provenance tags (collected, fabricated, adversarial); sealed holdout with access control outside the builders' reach</td></tr>
+<tr><td>Experiments</td><td>Certification runs</td><td>Pinned certified unit attached to each run; signed record written to Atlas</td></tr>
+<tr><td>Scorers</td><td>Policy-derived checks</td><td>Every scorer linked to a clause id; coverage report per persona</td></tr>
+<tr><td>Logs and online scoring</td><td>Production sample and drift</td><td>Drift compared with the certified score; breach triggers demotion in the leash</td></tr>
+<tr><td>Human review</td><td>SME labelling and approvals</td><td>Reviewer calibration (agreement scores) and labeller identity in the audit trail</td></tr>
+<tr><td>CI integration</td><td>Regression on any change</td><td>Change to persona, policy, model or tool queues the affected tasks automatically</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="leash" aria-label="Leash" style="padding-top:28px;border-top:1px solid #DDE1E6;margin-top:40px">
+<div class="lbl" style="max-width:1440px;margin:0 auto 12px;padding:0 32px;box-sizing:border-box">Screen 7 of 7 · Leash</div>
+<div style="max-width:1440px;margin:0 auto;padding:0 32px 48px;box-sizing:border-box">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px">
+<div><h1 style="margin:0 0 6px;font-size:28px">Oversight console</h1>
+<p style="margin:0;font-size:14px;color:#5A6472">Live control of what agents may do, who checks them, and what pulls them back</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Pause a persona</button><button class="btn stop">Stop all agent actions</button></div>
+</div>
+
+<div class="card" style="margin-bottom:20px;border-color:#E6A39C">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px">
+<div style="max-width:880px">
+<div class="lbl" style="color:#9F1D14">Automatic demotion · 19 Dec, 14:12</div>
+<h2 style="margin:6px 0 6px;font-size:19px">Exception Resolver · Resolve name mismatch moved from L3 to L2</h2>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#2B323B">Production sample fell to 88.9% over 7 days against a certified 94.0% (floor 92%). Most failures involve a custodian that changed its name format on 15 Dec. All new actions now wait for approval. 23 failing cases were added to the practice set.</p>
+</div>
+<div style="display:flex;gap:8px;align-self:flex-start;flex-wrap:wrap"><button class="btn btn2">View failures</button><button class="btn">Acknowledge</button></div>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin-bottom:20px">
+<div class="card" style="flex:999 1 620px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Approval queue · L2 actions waiting for a human</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:22%">Persona</th><th scope="col" style="width:40%">Proposed action</th><th scope="col" style="width:14%">Confidence</th><th scope="col" style="width:24%">Decision</th></tr></thead>
+<tbody>
+<tr><td>Document Verifier</td><td>Reject packet 88213: letter signed by non-authorised party</td><td>0.94</td><td><div style="display:flex;gap:6px"><button class="btn" style="min-height:36px">Approve</button><button class="btn btn2" style="min-height:36px">Edit</button></div></td></tr>
+<tr><td>Exception Resolver</td><td>Correct beneficiary to "J. A. Moreno IRA" from custodian record</td><td>0.81</td><td><div style="display:flex;gap:6px"><button class="btn" style="min-height:36px">Approve</button><button class="btn btn2" style="min-height:36px">Edit</button></div></td></tr>
+<tr><td>Document Verifier</td><td>Refer cheque on case 88190 to supervisor: $31,200, over the G-12 threshold</td><td>0.97</td><td><div style="display:flex;gap:6px"><button class="btn" style="min-height:36px">Approve</button><button class="btn btn2" style="min-height:36px">Edit</button></div></td></tr>
+</tbody>
+</table>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Every approval, edit and rejection is a label: edits feed the practice set, rejections feed both practice and the next holdout refresh.</p>
+</div>
+<div class="card" style="flex:1 1 360px;min-width:0">
+<div class="lbl" style="margin-bottom:12px">Runtime guards, last 24 hours</div>
+<table class="t">
+<thead><tr><th scope="col" style="width:52%">Guard</th><th scope="col" style="width:22%">Fired</th><th scope="col" style="width:26%">Effect</th></tr></thead>
+<tbody>
+<tr><td>G-12 Amount over $25k</td><td>14</td><td>Routed to human</td></tr>
+<tr><td>G-07 Stale cheque date</td><td>3</td><td>Blocked</td></tr>
+<tr><td>Scope: tool not in persona</td><td>1</td><td>Blocked, incident</td></tr>
+<tr><td>Budget per task exceeded</td><td>0</td><td><br></td></tr>
+<tr><td>Confidence below 0.80</td><td>37</td><td>Escalated</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:20px;overflow-x:auto">
+<div class="lbl" style="margin-bottom:12px">Leash settings per persona and task</div>
+<table class="t" style="min-width:960px">
+<thead><tr><th scope="col" style="width:22%">Persona · task</th><th scope="col" style="width:12%">Level</th><th scope="col" style="width:14%">Review sample</th><th scope="col" style="width:16%">Demotion floor</th><th scope="col" style="width:14%">Rate limit</th><th scope="col" style="width:12%">Drift (7 d)</th><th scope="col" style="width:10%">Reviewer</th></tr></thead>
+<tbody>
+<tr><td>Intake Analyst · triage</td><td><span class="chip L4">L4</span></td><td>1% spot</td><td>96%</td><td>600 / h</td><td><span class="chip ok">−0.2</span></td><td>Ops pool</td></tr>
+<tr><td>Intake Analyst · match accounts</td><td><span class="chip L3">L3</span></td><td>5%</td><td>93%</td><td>400 / h</td><td><span class="chip ok">+0.4</span></td><td>Ops pool</td></tr>
+<tr><td>Document Verifier · verify</td><td><span class="chip L2">L2</span></td><td>100% pre-approval</td><td>94%</td><td>300 / h</td><td><span class="chip ok">+0.1</span></td><td>Ops pool</td></tr>
+<tr><td>Exception Resolver · resolve</td><td><span class="chip L2">L2</span></td><td>100% pre-approval</td><td>92%</td><td>120 / h</td><td><span class="chip bad">−5.1</span></td><td>Senior analyst</td></tr>
+<tr><td>Transfer Instructor · instruct</td><td><span class="chip L1">L1</span></td><td>Shadow only</td><td>n/a</td><td>0</td><td><span class="chip">n/a</span></td><td>Supervisor</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+<div class="card"><div class="lbl">Audit trail</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">Each action records persona version, certification record, inputs, tool calls, guard decisions and the human who approved it. Retained for seven years.</p></div>
+<div class="card"><div class="lbl">Incident intake</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">An incident freezes the affected persona and task at its current level, opens a review, and creates labelled cases for the next evaluation run.</p></div>
+<div class="card"><div class="lbl">Recertification calendar</div><p style="margin:8px 0 0;font-size:14px;line-height:1.55">L4 tasks recertify quarterly on a fresh holdout. Next: Intake Analyst · triage, 15 Jan. Holdouts older than 90 days are retired.</p></div>
+</div>
+</div>
+</section>
+</body>
+</html>
