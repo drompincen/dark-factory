@@ -27,6 +27,7 @@ Read [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md) first. It defines th
 | `INDEX.md` | Index for expert review, simulation results and known failures | Reference |
 | `index.html`, `executive-animation.html`, `autonomous-delivery.html` | Concept pages for the site | Published |
 | `agent-factory.html`, `agent-factory/DESIGN.md` | Agent factory mockups and design note: persona, journeys and tasks, policy, proficiency, leash | Proposed |
+| `.claude/skills/whiteboard-html-explainer/SKILL.md` | Whiteboard-style animated HTML explainer skill (adapted from Lemo-Opuscar) | Current |
 | Branch `add-proof-driven-delivery-system` | v0.3.1 operating detail. It is unmerged and predates the owner's premises | Reference only |
 
 ## Settled premises you must not contradict
