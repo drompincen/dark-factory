@@ -65,7 +65,7 @@ html{scroll-behavior:smooth}
 <div class="lbl">3 · How</div>
 <h2 style="margin:6px 0 4px;font-size:19px">Policy and procedures</h2>
 <p style="margin:0;font-size:14px;color:#3A4350;line-height:1.5">The training humans contribute.</p>
-<ul class="ul"><li>Policies: must, must not, thresholds</li><li>Procedures: step-by-step SOPs</li><li>Worked examples and counter-examples</li><li>Every clause bound to a test or a guard</li><li>Change triggers re-certification</li></ul>
+<ul class="ul"><li>Policies: must, must not, thresholds</li><li>Procedures: step-by-step SOPs</li><li>Worked examples and counter-examples</li><li>Mandatory clauses linked to required tests and live controls</li><li>Change triggers re-certification</li></ul>
 <p style="margin:12px 0 0;font-size:13px;color:#5A6472">Authored by SMEs · approved by owner</p>
 </div>
 <div class="card" style="border-top:4px solid #1F4E8C">
@@ -100,11 +100,11 @@ html{scroll-behavior:smooth}
 <div class="card" style="margin-bottom:28px">
 <div class="lbl">Release ladder (per persona × task, not per agent)</div>
 <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px">
-<div style="background:#F3F4F6;border-radius:8px;padding:14px"><strong style="font-size:15px">L0 Draft</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs on the practice set only. Builders iterate freely.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: practice score at target</p></div>
-<div style="background:#E8EEF7;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1F4E8C">L1 Shadow</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs beside humans on live cases. Output compared, never applied.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: sealed holdout pass, signed by owner</p></div>
-<div style="background:#FDF1E3;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#8A4B08">L2 Supervised</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts in production; a human approves every action before it takes effect.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: approval rate and n over window</p></div>
-<div style="background:#E6F2EE;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1D6B52">L3 Sampled</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts alone; a fixed share is reviewed after the fact. Irreversible steps stay gated.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Exit: production sample at or above baseline</p></div>
-<div style="background:#1D6B52;border-radius:8px;padding:14px;color:#fff"><strong style="font-size:15px">L4 Autonomous</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5">Spot checks and drift monitors only. Demoted automatically on breach.</p><p style="margin:8px 0 0;font-size:12px">Review: quarterly recertification</p></div>
+<div style="background:#F3F4F6;border-radius:8px;padding:14px"><strong style="font-size:15px">L0 Draft</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs on the practice set only. Builders iterate freely.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Entry: registered task and draft scope</p></div>
+<div style="background:#E8EEF7;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1F4E8C">L1 Shadow</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Runs beside humans on live cases. Output compared, never applied.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Entry: practice pass and shadow isolation</p></div>
+<div style="background:#FDF1E3;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#8A4B08">L2 Supervised</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts in production; a human approves every action before it takes effect.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Entry: sealed holdout pass and verified approval path</p></div>
+<div style="background:#E6F2EE;border-radius:8px;padding:14px"><strong style="font-size:15px;color:#1D6B52">L3 Sampled</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Acts alone; a fixed share is reviewed after the fact. Irreversible steps stay gated.</p><p style="margin:8px 0 0;font-size:12px;color:#5A6472">Entry: independently labelled L2 evidence meets task gates</p></div>
+<div style="background:#1D6B52;border-radius:8px;padding:14px;color:#fff"><strong style="font-size:15px">L4 Autonomous</strong><p style="margin:6px 0 0;font-size:13px;line-height:1.5">Spot checks, drift monitors and permanent human gates.</p><p style="margin:8px 0 0;font-size:12px">Entry: L3 outcomes and journey replay pass; periodic recertification</p></div>
 </div>
 </div>
 
@@ -137,7 +137,7 @@ html{scroll-behavior:smooth}
 <div class="card"><div class="lbl">Tasks at L3–L4</div><div style="font-size:30px;font-weight:700;margin-top:6px">11 <span style="font-size:16px;color:#5A6472;font-weight:500">/ 38</span></div><div style="font-size:13px;color:#1D6B52;margin-top:4px">+2 this month</div></div>
 <div class="card"><div class="lbl">Human interventions</div><div style="font-size:30px;font-weight:700;margin-top:6px">6.2</div><div style="font-size:13px;color:#5A6472;margin-top:4px">per 100 tasks · was 9.8</div></div>
 <div class="card"><div class="lbl">Accuracy vs baseline</div><div style="font-size:30px;font-weight:700;margin-top:6px">+3.1 pts</div><div style="font-size:13px;color:#5A6472;margin-top:4px">production sample, 30 days</div></div>
-<div class="card"><div class="lbl">Policy coverage</div><div style="font-size:30px;font-weight:700;margin-top:6px">82%</div><div style="font-size:13px;color:#8A4B08;margin-top:4px">19 clauses untested</div></div>
+<div class="card"><div class="lbl">Mandatory policy controls</div><div style="font-size:22px;font-weight:700;margin-top:6px">82% tested</div><div style="font-size:13px;color:#8A4B08;margin-top:4px">76% enforced · 1 critical gap</div></div>
 <div class="card"><div class="lbl">Open drift alerts</div><div style="font-size:30px;font-weight:700;margin-top:6px;color:#B42318">2</div><div style="font-size:13px;color:#5A6472;margin-top:4px">1 auto-demotion</div></div>
 </div>
 
@@ -353,7 +353,7 @@ html{scroll-behavior:smooth}
 
 <div class="card">
 <div class="lbl" style="margin-bottom:6px">Clauses and their bindings</div>
-<p style="margin:0 0 12px;font-size:13px;color:#5A6472">A clause with no test or guard is advisory only and does not count toward proficiency.</p>
+<p style="margin:0 0 12px;font-size:13px;color:#5A6472">Missing required controls block promotion. Only a policy author can classify a clause as advisory.</p>
 <table class="t">
 <thead><tr><th scope="col" style="width:6%">#</th><th scope="col" style="width:42%">Clause</th><th scope="col" style="width:16%">Agent context</th><th scope="col" style="width:18%">Eval scorer</th><th scope="col" style="width:18%">Runtime guard</th></tr></thead>
 <tbody>
@@ -361,7 +361,7 @@ html{scroll-behavior:smooth}
 <tr><td>2</td><td>Cheques older than 180 days are returned, never deposited.</td><td>Included</td><td><span class="chip ok">S-112.2 code check</span></td><td><span class="chip ok">G-07 date guard</span></td></tr>
 <tr><td>3</td><td>The reason for a return is written so that a client can understand it without jargon.</td><td>Included</td><td><span class="chip ok">S-112.3 rubric judge</span></td><td><br></td></tr>
 <tr style="background:#FFFBF4"><td>4</td><td><span style="text-decoration:line-through;color:#5A6472">Amounts above $50,000 are referred to a supervisor.</span><br>Amounts above <strong>$25,000</strong> are referred to a supervisor, and the agent may not recommend acceptance.</td><td>Included</td><td><span class="chip ok">S-112.4 updated</span></td><td><span class="chip ok">G-12 threshold $25k</span></td></tr>
-<tr><td>5</td><td>Suspected alteration is escalated to the fraud desk within one hour.</td><td>Included</td><td><span class="chip gap">no scorer</span></td><td><span class="chip gap">no guard</span></td></tr>
+<tr><td>5</td><td>Suspected alteration is escalated to the fraud desk within one hour. <span class="chip gap">Mandatory · promotion blocked</span></td><td>Included</td><td><span class="chip gap">no scorer</span></td><td><span class="chip gap">no guard</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -401,7 +401,7 @@ html{scroll-behavior:smooth}
 <div><div class="lbl">Certification record CR-0417 · evaluation service (Braintrust project: transfers-agents)</div>
 <h1 style="margin:6px 0 6px;font-size:28px">Document Verifier · Verify letter of authorisation</h1>
 <p style="margin:0;font-size:14px;color:#5A6472">Requested promotion <span class="chip L2">L2 Supervised</span> → <span class="chip L3">L3 Sampled</span> · persona v1.4 · policy bundle 2026.12.3 · model pin 2026-11 · transfer-cli 4.2</p></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Open experiment</button><button class="btn btn2">Reject</button><button class="btn">Sign and promote</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn2">Open experiment</button><button class="btn btn2">Reject</button><span class="chip gap">Evidence incomplete</span><button class="btn" disabled>Sign release</button></div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px">
@@ -429,10 +429,10 @@ html{scroll-behavior:smooth}
 <div class="lbl" style="margin-bottom:12px">Gate criteria for L3</div>
 <ul style="margin:0;padding-left:0;list-style:none;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:10px">
 <li><span class="chip ok">met</span> Holdout ≥ 95% with n ≥ 400</li>
-<li><span class="chip ok">met</span> Within 1 pt of human baseline or better</li>
+<li><span class="chip gap">pending</span> Independently labelled pre-edit L2 proposals meet the agreed baseline margin and critical-error gate</li>
 <li><span class="chip ok">met</span> Zero critical errors on adversarial cases</li>
-<li><span class="chip ok">met</span> 30 days at L2 with ≥ 97% approved unchanged</li>
-<li><span class="chip ok">met</span> Every bound clause has a scorer</li>
+<li><span class="chip">signal</span> 97.8% approved unchanged; not a correctness label</li>
+<li><span class="chip gap">pending</span> Verify required controls and applicable journey replay</li>
 <li><span class="chip gap">note</span> Judge agreement with SMEs 0.91 (floor 0.85)</li>
 </ul>
 </div>
@@ -483,7 +483,7 @@ html{scroll-behavior:smooth}
 <div style="max-width:880px">
 <div class="lbl" style="color:#9F1D14">Automatic demotion · 19 Dec, 14:12</div>
 <h2 style="margin:6px 0 6px;font-size:19px">Exception Resolver · Resolve name mismatch moved from L3 to L2</h2>
-<p style="margin:0;font-size:14px;line-height:1.55;color:#2B323B">Production sample fell to 88.9% over 7 days against a certified 94.0% (floor 92%). Most failures involve a custodian that changed its name format on 15 Dec. All new actions now wait for approval. 23 failing cases were added to the practice set.</p>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#2B323B">Production sample fell to 88.9% over 7 days against a certified 94.0% (floor 92%). Most failures involve a custodian that changed its name format on 15 Dec. Affected actions, including queued work, are checked against the new level before execution. A critical breach pauses execution rather than dropping only one level. 23 failing cases were added to the practice set.</p>
 </div>
 <div style="display:flex;gap:8px;align-self:flex-start;flex-wrap:wrap"><button class="btn btn2">View failures</button><button class="btn">Acknowledge</button></div>
 </div>
@@ -500,7 +500,7 @@ html{scroll-behavior:smooth}
 <tr><td>Document Verifier</td><td>Refer cheque on case 88190 to supervisor: $31,200, over the G-12 threshold</td><td>0.97</td><td><div style="display:flex;gap:6px"><button class="btn" style="min-height:36px">Approve</button><button class="btn btn2" style="min-height:36px">Edit</button></div></td></tr>
 </tbody>
 </table>
-<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Every approval, edit and rejection is a label: edits feed the practice set, rejections feed both practice and the next holdout refresh.</p>
+<p style="margin:12px 0 0;font-size:13px;color:#5A6472">Approval, edit and rejection are feedback until independently adjudicated. Recheck the active policy, case revision and approval before execution. If any is stale, return the action for review.</p>
 </div>
 <div class="card" style="flex:1 1 360px;min-width:0">
 <div class="lbl" style="margin-bottom:12px">Runtime guards, last 24 hours</div>
