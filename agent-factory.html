@@ -147,7 +147,7 @@ html{scroll-behavior:smooth}
 <table class="t">
 <thead><tr><th scope="col" style="width:16%">Type</th><th scope="col" style="width:48%">Subject</th><th scope="col" style="width:20%">Evidence</th><th scope="col" style="width:16%">Due</th></tr></thead>
 <tbody>
-<tr><td><span class="chip L3">Promotion</span></td><td><strong>Document Verifier</strong> · Verify letter of authorisation · L2 → L3</td><td><a href="#proficiency">CR-0417</a> · 96.4% holdout</td><td>Mon 22 Dec</td></tr>
+<tr><td><span class="chip L3">Promotion</span></td><td><strong>Document Verifier</strong> · Verify letter of authorisation · L2 → L3 · <span class="chip gap">evidence incomplete</span></td><td><a href="#proficiency">CR-0417</a> · independent L2 labels pending</td><td>Blocked</td></tr>
 <tr><td><span class="chip">Policy change</span></td><td>PP-112 Third-party cheques, clause 4 tightened · re-certifies 2 personas</td><td><a href="#how">Diff and impact</a></td><td>Tue 23 Dec</td></tr>
 <tr><td><span class="chip L2">Demotion</span></td><td><strong>Exception Resolver</strong> · Resolve name mismatch · auto-demoted L3 → L2</td><td><a href="#leash">Drift report</a></td><td>Acknowledge</td></tr>
 <tr><td><span class="chip L1">New persona</span></td><td><strong>Client Notifier</strong> v0.9 · scope and authority sign-off</td><td><a href="#scope">Persona diff</a></td><td>Fri 2 Jan</td></tr>
@@ -377,7 +377,7 @@ html{scroll-behavior:smooth}
 <tr><td>Ground truth</td><td>27 labels change meaning</td><td>Relabel by SME</td></tr>
 </tbody>
 </table>
-<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Agents keep their current level on v5 until the run passes; the switch to v6 is atomic.</p>
+<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">From the effective time of v6, actions over $25,000 that cannot comply under the active bundle are suspended and routed to a supervisor. Other actions continue on v5 only while its certificate and authority remain valid; the switch to v6 is atomic.</p>
 </div>
 <div class="card">
 <div class="lbl" style="margin-bottom:12px">Add training</div>
@@ -420,7 +420,7 @@ html{scroll-behavior:smooth}
 <tr><td>Practice</td><td>1,240</td><td>Collected: QA-audited packets, 2024–2026</td><td>Builders and agent</td></tr>
 <tr><td>Practice, fabricated</td><td>380</td><td>Generated variants, 20% SME-validated sample</td><td>Builders and agent</td></tr>
 <tr><td>Sealed holdout</td><td>512</td><td>412 collected, 60 fabricated, 40 adversarial</td><td>Evaluation service only</td></tr>
-<tr><td>Production sample</td><td>Rolling</td><td>5% of live tasks, labelled by reviewers</td><td>Evaluation service only</td></tr>
+<tr><td>Production sample</td><td>Rolling</td><td>5% of live tasks, independently adjudicated</td><td>Evaluation service only</td></tr>
 </tbody>
 </table>
 <p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:#3A4350">Rule met: fabricated cases are at most 25% of the holdout and never the only evidence for a promotion above L2. Holdout age 41 days.</p>

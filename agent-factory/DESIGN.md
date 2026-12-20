@@ -28,7 +28,7 @@ The link that makes the system controllable is the policy clause. Each clause th
 - *Fabricated*: generated cases for rare events, edge conditions and policy changes that history does not yet contain. They are useful but carry the risk of self-confirmation when the same model family generates the case, performs the task and judges it. Rules: an SME validates a sample of every fabricated batch; fabricated cases are capped at a share of the holdout (25% in the mockup); and fabricated evidence alone can never support a promotion above L2.
 - *Adversarial*: forgeries, prompt injection in documents, contradictory records. These carry zero-tolerance scorers.
 
-**Three sets.** A practice set is open to builders and the agent. A sealed holdout is visible only to the evaluation service and is rotated before it ages out (90 days in the mockup). A production sample is drawn from live work once the agent acts, and reviewers label it.
+**Three sets.** A practice set is open to builders and the agent. A sealed holdout is visible only to the evaluation service and is rotated before it ages out (90 days in the mockup). A production sample is drawn from live work once the agent acts and is labelled by independent adjudication, not by the approvers who handled the case.
 
 **Scorers derived from policy.** Code checks for exact contract outcomes, lookups for facts, rubric-based LLM judges for qualities such as clarity, trace checks for procedure order, and metrics for cost and latency. Every scorer carries the id of the clause it tests. LLM judges are themselves calibrated against SME labels, and the agreement score is a gate criterion.
 
