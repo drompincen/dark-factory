@@ -4,269 +4,433 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The agent factory: a whiteboard explainer</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <style>
-:root{--ink:#22262B;--blue:#1F4E8C;--red:#B42318;--board:#FCFCFA}
 *{box-sizing:border-box}
-body{margin:0;background:#E9EBEE;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
-main{max-width:1200px;margin:0 auto;padding:20px 16px 32px}
+body{margin:0;background:#E6E8EB;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#23262c}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 32px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
 header h1{margin:0;font-size:18px;font-weight:600}
-header a{color:var(--blue);font-size:14px}
-.board{position:relative;background:var(--board);border:10px solid #C9CDD3;border-radius:6px;box-shadow:0 2px 0 #B5BAC1;aspect-ratio:16/9;overflow:hidden}
-.board svg{position:absolute;inset:0;width:100%;height:100%}
-.scene{display:none}
-.scene.on{display:inline}
-.ink{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.ink.b{stroke:var(--blue)}.ink.r{stroke:var(--red)}.ink.thin{stroke-width:2}.ink.dash{stroke-dasharray:8 8}
-.w{font-family:Kalam,"Comic Sans MS",cursive;fill:var(--ink);font-size:26px}
-.w.b{fill:var(--blue)}.w.r{fill:var(--red)}.w.s{font-size:20px}.w.l{font-size:44px;font-weight:700}.w.m{font-size:32px;font-weight:700}
-.cap{min-height:72px;margin:16px 4px 8px;font-size:17px;line-height:1.55;max-width:900px}
+header a{color:#2a5cb3;font-size:14px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#d9dcdf;border-radius:4px;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.cap{min-height:78px;margin:14px 4px 10px;font-size:17px;line-height:1.55;max-width:960px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.bar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-.bar button.p{background:var(--blue);color:#fff}
-.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.dots button{min-width:28px;min-height:28px;padding:0;border-radius:50%;border:1px solid #9AA1AA;background:#fff;color:#3A4350;font-size:12px}
-.dots button[aria-current="step"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.count{font-size:14px;color:#4A5361}
+.bar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid #2a5cb3;background:#fff;color:#2a5cb3;font:600 14px system-ui,sans-serif;cursor:pointer}
+.bar button.p{background:#2a5cb3;color:#fff}
+.scrub{flex:1 1 260px;display:flex;align-items:center;gap:10px;min-width:220px}
+.scrub input{flex:1;min-height:44px;accent-color:#2a5cb3}
+.time{font-size:13px;color:#4a5361;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chapters button{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid #9aa1aa;background:#fff;color:#23262c;font:500 13px system-ui,sans-serif;cursor:pointer}
+.chapters button[aria-current="step"]{background:#23262c;color:#fff;border-color:#23262c}
+.note{font-size:13px;color:#4a5361;margin-top:14px}
 </style>
 </head>
 <body>
 <main>
 <header><h1>The agent factory: how an agent earns its release</h1><a href="agent-factory.html">Platform mockups</a></header>
-<div class="board" role="img" aria-label="Whiteboard drawing for the current scene; the caption below describes it">
-<svg viewBox="0 0 1200 675" aria-hidden="true">
-<defs>
-<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
-<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#22262B" stroke-width="2"/></marker>
-</defs>
-<g filter="url(#rough)">
-
-<!-- 1 Title -->
-<g class="scene" data-cap="The agent factory builds workers, not software. Each agent is released only after it has shown, against ground truth, that it can do a specific task, and it stays under measured oversight afterwards.">
-<path class="ink" d="M120 540 L120 330 L220 260 L220 330 L320 260 L320 330 L420 260 L420 540 Z"/>
-<path class="ink" d="M360 290 L360 190 L395 190 L395 255"/>
-<rect class="ink thin" x="160" y="420" width="60" height="120"/>
-<path class="ink thin" d="M260 390 h110 M260 430 h110 M260 470 h110"/>
-<path class="ink b" d="M420 500 L700 500" marker-end="url(#ah)"/>
-<circle class="ink b" cx="500" cy="452" r="13"/><path class="ink b" d="M480 492 Q500 462 520 492"/>
-<circle class="ink b" cx="590" cy="452" r="13"/><path class="ink b" d="M570 492 Q590 462 610 492"/>
-<text class="w l" x="560" y="250">The agent factory</text>
-<text class="w" x="562" y="300">How an agent earns its release,</text>
-<text class="w" x="562" y="338">and how it is kept on a leash.</text>
-</g>
-
-<!-- 2 Persona -->
-<g class="scene" data-cap="What is released is a persona: a signed definition of the role. It names the accountable remit lead, the tasks it is responsible for, the tools and limits it may use, and the proficiency each task requires. A model and a prompt alone are never released.">
-<rect class="ink" x="90" y="260" width="220" height="110" rx="8"/>
-<text class="w" x="118" y="325">model + prompt</text>
-<path class="ink r" d="M80 250 L320 380 M320 250 L80 380"/>
-<path class="ink" d="M340 315 L440 315" marker-end="url(#ah)"/>
-<rect class="ink b" x="470" y="110" width="560" height="460" rx="14"/>
-<circle class="ink b" cx="560" cy="200" r="42"/><path class="ink b" d="M505 290 Q560 230 615 290"/>
-<text class="w m" x="650" y="195">Document Verifier</text>
-<text class="w s" x="652" y="228">persona v1.4 · signed</text>
-<text class="w" x="510" y="350">Purpose: verify every document in the packet</text>
-<text class="w" x="510" y="395">Owner: the remit lead (accountable)</text>
-<text class="w" x="510" y="440">Authority: tools, scopes, limits, data classes</text>
-<text class="w" x="510" y="485">Escalates to: the analyst queue</text>
-<text class="w" x="510" y="530">Required proficiency, per task</text>
-</g>
-
-<!-- 3 Journey -->
-<g class="scene" data-cap="The work is a journey: an ordered set of tasks, each with a contract (inputs, outputs, reversibility and the human baseline it must match). Irreversible steps, like instructing a transfer, keep a human gate whatever the score.">
-<text class="w m" x="80" y="120">Journey: non-ACAT transfer</text>
-<path class="ink" d="M50 340 L80 340 M210 340 L250 340 M380 340 L420 340 M550 340 L590 340 M720 340 L760 340 M900 340 L940 340"/>
-<path class="ink" d="M1070 340 L1150 340" marker-end="url(#ah)"/>
-<rect class="ink" x="80" y="300" width="130" height="80" rx="8"/><text class="w s" x="98" y="348">T1 Intake</text>
-<rect class="ink" x="250" y="300" width="130" height="80" rx="8"/><text class="w s" x="268" y="348">T2 Verify</text>
-<rect class="ink" x="420" y="300" width="130" height="80" rx="8"/><text class="w s" x="438" y="348">T3 Match</text>
-<rect class="ink" x="590" y="300" width="130" height="80" rx="8"/><text class="w s" x="604" y="348">T4 Resolve</text>
-<rect class="ink r" x="760" y="300" width="140" height="80" rx="8"/><text class="w s r" x="772" y="348">T5 Instruct</text>
-<path class="ink r" d="M830 300 L830 230 M800 230 L860 230"/><text class="w s r" x="760" y="215">human gate</text>
-<rect class="ink" x="940" y="300" width="130" height="80" rx="8"/><text class="w s" x="958" y="348">T6 Notify</text>
-<path class="ink b thin" d="M315 380 L315 450"/>
-<rect class="ink b" x="200" y="450" width="520" height="150" rx="10"/>
-<text class="w b" x="225" y="495">Task contract</text>
-<text class="w s" x="225" y="530">inputs → outputs · preconditions</text>
-<text class="w s" x="225" y="562">reversibility · human baseline: 14 min, 3.4% error</text>
-<text class="w s" x="225" y="592">ground truth source</text>
-</g>
-
-<!-- 4 Policy -->
-<g class="scene" data-cap="Humans train the agent by writing policy and procedure. Each clause becomes up to three things: text the agent reads, a scorer that tests it, and a guard that enforces it live. A mandatory clause without its required control blocks promotion; it never quietly becomes advisory.">
-<path class="ink" d="M90 120 L330 120 L370 160 L370 560 L90 560 Z M330 120 L330 160 L370 160"/>
-<text class="w m" x="115" y="200">PP-112</text>
-<text class="w s" x="115" y="250">§4 Amounts over</text>
-<text class="w s" x="115" y="280">$25,000 go to a</text>
-<text class="w s" x="115" y="310">supervisor.</text>
-<path class="ink thin" d="M115 360 h220 M115 400 h220 M115 440 h180 M115 480 h200"/>
-<path class="ink" d="M380 300 L620 170" marker-end="url(#ah)"/>
-<path class="ink" d="M380 330 L620 330" marker-end="url(#ah)"/>
-<path class="ink" d="M380 360 L620 490" marker-end="url(#ah)"/>
-<rect class="ink" x="640" y="130" width="300" height="80" rx="8"/><text class="w" x="665" y="180">Agent context</text>
-<rect class="ink b" x="640" y="290" width="300" height="80" rx="8"/><text class="w b" x="665" y="340">Eval scorer</text>
-<rect class="ink b" x="640" y="450" width="300" height="80" rx="8"/><text class="w b" x="665" y="500">Runtime guard</text>
-<text class="w s r" x="640" y="600">Mandatory, no control → promotion blocked</text>
-</g>
-
-<!-- 5 Ground truth -->
-<g class="scene" data-cap="Proficiency is measured on ground truth from three sources: collected human work with known outcomes, fabricated cases for rare events (expert-checked and capped), and adversarial cases. Builders practise on one set; a sealed holdout and an independently labelled production sample decide.">
-<text class="w b" x="110" y="110">Collected</text>
-<text class="w b" x="470" y="110">Fabricated</text><text class="w s" x="470" y="140">expert-checked · capped at 25%</text>
-<text class="w b" x="860" y="110">Adversarial</text>
-<path class="ink thin" d="M170 160 L230 300" marker-end="url(#ah)"/>
-<path class="ink thin" d="M540 160 L560 300" marker-end="url(#ah)"/>
-<path class="ink thin" d="M920 160 L900 300" marker-end="url(#ah)"/>
-<path class="ink" d="M120 320 L160 560 L340 560 L380 320"/>
-<text class="w" x="185" y="460">Practice</text><text class="w s" x="160" y="600">builders can see it</text>
-<path class="ink b" d="M460 320 L500 560 L680 560 L720 320"/>
-<rect class="ink b" x="560" y="400" width="60" height="48" rx="4"/><path class="ink b" d="M572 400 v-18 a18 18 0 0 1 36 0 v18"/>
-<text class="w b" x="505" y="500">Sealed holdout</text><text class="w s" x="490" y="600">evaluation service only</text>
-<path class="ink" d="M800 320 L840 560 L1020 560 L1060 320"/>
-<text class="w" x="840" y="450">Production</text><text class="w" x="860" y="490">sample</text><text class="w s" x="810" y="600">independently labelled</text>
-</g>
-
-<!-- 6 Ladder -->
-<g class="scene" data-cap="Autonomy is earned per task, one step at a time. Each step up has its own evidence, and the remit lead signs the exact task, level and version bundle. Approval rates show reviewer workload; they are not proof of correctness.">
-<path class="ink" d="M100 600 L100 520 L300 520 L300 430 L500 430 L500 340 L700 340 L700 250 L900 250 L900 160 L1110 160"/>
-<text class="w m" style="font-size:27px" x="115" y="505">L0 Draft</text><text class="w s" x="120" y="570">practice only</text>
-<text class="w m" style="font-size:27px" x="315" y="415">L1 Shadow</text><text class="w s" x="320" y="480">compared, never applied</text>
-<text class="w m" style="font-size:27px" x="515" y="325">L2 Supervised</text><text class="w s" x="520" y="390">holdout pass · human approves</text>
-<text class="w m" style="font-size:27px" x="715" y="235">L3 Sampled</text><text class="w s" x="720" y="300">independent labels meet gate</text>
-<text class="w m b" style="font-size:27px" x="915" y="145">L4 Autonomous</text><text class="w s" x="920" y="210">outcomes + journey replay</text>
-<path class="ink b" d="M140 120 q20 -30 40 0 t40 0 t40 0 l30 -20"/>
-<text class="w b" x="320" y="125">remit lead signs each step up</text>
-</g>
-
-<!-- 7 Separation -->
-<g class="scene" data-cap="Three duties are kept apart. The evaluation service produces evidence. The remit lead approves. The leash, a separate runtime control plane, enforces live authority and can narrow it at once, without waiting for anyone. No dashboard or report grants tool access.">
-<rect class="ink" x="70" y="250" width="290" height="130" rx="12"/><text class="w m" x="95" y="310">Evaluation</text><text class="w s" x="95" y="350">produces evidence</text>
-<rect class="ink" x="455" y="250" width="290" height="130" rx="12"/><text class="w m" x="480" y="310">Remit lead</text><text class="w s" x="480" y="350">approves the promotion</text>
-<rect class="ink b" x="840" y="250" width="290" height="130" rx="12"/><text class="w m b" x="865" y="310">The leash</text><text class="w s" x="865" y="350">enforces live authority</text>
-<path class="ink" d="M360 315 L450 315" marker-end="url(#ah)"/>
-<path class="ink" d="M745 315 L835 315" marker-end="url(#ah)"/>
-<path class="ink r" d="M985 380 L985 470" marker-end="url(#ah)"/>
-<text class="w s r" x="830" y="510">narrows or pauses live</text><text class="w s r" x="830" y="540">actions at once</text>
-<text class="w s" x="70" y="160">Command center, Atlas, DuckDB: views and records, never permission</text>
-</g>
-
-<!-- 8 Dispatch check -->
-<g class="scene" data-cap="Every action is checked at the moment it is dispatched: current authority, current policy, the exact case revision and any required approval. If anything is stale, the action goes back to a human. A sustained quality drop demotes the task; a critical breach pauses it.">
-<rect class="ink" x="70" y="230" width="200" height="100" rx="10"/><text class="w" x="100" y="290">Action</text>
-<path class="ink" d="M270 280 L380 280" marker-end="url(#ah)"/>
-<path class="ink b" d="M520 130 L670 280 L520 430 L370 280 Z"/>
-<text class="w s b" x="445" y="270">check at</text><text class="w s b" x="450" y="300">dispatch</text>
-<text class="w s" x="700" y="160">authority · policy</text><text class="w s" x="700" y="190">case revision · approval</text>
-<path class="ink" d="M670 280 L860 280" marker-end="url(#ah)"/><text class="w" x="880" y="290">execute</text>
-<path class="ink r" d="M520 430 L520 520" marker-end="url(#ah)"/><text class="w r" x="440" y="560">back to a human</text>
-<path class="ink thin" d="M800 420 L800 600 L1130 600"/>
-<path class="ink thin dash" d="M800 520 L1130 520"/><text class="w s" x="1010" y="510">floor</text>
-<path class="ink r" d="M810 450 L880 455 L940 470 L1000 500 L1060 545 L1120 575"/>
-<text class="w s r" x="1000" y="640">demote</text>
-</g>
-
-<!-- 9 Replay -->
-<g class="scene" data-cap="Journey replay tests what task scores miss. Here the document was verified and the action approved, but a fraud flag arrives before dispatch. Dispatch is blocked, the case is routed to a human, and the decision is recorded in Atlas.">
-<path class="ink" d="M60 340 L1140 340"/>
-<circle class="ink" cx="150" cy="340" r="16"/><text class="w s" x="90" y="300">verified</text><path class="ink b thin" d="M140 340 l7 8 l14 -16"/>
-<circle class="ink" cx="380" cy="340" r="16"/><text class="w s" x="320" y="300">approved</text><path class="ink b thin" d="M370 340 l7 8 l14 -16"/>
-<circle class="ink r" cx="620" cy="340" r="22"/><path class="ink r" d="M620 326 v16 M620 350 v2"/><text class="w r" x="550" y="295">fraud flag</text>
-<rect class="ink r" x="800" y="300" width="160" height="80" rx="8"/><path class="ink r" d="M800 300 L960 380 M960 300 L800 380"/><text class="w s r" x="805" y="420">dispatch blocked</text>
-<path class="ink" d="M880 440 L880 520" marker-end="url(#ah)"/>
-<text class="w" x="720" y="570">routed to a human, recorded in Atlas</text>
-<text class="w s" x="90" y="460">Task scores above target.</text><text class="w s" x="90" y="490">An earlier approval exists.</text><text class="w s" x="90" y="520">Neither is enough.</text>
-</g>
-
-<!-- 10 Missing -->
-<g class="scene" data-cap="Several pieces are still needed before the first agent acts alone. The registry has to describe each tool operation, not just each tool, and every agent needs its own revocable identity.">
-<text class="w m" x="120" y="120">Still to build</text>
-<rect class="ink thin" x="120" y="170" width="30" height="30"/><text class="w" x="170" y="195">Tool operation registry (draft vs send)</text>
-<rect class="ink thin" x="120" y="230" width="30" height="30"/><text class="w" x="170" y="255">Ground truth governance and holdout rotation</text>
-<rect class="ink thin" x="120" y="290" width="30" height="30"/><text class="w" x="170" y="315">Agent identity with revocable credentials</text>
-<rect class="ink thin" x="120" y="350" width="30" height="30"/><text class="w" x="170" y="375">Runtime and orchestration, work in flight</text>
-<rect class="ink thin" x="120" y="410" width="30" height="30"/><text class="w" x="170" y="435">Reviewer capacity for supervised work</text>
-<rect class="ink thin" x="120" y="470" width="30" height="30"/><text class="w" x="170" y="495">Model risk evidence agreed with Compliance</text>
-<rect class="ink thin" x="120" y="530" width="30" height="30"/><text class="w" x="170" y="555">Retirement of personas and tasks</text>
-</g>
-
-<!-- 11 Close -->
-<g class="scene" data-cap="Scope, work, how, proficiency and leash: autonomy is earned per task, on independent evidence, approved by the accountable lead, and withdrawn by the leash without waiting.">
-<circle class="ink" cx="160" cy="330" r="80"/><text class="w" x="118" y="340">Scope</text>
-<circle class="ink" cx="380" cy="330" r="80"/><text class="w" x="342" y="340">Work</text>
-<circle class="ink" cx="600" cy="330" r="80"/><text class="w" x="570" y="340">How</text>
-<circle class="ink b" cx="820" cy="330" r="80"/><text class="w b" x="755" y="340">Proficiency</text>
-<circle class="ink b" cx="1040" cy="330" r="80"/><text class="w b" x="1000" y="340">Leash</text>
-<path class="ink thin" d="M240 330 h60 M460 330 h60 M680 330 h60 M900 330 h60"/>
-<text class="w" x="160" y="520">Earned per task. Proved on evidence. Kept on a leash.</text>
-</g>
-
-</g>
-</svg>
-</div>
+<div class="stage"><canvas id="cv" role="img" aria-label="A whiteboard on which the agent factory is drawn chapter by chapter; the caption below narrates it"></canvas></div>
 <p class="cap" id="cap" aria-live="polite"></p>
 <div class="bar">
-<button id="back" aria-label="Previous scene">Back</button>
 <button id="play" class="p">Pause</button>
-<button id="next" aria-label="Next scene">Next</button>
-<span class="count" id="count"></span>
-<div class="dots" id="dots"></div>
+<button id="restart">Restart</button>
+<div class="scrub"><label for="scrub" class="time">Position</label><input id="scrub" type="range" min="0" max="100" step="0.05" value="0"><span class="time" id="time">0:00</span></div>
 </div>
+<nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+<p class="note">Proposed design, following agent-factory/DESIGN.md. Figures are illustrative. Space plays or pauses, the arrow keys move between chapters, Home restarts. Chapters can be linked as #scene-N. Handwriting: EMS Tech single-line font (SIL Open Font License 1.1). Style adapted from the Lemo-Opuscar Whiteboard Explainer.</p>
 </main>
 <script>
 (function(){
-  var scenes=[].slice.call(document.querySelectorAll('.scene'));
-  var cap=document.getElementById('cap'),count=document.getElementById('count'),dots=document.getElementById('dots'),play=document.getElementById('play');
-  var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
-  var cur=0,timer=null,playing=!mq.matches;
-  scenes.forEach(function(s,i){var b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Scene '+(i+1));b.onclick=function(){go(i)};dots.appendChild(b);});
-  function draw(s){
-    var els=[].slice.call(s.querySelectorAll('.ink,.w')),t=0,still=mq.matches;
-    els.forEach(function(el){
-      el.style.transition='none';
-      if(el.classList.contains('ink')){
-        var L=el.getTotalLength?el.getTotalLength():400;
-        el.style.strokeDasharray=el.classList.contains('dash')?'8 8':L;
-        el.style.strokeDashoffset=still||el.classList.contains('dash')?0:L;
-      } else { el.style.opacity=still?1:0; }
-    });
-    if(still) return 0;
-    s.getBoundingClientRect();
-    els.forEach(function(el){
-      if(el.classList.contains('ink')){
-        var L=el.getTotalLength?el.getTotalLength():400,d=Math.min(1.4,Math.max(0.35,L/900));
-        el.style.transition='stroke-dashoffset '+d+'s ease-in-out '+t+'s';
-        if(!el.classList.contains('dash')) el.style.strokeDashoffset=0;
-        t+=d*0.7;
-      } else {
-        el.style.transition='opacity .45s ease '+t+'s'; el.style.opacity=1; t+=0.3;
-      }
-    });
-    return t;
+"use strict";
+var FONT={"meta":"Font name:               EMS Tech\nLicense:                 SIL Open Font License http://scripts.sil.org/OFL\nCreated by:              Sheldon B. Michaels\nSVG font conversion by:  Windell H. Oskay\nA derivative of:         Architects Daughter\nDesigner:                Kimberly Geswein, Kimberly Geswein Fonts\nLink:                    http://www.kimberlygeswein.com/\nGoogle font page:        https://fonts.google.com/specimen/Architects+Daughter","units":{"capHeight":677,"yUp":true},"glyphs":{" ":{"w":378,"s":[]},"!":{"w":88,"s":[[122,684,118,202],[137,25,115,9]]},"\"":{"w":224,"s":[[142,772,139,589,148,561],[243,772,239,583,246,564]]},"#":{"w":677,"s":[[249,605,258,104],[447,630,472,110],[91,444,375,472,665,485],[123,246,400,284,665,309]]},"$":{"w":586,"s":[[561,592,356,583,246,558,151,510,110,460,107,413,135,365,205,346,384,346,510,359,583,340,598,299,583,252,504,205,419,161,296,139,154,132],[318,816,387,-54]]},"%":{"w":639,"s":[[224,621,158,605,142,545,148,510,176,488,249,491,306,523,312,583,284,608,224,621],[595,671,230,16],[523,151,501,88,523,38,570,35,617,41,674,85,674,135,652,161,598,167,523,151]]},"&":{"w":728,"s":[[750,309,690,233,605,164,488,88,375,32,271,3,186,6,142,28,145,91,170,145,334,362,400,482,416,548,425,617,410,665,381,687,337,680,280,649,239,598,220,554,217,466,233,397,277,331,315,284,391,214,498,123,602,66,662,41,687,41]]},"'":{"w":142,"s":[[148,611,107,479]]},"(":{"w":299,"s":[[299,813,230,734,173,624,135,517,113,400,104,299,123,192,161,66,217,-35]]},")":{"w":353,"s":[[113,788,208,709,268,611,321,485,343,381,346,287,331,195,293,113,265,60,195,-19]]},"*":{"w":536,"s":[[324,419,410,668,372,428,573,488,365,397,416,154,315,359,176,167,290,406,135,529,324,444]]},"+":{"w":551,"s":[[306,479,318,306,337,126,346,54],[101,255,192,274,302,293,422,309,558,312]]},",":{"w":167,"s":[[158,50,113,-50,85,-88]]},"-":{"w":318,"s":[[110,233,227,252,309,261]]},".":{"w":110,"s":[[98,9,113,13]]},"/":{"w":488,"s":[[532,674,410,482,334,353,271,261,195,145,104,6]]},"0":{"w":646,"s":[[400,668,466,662,548,627,611,551,643,466,658,369,643,246,598,148,517,60,428,19,293,9,180,41,120,104,94,183,110,324,148,450,214,567,271,627,337,665,400,668]]},"1":{"w":239,"s":[[173,671,154,16]]},"2":{"w":551,"s":[[117,558,186,617,258,658,346,680,397,680,447,646,466,595,457,523,432,450,375,340,299,217,208,107,129,19,230,19,356,32,463,54,561,79]]},"3":{"w":523,"s":[[101,608,139,614,268,658,362,674,441,677,488,668,513,633,510,580,479,529,391,454,280,378,186,328,309,378,416,394,485,369,513,328,510,265,457,183,372,104,284,47,176,9,139,3]]},"4":{"w":517,"s":[[432,0,428,532,419,639,394,674,324,621,164,416,101,328,406,340,539,362]]},"5":{"w":548,"s":[[580,668,447,627,318,592,230,583,126,573,132,677,110,331,180,337,299,359,413,362,495,353,554,293,564,217,545,151,469,91,372,47,261,22,113,9,113,38]]},"6":{"w":671,"s":[[438,668,356,643,280,586,211,504,161,432,126,334,123,233,139,161,195,82,277,28,337,9,406,6,498,16,595,66,662,145,680,192,677,249,652,287,598,290,513,255,425,186,369,139,318,88,284,47]]},"7":{"w":567,"s":[[98,636,246,639,422,671,576,687,520,621,444,472,384,340,353,208,337,132,331,47]]},"8":{"w":658,"s":[[397,668,293,621,233,561,211,488,224,432,268,394,328,378,419,406,476,422,564,432,649,397,706,315,699,224,633,123,545,54,444,16,321,9,227,28,151,101,139,173,164,239,217,306,284,362,324,381,532,432,611,485,665,529,671,586,646,633,608,658,510,680,397,668]]},"9":{"w":532,"s":[[576,454,454,422,353,406,249,400,167,416,120,447,117,498,145,558,239,630,340,662,435,671,495,643,542,595,573,523,570,400,545,302,504,205,444,107,375,47,318,19]]},":":{"w":161,"s":[[120,343,142,340],[164,117,183,117]]},";":{"w":91,"s":[[94,331,110,331],[117,60,91,-57,72,-110,50,-151]]},"<":{"w":504,"s":[[463,441,265,284,195,224,268,167,391,117,438,98,476,79]]},"=":{"w":498,"s":[[132,299,438,337],[139,158,334,186,460,208]]},">":{"w":498,"s":[[158,419,268,378,346,343,460,306,410,258,331,198,268,151,176,82]]},"?":{"w":517,"s":[[94,646,195,668,306,680,384,680,466,655,520,621,536,576,529,526,485,482,428,438,321,365,214,315,236,290,299,277,353,277],[321,19,346,19]]},"@":{"w":1137,"s":[[718,472,639,485,513,447,457,391,441,346,447,296,491,271,567,293,646,346,690,387,718,435,756,378,810,346,879,356,936,387,951,425,945,501,901,580,838,630,706,680,551,684,419,646,321,589,249,523,189,432,142,337,126,224,167,117,265,47,387,13,513,-3,662,9,825,38,958,79,1062,135,1137,205]]},"A":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356]]},"B":{"w":756,"s":[[135,655,139,369,151,192,173,6,334,19,504,57,639,110,734,170,750,230,728,293,639,343,545,356,438,369,315,359,180,346,372,397,495,450,580,501,608,551,602,605,570,630,491,665,378,684,265,687,94,677]]},"C":{"w":747,"s":[[580,646,542,680,447,693,328,655,220,580,154,485,120,403,104,312,101,217,151,129,214,63,290,28,391,16,513,35,611,85,696,151,756,202]]},"D":{"w":684,"s":[[123,674,126,0,217,13,328,47,444,107,539,173,614,249,674,337,693,410,684,491,617,570,507,630,400,658,290,665,208,655,126,636]]},"E":{"w":621,"s":[[539,668,129,655,126,309,548,356,129,309,142,22,627,54]]},"F":{"w":734,"s":[[759,662,542,649,394,624,258,611,154,589,135,680,167,529,195,372,195,284,132,255,252,302,482,340,693,375,249,302,195,277,192,9]]},"G":{"w":747,"s":[[548,680,457,671,359,624,287,561,230,501,170,394,129,280,123,176,142,101,189,47,280,9,375,25,488,79,561,132,617,186,630,211,636,403,331,350,743,419,639,400,639,-44]]},"H":{"w":602,"s":[[154,677,142,343,142,189,164,0,145,328,91,309,220,334,365,350,548,359,548,674,545,280,558,129,573,50,592,13]]},"I":{"w":107,"s":[[129,671,126,410,123,277,126,164,126,22]]},"J":{"w":548,"s":[[532,671,539,309,532,173,510,88,479,44,416,19,340,22,268,35,183,63,126,107,88,145,82,173]]},"K":{"w":605,"s":[[142,655,126,422,123,268,123,9],[595,665,428,536,315,450,198,387,145,346,126,265,239,220,387,154,498,101,586,44,627,19]]},"L":{"w":617,"s":[[148,671,148,665,151,391,151,227,142,85,139,28,340,28,627,22]]},"M":{"w":841,"s":[[113,28,145,346,170,573,192,662,211,668,255,636,331,482,410,331,479,189,523,252,639,469,743,671,765,655,788,564,810,410,835,246,860,13]]},"N":{"w":655,"s":[[120,28,129,243,132,428,132,627,148,658,255,542,381,378,545,167,633,47,636,164,636,391,633,677]]},"O":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677]]},"P":{"w":677,"s":[[145,28,145,205,154,450,161,551,189,621,277,665,413,687,548,684,665,639,699,602,696,526,655,463,564,406,450,372,343,356,151,350]]},"Q":{"w":762,"s":[[633,107,677,158,712,265,724,403,702,523,627,611,510,668,403,665,306,624,239,558,173,463,139,353,113,246,145,117,217,50,302,6,403,-9,488,3,561,32,643,98,747,32,586,142,441,274,422,277]]},"R":{"w":693,"s":[[123,665,132,353,139,22,148,422,129,605,230,665,350,684,447,671,523,668,580,655,614,621,624,580,573,539,482,504,397,466,302,435,145,387,139,362,255,299,346,236,485,154,699,13,721,9]]},"S":{"w":674,"s":[[630,665,501,643,369,608,249,573,198,532,173,501,164,472,189,428,321,384,444,340,570,290,639,252,680,217,677,183,624,120,501,57,356,9,249,3,173,13,129,35,113,66]]},"T":{"w":652,"s":[[76,671,268,662,438,652,605,652,684,671],[331,652,309,337,299,170,299,28]]},"U":{"w":580,"s":[[148,655,110,441,91,277,91,173,129,85,176,32,290,22,400,72,488,154,542,306,567,438,561,662,561,25]]},"V":{"w":633,"s":[[85,662,365,44,403,38,526,350,668,671]]},"W":{"w":1017,"s":[[110,671,372,32,450,211,598,551,639,510,709,400,819,176,895,35,945,176,989,369,1040,662]]},"X":{"w":639,"s":[[104,668,284,422,510,186,665,44],[649,684,419,391,261,202,132,35,123,32]]},"Y":{"w":536,"s":[[110,671,180,608,274,501,416,346,536,671,567,699,539,671,403,299,315,19]]},"Z":{"w":658,"s":[[123,668,684,671,602,545,384,284,192,57,173,35,274,9,384,6,709,25]]},"[":{"w":450,"s":[[375,847,123,788,139,328,170,-63,438,-22]]},"\\":{"w":517,"s":[[85,589,277,315,416,132,523,13]]},"]":{"w":576,"s":[[101,765,249,794,422,816,479,822,488,510,498,296,507,57,513,-50,416,-72,299,-85,205,-91]]},"^":{"w":293,"s":[[104,340,129,391,217,454,274,419,340,346]]},"_":{"w":740,"s":[[142,3,306,32,479,44,731,66]]},"`":{"w":142,"s":[[104,605,170,551]]},"a":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3]]},"b":{"w":589,"s":[[145,671,151,41,198,22,280,38,403,88,554,208,614,312,636,394,617,438,570,457,460,447,362,381,255,306,158,167]]},"c":{"w":602,"s":[[536,416,504,444,410,454,309,416,224,353,132,233,104,107,164,35,287,-3,419,3,513,25,614,79]]},"d":{"w":558,"s":[[554,652,539,387,532,217,539,79,542,19,536,183,444,85,296,19,192,13,120,54,98,161,151,265,280,353,397,372,485,359,542,299]]},"e":{"w":532,"s":[[139,296,265,299,410,302,504,318,520,353,507,387,425,460,321,460,227,425,161,365,113,243,98,170,94,120,148,50,236,6,337,13,444,38,520,76,548,110]]},"f":{"w":602,"s":[[611,542,523,636,419,684,350,690,268,636,230,551,230,460,246,375,280,183,293,25,268,255,82,227,435,274,598,296]]},"g":{"w":551,"s":[[554,261,488,148,369,54,239,6,148,6,120,54,158,173,252,315,359,403,428,438,498,428,554,384,570,-63,558,-214,523,-309,479,-372,438,-406,384,-416,343,-419,230,-416]]},"h":{"w":517,"s":[[139,668,129,356,139,6,164,271,243,372,334,428,416,425,472,378,529,271,539,167,542,28]]},"i":{"w":252,"s":[[180,636,198,636],[205,447,214,44,233,25]]},"j":{"w":167,"s":[[72,633,88,655],[94,491,94,312,107,104,117,-195,107,-312,76,-359,38,-372,9,-372,-72,-353,-123,-312]]},"k":{"w":501,"s":[[91,674,110,293,110,13,117,246,205,321,432,472,126,258,246,170,517,22]]},"l":{"w":202,"s":[[167,690,176,249,183,41]]},"m":{"w":847,"s":[[123,463,129,3,167,318,230,413,340,460,406,463,450,435,485,350,472,3,507,324,583,410,690,460,781,460,838,435,850,356,854,208,860,13]]},"n":{"w":485,"s":[[91,450,94,19,91,324,208,400,321,454,394,460,447,454,482,416,507,306,504,9]]},"o":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469]]},"p":{"w":517,"s":[[107,441,113,-378,110,378,224,441,353,469,498,447,545,378,536,271,491,198,400,120,306,72,117,25]]},"q":{"w":517,"s":[[526,406,498,454,428,463,302,413,211,328,148,227,117,135,126,50,208,3,299,9,406,57,463,113,501,180,529,353,545,-406]]},"r":{"w":523,"s":[[129,469,117,16,148,271,224,369,321,425,400,457,435,460,539,450,551,441]]},"s":{"w":466,"s":[[501,428,469,460,375,460,268,438,170,387,129,321,129,249,170,217,261,217,359,236,422,233,472,214,504,186,495,139,397,63,271,28,198,0,167,3]]},"t":{"w":419,"s":[[277,671,293,6,284,378,91,378,450,381]]},"u":{"w":501,"s":[[135,460,110,315,101,148,139,50,217,9,350,19,425,66,466,85,507,142,536,202,513,472,545,13]]},"v":{"w":539,"s":[[123,466,337,57,362,16,425,167,561,450]]},"w":{"w":775,"s":[[110,460,180,236,249,98,296,25,315,38,403,312,419,372,460,343,621,47,662,22,806,457]]},"x":{"w":485,"s":[[104,447,321,214,523,13,315,214,485,447,321,211,195,69,126,3]]},"y":{"w":589,"s":[[113,425,438,-38,617,435,290,-425]]},"z":{"w":504,"s":[[120,454,132,454,520,450,539,435,438,321,255,158,145,50,135,19,239,19,532,19,558,9]]},"{":{"w":350,"s":[[419,822,369,819,312,788,280,731,271,655,277,526,271,507,189,438,161,403,158,362,176,318,255,258,299,220,302,94,321,-13,365,-69,416,-98,463,-104]]},"|":{"w":139,"s":[[139,715,148,-38]]},"}":{"w":413,"s":[[154,822,233,803,284,753,299,621,287,498,369,447,425,400,438,356,406,331,284,236,287,139,277,25,239,-41,192,-76,110,-101]]},"~":{"w":450,"s":[[110,284,148,343,192,375,227,375,280,337,346,284,397,293,438,309,491,387]]}," ":{"w":378,"s":[]},"¡":{"w":88,"s":[[113,9,117,491],[98,668,120,684]]},"¢":{"w":139,"s":[[536,416,504,444,410,454,309,416,224,353,132,233,104,107,164,35,287,-3,419,3,513,25,614,79],[328,652,337,-101]]},"¥":{"w":536,"s":[[110,671,180,608,274,501,416,346,536,671,567,699,539,671,403,299,315,19],[299,170,416,189,498,198],[299,296,416,315,498,324]]},"¦":{"w":42,"s":[[287,215,290,-11],[287,687,290,461]]},"¨":{"w":567,"s":[[274,656,289,659],[489,638,505,641]]},"©":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[479,480,460,498,413,504,353,485,299,447,266,400,249,359,241,313,239,266,265,222,296,189,334,172,384,165,446,175,495,200,537,233,567,258]]},"ª":{"w":266,"s":[[410,769,381,706,335,663,302,644,271,633,227,638,203,654,197,702,220,751,252,799,302,833,340,850,369,850,403,844,410,821,416,632]]},"«":{"w":302,"s":[[185,353,106,227,78,179,107,134,156,93,175,78,190,63],[311,353,232,227,204,179,233,134,282,93,301,78,316,63]]},"®":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[250,490,255,334,258,169,263,369,254,460,304,490,364,499,413,493,450,491,479,485,496,468,501,447,476,427,430,410,387,391,340,375,261,351,258,339,317,307,362,276,432,235,539,164,550,162]]},"°":{"w":249,"s":[[253,770,229,765,202,748,181,723,165,690,163,651,177,610,198,591,220,578,252,576,292,579,324,601,344,636,345,672,340,707,321,736,310,752,292,763,270,770,253,770]]},"±":{"w":441,"s":[[542,-2,635,13,701,20],[698,572,708,433,723,290,731,232],[534,393,607,408,696,423,791,436,900,438]]},"²":{"w":276,"s":[[200,909,235,939,271,959,315,970,340,970,365,953,375,928,370,891,358,855,329,800,291,739,246,684,206,639,257,639,320,646,373,657,422,669]]},"³":{"w":261,"s":[[192,934,211,937,276,959,323,967,362,969,386,964,398,947,397,920,381,895,337,857,282,819,235,794,296,819,350,827,384,814,398,794,397,762,370,721,328,682,284,654,230,635,211,632]]},"´":{"w":378,"s":[[371,841,277,646]]},"·":{"w":132,"s":[[193,314,212,318]]},"¹":{"w":120,"s":[[228,965,219,638]]},"º":{"w":249,"s":[[253,770,229,765,202,748,181,723,165,690,163,651,177,610,198,591,220,578,252,576,292,579,324,601,344,636,345,672,340,707,321,736,310,752,292,763,270,770,253,770]]},"»":{"w":299,"s":[[63,335,107,302,139,275,184,244,164,207,132,159,107,121,71,66],[189,335,233,302,265,275,310,244,290,207,258,159,233,121,197,66]]},"¼":{"w":408,"s":[[104,781,93,387],[627,674,504,482,428,353,365,261,290,145,198,6],[731,0,730,319,724,384,709,404,667,372,571,249,533,197,716,204,796,217]]},"½":{"w":427,"s":[[104,781,93,387],[627,674,504,482,428,353,365,261,290,145,198,6],[542,335,584,370,627,395,680,408,711,408,741,387,752,357,747,314,731,270,697,204,652,130,597,64,550,11,610,11,686,19,750,32,809,47]]},"¾":{"w":561,"s":[[60,743,83,747,161,773,217,782,265,784,293,779,308,758,306,726,287,696,234,650,168,605,112,575,185,605,249,614,291,599,308,575,306,537,274,488,223,440,170,406,106,384,83,380],[627,674,504,482,428,353,365,261,290,145,198,6],[731,0,730,319,724,384,709,404,667,372,571,249,533,197,716,204,796,217]]},"¿":{"w":517,"s":[[536,54,435,32,324,19,246,19,164,44,110,79,94,123,101,173,145,217,202,261,309,334,416,384,394,409,331,422,277,422],[309,680,284,680]]},"À":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[190,1124,206,1074,291,945]]},"Á":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[478,1093,384,898]]},"Â":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[258,817,278,858,349,908,395,881,448,822]]},"Ã":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[261,803,289,846,320,869,345,869,384,842,432,803,468,810,498,821,537,878]]},"Ä":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[250,884,265,887],[474,865,490,869]]},"Å":{"w":674,"s":[[107,3,227,318,302,526,356,671,372,668,432,570,520,391,583,233,639,94,687,9],[195,243,312,268,447,309,561,331,668,356],[370,1054,346,1049,319,1032,299,1006,283,973,281,935,294,894,315,874,337,862,369,859,409,863,441,885,461,919,462,955,457,990,438,1020,427,1036,409,1046,387,1054,370,1054]]},"È":{"w":621,"s":[[539,668,129,655,126,309,548,356,129,309,142,22,627,54],[158,1126,174,1076,259,946]]},"É":{"w":621,"s":[[539,668,129,655,126,309,548,356,129,309,142,22,627,54],[473,1058,378,862]]},"Ê":{"w":621,"s":[[539,668,129,655,126,309,548,356,129,309,142,22,627,54],[226,769,245,808,313,856,357,829,407,774]]},"Ë":{"w":621,"s":[[539,668,129,655,126,309,548,356,129,309,142,22,627,54],[254,844,270,847],[520,835,536,838]]},"Ì":{"w":107,"s":[[129,671,126,410,123,277,126,164,126,22],[-92,1115,-76,1065,9,936]]},"Í":{"w":107,"s":[[129,671,126,410,123,277,126,164,126,22],[211,1037,117,842]]},"Î":{"w":107,"s":[[129,671,126,410,123,277,126,164,126,22],[37,811,57,851,128,901,173,874,226,816]]},"Ï":{"w":107,"s":[[129,671,126,410,123,277,126,164,126,22],[20,850,36,853],[214,852,229,855]]},"Ð":{"w":684,"s":[[24,350,198,378,321,392],[123,674,126,0,217,13,328,47,444,107,539,173,614,249,674,337,693,410,684,491,617,570,507,630,400,658,290,665,208,655,126,636]]},"Ñ":{"w":655,"s":[[120,28,129,243,132,428,132,627,148,658,255,542,381,378,545,167,633,47,636,164,636,391,633,677],[240,754,266,795,296,816,320,816,356,790,401,754,436,760,464,771,500,825]]},"Ò":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[201,1128,217,1078,302,949]]},"Ó":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[492,1040,397,845]]},"Ô":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[250,805,270,846,342,897,387,869,441,810]]},"Õ":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[251,742,276,783,306,804,329,804,365,778,409,742,443,749,470,759,506,812]]},"Ö":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[272,854,287,857],[526,873,541,876]]},"×":{"w":485,"s":[[104,447,321,214,523,13,315,214,485,447,321,211,195,69,126,3]]},"Ø":{"w":693,"s":[[403,677,321,662,233,605,164,520,110,410,104,280,148,145,217,79,293,38,400,28,532,41,639,113,706,230,709,350,693,466,630,564,592,617,532,652,460,677,403,677],[660,715,516,490,428,339,354,232,265,96,158,-66]]},"Ù":{"w":580,"s":[[148,655,110,441,91,277,91,173,129,85,176,32,290,22,400,72,488,154,542,306,567,438,561,662,561,25],[166,1122,181,1072,266,943]]},"Ú":{"w":580,"s":[[148,655,110,441,91,277,91,173,129,85,176,32,290,22,400,72,488,154,542,306,567,438,561,662,561,25],[429,1050,334,855]]},"Û":{"w":580,"s":[[148,655,110,441,91,277,91,173,129,85,176,32,290,22,400,72,488,154,542,306,567,438,561,662,561,25],[205,768,224,806,291,854,335,828,385,773]]},"Ü":{"w":580,"s":[[148,655,110,441,91,277,91,173,129,85,176,32,290,22,400,72,488,154,542,306,567,438,561,662,561,25],[225,838,241,841],[467,889,483,892]]},"Ý":{"w":536,"s":[[110,671,180,608,274,501,416,346,536,671,567,699,539,671,403,299,315,19],[407,1051,312,855]]},"à":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[268,858,283,808,369,678]]},"á":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[442,818,348,623]]},"â":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[244,612,265,653,337,705,384,677,438,617]]},"ã":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[211,618,239,662,272,685,297,685,337,657,386,618,423,625,453,636,493,694]]},"ä":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[249,617,265,620],[501,653,517,656]]},"å":{"w":532,"s":[[536,277,479,151,387,66,321,28,258,6,170,16,123,47,110,145,158,243,220,337,321,406,397,441,454,441,523,428,536,381,548,3],[357,770,333,765,306,748,285,723,269,690,267,651,281,610,301,591,324,578,356,576,396,579,428,601,448,636,449,672,444,707,425,736,414,752,396,763,374,770,357,770]]},"è":{"w":532,"s":[[139,296,265,299,410,302,504,318,520,353,507,387,425,460,321,460,227,425,161,365,113,243,98,170,94,120,148,50,236,6,337,13,444,38,520,76,548,110],[244,888,260,838,345,709]]},"é":{"w":532,"s":[[139,296,265,299,410,302,504,318,520,353,507,387,425,460,321,460,227,425,161,365,113,243,98,170,94,120,148,50,236,6,337,13,444,38,520,76,548,110],[456,826,362,630]]},"ê":{"w":532,"s":[[139,296,265,299,410,302,504,318,520,353,507,387,425,460,321,460,227,425,161,365,113,243,98,170,94,120,148,50,236,6,337,13,444,38,520,76,548,110],[231,570,250,608,317,655,359,629,409,575]]},"ë":{"w":532,"s":[[139,296,265,299,410,302,504,318,520,353,507,387,425,460,321,460,227,425,161,365,113,243,98,170,94,120,148,50,236,6,337,13,444,38,520,76,548,110],[253,649,268,652],[515,626,530,629]]},"ì":{"w":252,"s":[[205,447,214,44,233,25],[98,884,114,834,199,705]]},"í":{"w":252,"s":[[205,447,214,44,233,25],[294,810,199,615]]},"î":{"w":252,"s":[[205,447,214,44,233,25],[146,612,167,654,240,706,287,677,342,617]]},"ï":{"w":252,"s":[[205,447,214,44,233,25],[64,635,80,638],[363,644,379,647]]},"ñ":{"w":485,"s":[[91,450,94,19,91,324,208,400,321,454,394,460,447,454,482,416,507,306,504,9],[185,568,210,608,240,629,263,629,299,603,343,568,377,574,405,584,440,637]]},"ò":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[278,883,293,832,379,703]]},"ó":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[447,786,353,591]]},"ô":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[270,625,292,667,366,721,414,691,471,630]]},"õ":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[193,574,218,615,248,636,271,636,307,610,351,574,385,581,413,591,449,644]]},"ö":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[236,640,251,643],[526,627,542,630]]},"÷":{"w":811,"s":[[520,450,535,454],[508,198,524,202],[281,328,578,346,787,356]]},"ø":{"w":554,"s":[[346,469,220,413,154,318,110,224,132,98,173,28,306,6,416,35,529,107,592,224,570,369,520,425,463,460,346,469],[542,556,430,381,361,264,304,181,235,74,152,-52]]},"ù":{"w":501,"s":[[135,460,110,315,101,148,139,50,217,9,350,19,425,66,466,85,507,142,536,202,513,472,545,13],[249,876,265,825,350,696]]},"ú":{"w":501,"s":[[135,460,110,315,101,148,139,50,217,9,350,19,425,66,466,85,507,142,536,202,513,472,545,13],[433,816,339,621]]},"û":{"w":501,"s":[[135,460,110,315,101,148,139,50,217,9,350,19,425,66,466,85,507,142,536,202,513,472,545,13],[246,617,266,659,339,710,385,682,440,622]]},"ü":{"w":501,"s":[[135,460,110,315,101,148,139,50,217,9,350,19,425,66,466,85,507,142,536,202,513,472,545,13],[229,636,245,639],[506,634,522,638]]},"ý":{"w":589,"s":[[113,425,438,-38,617,435,290,-425],[468,822,373,627]]},"ÿ":{"w":589,"s":[[113,425,438,-38,617,435,290,-425],[272,636,288,639],[511,632,526,636]]},"–":{"w":477,"s":[[165,233,340,252,463,261]]},"—":{"w":636,"s":[[220,233,454,252,617,261]]},"“":{"w":364,"s":[[4,658,34,610],[146,658,176,610]]},"”":{"w":364,"s":[[137,635,119,516],[279,635,261,516]]},"‹":{"w":202,"s":[[185,353,106,227,78,179,107,134,156,93,175,78,190,63]]},"›":{"w":199,"s":[[63,335,107,302,139,275,184,244,164,207,132,159,107,121,71,66]]},"€":{"w":747,"s":[[580,646,542,680,447,693,328,655,220,580,154,485,120,403,104,312,101,217,151,129,214,63,290,28,391,16,513,35,611,85,696,151,756,202],[132,204,272,227,370,238],[132,355,272,378,370,389]]},"Ÿ":{"w":536,"s":[[110,671,180,608,274,501,416,346,536,671,567,699,539,671,403,299,315,19],[193,836,209,839],[499,882,515,885]]},"Ç":{"w":747,"s":[[391,16],[580,646,542,680,447,693,328,655,220,580,154,485,120,403,104,312,101,217,151,129,214,63,290,28,391,16,513,35,611,85,696,151,756,202]]},"ß":{"w":756,"s":[[184,-116]]},"ç":{"w":602,"s":[[377,1],[536,416,504,444,410,454,309,416,224,353,132,233,104,107,164,35,287,-3,419,3,513,25,614,79]]},"£":{"w":617,"s":[[85,278],[627,22]]},"¸":{"w":747,"s":[[391,16]]}}};
+var GL=FONT.glyphs, CAP=FONT.units.capHeight;
+var COL={k:"#23262c",b:"#2a5cb3",r:"#c8363a",g:"#7d848c"};
+var BW=6000, BH=3700;
+
+/* ---------- seeded randomness ---------- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var SEED=7;
+
+/* ---------- hand character ---------- */
+function hand(raw,w,amp){
+  var step=Math.max(0.6*w,3), out=[], i, R=rng(SEED++);
+  if(raw.length===2){var d=raw[1]; raw=[raw[0],[d[0]+0.0001,d[1]]]; }
+  for(i=0;i<raw.length-1;i++){
+    var a=raw[i],b=raw[i+1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(L/step));
+    for(var j=0;j<n;j++){out.push([a[0]+dx*j/n,a[1]+dy*j/n]);}
   }
-  function go(i){
-    cur=(i+scenes.length)%scenes.length;
-    scenes.forEach(function(s,k){s.classList.toggle('on',k===cur)});
-    [].forEach.call(dots.children,function(b,k){if(k===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-    cap.textContent=scenes[cur].getAttribute('data-cap');
-    count.textContent='Scene '+(cur+1)+' of '+scenes.length;
-    if(history.replaceState) history.replaceState(null,'','#scene-'+(cur+1));
-    var t=draw(scenes[cur]);
-    clearTimeout(timer);
-    if(playing && cur<scenes.length-1) timer=setTimeout(function(){go(cur+1)},(t+6)*1000);
-    if(cur===scenes.length-1 && playing){playing=false;play.textContent='Play';}
+  out.push(raw[raw.length-1]);
+  var p1=R()*6.283,p2=R()*6.283,l1=260+R()*240,l2=28+R()*22,s=0,pts=[];
+  for(i=0;i<out.length;i++){
+    var q=out[i],pr=out[Math.max(0,i-1)],nx=out[Math.min(out.length-1,i+1)];
+    if(i>0)s+=Math.hypot(q[0]-pr[0],q[1]-pr[1]);
+    var tx=nx[0]-pr[0],ty=nx[1]-pr[1],tl=Math.hypot(tx,ty)||1;
+    var o=amp*Math.sin(6.283*s/l1+p1)+amp*0.3*Math.sin(6.283*s/l2+p2);
+    pts.push(q[0]-ty/tl*o,q[1]+tx/tl*o);
   }
-  play.onclick=function(){playing=!playing;play.textContent=playing?'Pause':'Play';if(playing){go(cur===scenes.length-1?0:cur)}else clearTimeout(timer);};
-  play.textContent=playing?'Pause':'Play';
-  document.getElementById('next').onclick=function(){go(cur+1)};
-  document.getElementById('back').onclick=function(){go(cur-1)};
-  document.addEventListener('keydown',function(e){if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
-  var x0=null,board=document.querySelector('.board');
-  board.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
-  board.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));x0=null;});
-  mq.addEventListener&&mq.addEventListener('change',function(){if(mq.matches){playing=false;clearTimeout(timer);play.textContent='Play';}go(cur);});
-  var m=location.hash.match(/scene-(\d+)/);
-  go(m?parseInt(m[1],10)-1:0);
+  return pts;
+}
+function mk(raws,o){
+  o=o||{};var w=o.w||8,c=o.c||"k",amp=o.amp==null?2.4:o.amp,res=[];
+  raws.forEach(function(r){
+    if(r.length<2)return;
+    var p=hand(r,w,amp),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,L=0;
+    for(var i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);y0=Math.min(y0,p[i+1]);x1=Math.max(x1,p[i]);y1=Math.max(y1,p[i+1]);if(i)L+=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]);}
+    res.push({p:p,c:c,w:w*(0.93+rng(SEED++)()*0.14),bb:[x0-w,y0-w,x1+w,y1+w],L:L,dash:!!o.dash});
+  });
+  return res;
+}
+/* ---------- shapes ---------- */
+function line(x0,y0,x1,y1,o){return mk([[[x0,y0],[x1,y1]]],o);}
+function poly(pts,o){return mk([pts],o);}
+function chaikin(p){var o=[p[0]];for(var i=0;i<p.length-1;i++){var a=p[i],b=p[i+1];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}o.push(p[p.length-1]);return o;}
+function curve(pts,o){return mk([chaikin(chaikin(pts))],o);}
+function circle(cx,cy,r,o){var p=[],a0=-2.2,a1=a0+6.283+0.22;for(var a=a0;a<=a1;a+=0.12)p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);return mk([p],o);}
+function rect(x,y,w,h,o){var e=6;return mk([[[x-e,y],[x+w+e,y]],[[x+w,y-e],[x+w,y+h+e]],[[x+w+e,y+h],[x-e,y+h]],[[x,y+h+e],[x,y-e]]],o);}
+function arrow(x0,y0,x1,y1,o){var a=Math.atan2(y1-y0,x1-x0),s=(o&&o.head)||26;return mk([[[x0,y0],[x1,y1]],[[x1-s*Math.cos(a-0.5),y1-s*Math.sin(a-0.5)],[x1,y1]],[[x1-s*Math.cos(a+0.5),y1-s*Math.sin(a+0.5)],[x1,y1]]],o);}
+function dashed(x0,y0,x1,y1,o){var L=Math.hypot(x1-x0,y1-y0),n=Math.floor(L/40),r=[];for(var i=0;i<n;i++){var u=i/n,v=(i+0.5)/n;r.push([[x0+(x1-x0)*u,y0+(y1-y0)*u],[x0+(x1-x0)*v,y0+(y1-y0)*v]]);}return mk(r,o);}
+function check(x,y,s,o){return mk([[[x-s,y],[x-s*0.3,y+s*0.7],[x+s,y-s*0.8]]],o);}
+function cross(x,y,s,o){return mk([[[x-s,y-s],[x+s,y+s]],[[x+s,y-s],[x-s,y+s]]],o);}
+/* ---------- handwriting from the single-line font ---------- */
+var EXTRA={"→":function(k,w){return {w:560,s:[[40,250,500,250],[380,350,500,250,380,150]]};}};
+function glyph(ch){return GL[ch]||(EXTRA[ch]&&EXTRA[ch]())||GL["?"];}
+function measure(str,h){var k=h/CAP,w=0;for(var i=0;i<str.length;i++)w+=glyph(str[i]).w*k;return w;}
+function text(str,x,y,o){
+  o=o||{};var h=o.h||40;if(o.maxW&&measure(str,h)>o.maxW)h=h*o.maxW/measure(str,h);
+  var k=h/CAP,W=measure(str,h),cx=o.align==="c"?x-W/2:(o.align==="r"?x-W:x),raws=[],R=rng(SEED++);
+  for(var i=0;i<str.length;i++){
+    var g=glyph(str[i]),gw=g.w*k,rot=(R()-0.5)*0.07,dy=(R()-0.5)*0.07*h,sc=1+(R()-0.5)*0.06,c=Math.cos(rot),s=Math.sin(rot),ox=cx+gw/2;
+    g.s.forEach(function(st){
+      var r=[];for(var j=0;j<st.length;j+=2){var px=(st[j]-g.w/2)*k*sc,py=-st[j+1]*k*sc;r.push([ox+px*c-py*s,y+dy+px*s+py*c]);}
+      if(r.length===1)r.push([r[0][0]+h*0.02,r[0][1]+h*0.01]);
+      raws.push(r);
+    });
+    cx+=gw;
+  }
+  return mk(raws,{w:o.w||Math.max(2.2,h*0.13),c:o.c||"k",amp:h*0.012});
+}
+
+/* ---------- timeline ---------- */
+var S=[], PENS={k:[],b:[],r:[]}, CAMK=[], CUES=[], CH=[], T=0;
+function ease(u){return u-Math.sin(6.283*u)/6.283*0.8;}
+function draw(pen,list,t0,t1){
+  if(!list.length)return;
+  var raw=[],tot=0,prev=PENS[pen].length?PENS[pen][PENS[pen].length-1]:null;
+  list.forEach(function(s,i){var d=0,last=i?list[i-1]:prev;if(last){var lp=last.p;d=Math.hypot(s.p[0]-lp[lp.length-2],s.p[1]-lp[lp.length-1]);}
+    var hop=i?0.04+d/5000:0,dur=0.05+s.L/1400;raw.push([hop,dur]);tot+=hop+dur;});
+  var f=(t1-t0)/tot,t=t0;
+  list.forEach(function(s,i){t+=raw[i][0]*f;s.t0=t;t+=raw[i][1]*f;s.t1=t;s.pen=pen;S.push(s);PENS[pen].push(s);});
+}
+function put(pen,list,dur,pause){draw(pen,list,T,T+dur);T+=dur+(pause==null?0.12:pause);}
+function say(pen,str,x,y,h,o){o=o||{};o.h=h;o.c=pen;var d=o.dur||Math.min(3,Math.max(0.35,str.length*0.045));put(pen,text(str,x,y,o),d,o.pause);}
+var cam={x:3000,y:1850,z:0.3};
+function camTo(x,y,z,dur){CAMK.push({t:T,x:cam.x,y:cam.y,z:cam.z});cam={x:x,y:y,z:z};CAMK.push({t:T+dur,x:x,y:y,z:z});}
+function hold(s){T+=s;}
+function chapter(title,cap){CH.push({t:T,title:title,cam:null});CUES.push({t:T,text:cap});}
+function regionCam(){CH[CH.length-1].cam={x:cam.x,y:cam.y,z:cam.z};}
+
+/* ---------- the film ---------- */
+var Z=1.25;
+// 1 Title
+chapter("Title","The agent factory builds workers, not software. Each agent is released only after it has shown, against ground truth, that it can do a specific task, and it stays under measured oversight afterwards.");
+CAMK.push({t:0,x:750,y:560,z:Z});cam={x:750,y:560,z:Z};regionCam();
+hold(0.4);
+say("k","The agent factory",750,340,100,{align:"c",dur:3});
+say("b","How an agent earns its release,",750,450,44,{align:"c"});
+say("b","and how it is kept on a leash.",750,510,44,{align:"c"});
+put("k",poly([[110,880],[110,640],[230,560],[230,640],[350,560],[350,640],[470,560],[470,880]]),1.4);
+put("k",line(70,880,520,880),0.4);
+put("k",poly([[400,600],[400,500],[440,500],[440,575]]),0.5);
+put("k",rect(150,760,60,120,{w:6}),0.5);
+put("k",[].concat(line(270,700,420,700,{w:6}),line(270,740,420,740,{w:6}),line(270,780,420,780,{w:6})),0.6);
+put("b",arrow(470,850,980,850),0.8);
+[600,740,880].forEach(function(x){put("b",[].concat(circle(x,770,22,{c:"b",w:6}),curve([[x-34,830],[x,790],[x+34,830]],{c:"b",w:6})),0.6,0.05);});
+say("k","Proposed design. Figures are illustrative.",1120,940,28,{align:"c"});
+hold(4);
+
+// 2 Persona
+chapter("Persona","What is released is a persona: a signed definition of the role. It names the accountable remit lead, the tasks it is responsible for, the tools and limits it may use, and the proficiency each task requires. A model and a prompt alone are never released.");
+camTo(2300,560,Z,1.8);put("b",arrow(1400,560,1620,560,{c:"b",w:6}),1.6,0.3);regionCam();
+say("k","Released:",1610,250,52);
+say("k","a persona,",1610,315,52);
+say("r","not a model",1610,380,52);
+put("k",rect(1620,480,320,150),0.8);
+say("k","model + prompt",1780,570,38,{align:"c",maxW:270});
+put("r",cross(1780,555,120,{c:"r",w:9}),0.6);
+put("k",arrow(1970,555,2090,555),0.5);
+put("b",rect(2120,180,880,760,{c:"b"}),1.4);
+put("b",[].concat(circle(2250,290,55,{c:"b"}),curve([[2180,400],[2250,340],[2320,400]],{c:"b"})),1);
+say("k","Document Verifier",2350,305,60,{maxW:620});
+say("b","persona v1.4, signed",2352,355,32);
+var pl=["Purpose: verify every document","Owner: the remit lead (accountable)","Authority: tools, scopes, limits","Escalates to: the analyst queue","Required proficiency, per task"];
+pl.forEach(function(s,i){say("k",s,2170,480+i*92,38,{maxW:800});});
+hold(4.5);
+
+// 3 Journey
+chapter("Journey","The work is a journey: an ordered set of tasks, each with a contract covering inputs, outputs, reversibility and the human baseline it must match. Irreversible steps, such as instructing a transfer, keep a human gate whatever the score.");
+camTo(3850,560,Z,1.8);put("b",arrow(3000,560,3170,560,{c:"b",w:6}),1.6,0.3);regionCam();
+say("k","The work: a journey of tasks",3200,240,62);
+var names=["T1 Intake","T2 Verify","T3 Match","T4 Resolve","T5 Instruct","T6 Notify"];
+function task(i){var x=3250+i*420,red=i===4,c=red?"r":"k";
+  if(i>0)put("k",line(x-120,525,x,525),0.3,0.05);
+  put(c,rect(x,460,300,130,{c:c}),0.7,0.05);
+  say(c,names[i],x+150,540,38,{align:"c",maxW:260});}
+task(0);task(1);task(2);
+put("b",line(3870,590,3870,700,{c:"b",w:6}),0.4);
+put("b",rect(3400,700,980,280,{c:"b"}),1.0);
+say("b","Task contract",3440,770,44);
+say("k","inputs → outputs, preconditions",3440,840,34,{maxW:900});
+say("k","reversibility, human baseline (14 min, 3.4% error)",3440,895,34,{maxW:900});
+say("k","ground truth source",3440,950,34);
+hold(1.2);
+camTo(5150,560,Z,2.6);task(3);task(4);
+put("r",[].concat(line(4980,460,4980,370,{c:"r"}),line(4930,370,5030,370,{c:"r"})),0.5);
+say("r","human gate",4980,335,34,{align:"c"});
+say("r","irreversible",4980,650,32,{align:"c"});
+task(5);put("k",arrow(5650,525,5880,525),0.5);
+hold(4);
+
+// 4 Policy
+chapter("Policy","Humans train the agent by writing policy and procedure. Each clause becomes up to three things: text the agent reads, a scorer that tests it, and a guard that enforces it live. A mandatory clause without its required control blocks promotion; it never quietly becomes advisory.");
+camTo(5250,1750,Z,1.8);put("b",arrow(5500,720,5500,1340,{c:"b",w:6}),1.6,0.3);regionCam();
+put("k",poly([[4570,1370],[4950,1370],[5010,1430],[5010,2130],[4570,2130],[4570,1370]]),1.2);
+put("k",poly([[4950,1370],[4950,1430],[5010,1430]],{w:6}),0.4);
+say("k","PP-112",4600,1460,54);
+say("k","Clause 4:",4600,1530,34);
+say("k","amounts over",4600,1580,34);
+say("k","$25,000 go to",4600,1630,34);
+say("k","a supervisor.",4600,1680,34);
+put("k",[].concat(line(4600,1760,4960,1760,{w:5}),line(4600,1820,4960,1820,{w:5}),line(4600,1880,4900,1880,{w:5}),line(4600,1940,4940,1940,{w:5})),0.8);
+say("k","The how: clauses become controls",5350,1400,46,{maxW:620});
+put("k",arrow(5030,1710,5330,1520),0.5);
+put("k",arrow(5030,1750,5330,1750),0.5);
+put("k",arrow(5030,1790,5330,1980),0.5);
+put("k",rect(5350,1460,550,120),0.6);say("k","Agent context",5625,1535,44,{align:"c"});
+put("b",rect(5350,1690,550,120,{c:"b"}),0.6);say("b","Eval scorer",5625,1765,44,{align:"c"});
+put("b",rect(5350,1920,550,120,{c:"b"}),0.6);say("b","Runtime guard",5625,1995,44,{align:"c"});
+say("r","Mandatory, no control: promotion blocked",5350,2115,34,{maxW:620});
+hold(4.5);
+
+// 5 Ground truth
+chapter("Ground truth","Proficiency is measured on ground truth from three sources: collected human work with known outcomes, fabricated cases for rare events (expert-checked and capped), and adversarial cases. Builders practise on one set; a sealed holdout and an independently labelled production sample decide.");
+camTo(3700,1750,Z,1.2);put("b",arrow(4540,1750,4400,1750,{c:"b",w:6}),1.0,0.3);regionCam();
+say("b","Collected",3220,1420,46,{align:"c"});
+say("b","Fabricated",3700,1420,46,{align:"c"});
+say("k","expert-checked, capped at 25%",3700,1470,28,{align:"c"});
+say("b","Adversarial",4180,1420,46,{align:"c"});
+[3220,3700,4180].forEach(function(x){put("k",arrow(x,1500,x,1620,{w:6}),0.35,0.05);});
+function bin(x,c){put(c,poly([[x-180,1650],[x-130,1980],[x+130,1980],[x+180,1650]],{c:c}),0.8);}
+bin(3220,"k");say("k","Practice",3220,1840,40,{align:"c"});say("k","builders can see it",3220,2050,28,{align:"c"});
+bin(3700,"b");put("b",[].concat(rect(3670,1730,60,50,{c:"b",w:6}),curve([[3682,1730],[3682,1700],[3700,1690],[3718,1700],[3718,1730]],{c:"b",w:6})),0.6);
+say("b","Sealed",3700,1860,40,{align:"c"});say("b","holdout",3700,1910,40,{align:"c"});say("k","evaluation service only",3700,2050,28,{align:"c"});
+bin(4180,"k");say("k","Production",4180,1840,40,{align:"c"});say("k","sample",4180,1890,40,{align:"c"});say("k","independently labelled",4180,2050,28,{align:"c"});
+hold(4.5);
+
+// 6 Ladder
+chapter("Release ladder","Autonomy is earned per task, one step at a time. Each step up has its own evidence, and the remit lead signs the exact task, level and version bundle. The rate at which approvers accept proposals shows reviewer workload; it is not proof of correctness.");
+camTo(2245,1750,Z,1.4);put("b",arrow(3020,2050,2930,2050,{c:"b",w:6}),1.2,0.3);regionCam();
+put("b",curve([[1520,1460],[1550,1420],[1580,1470],[1610,1420],[1640,1470],[1680,1440]],{c:"b",w:6}),0.6);
+say("b","the remit lead signs each step up",1700,1470,36);
+put("k",poly([[1500,2130],[1500,2050],[1780,2050],[1780,1900],[2060,1900],[2060,1750],[2340,1750],[2340,1600],[2620,1600],[2620,1450],[2920,1450]]),2.2);
+var steps=[["L0 Draft","practice only",1510,2020],["L1 Shadow","compared, never applied",1790,1870],["L2 Supervised","holdout pass, human approves",2070,1720],["L3 Sampled","independent labels meet gate",2350,1570],["L4 Autonomous","outcomes and journey replay",2630,1420]];
+steps.forEach(function(s,i){var c=i===4?"b":"k";say(c,s[0],s[2],s[3],34,{maxW:262});say("k",s[1],s[2],s[3]+75,24,{maxW:i===4?270:400});});
+hold(4.5);
+
+// 7 Separation
+chapter("Three duties","Three duties are kept apart. The evaluation service produces evidence. The remit lead approves. The leash, a separate runtime control plane, enforces live authority and can narrow it at once, without waiting for anyone. No dashboard or report grants tool access.");
+camTo(700,1750,Z,1.4);put("b",arrow(1480,1950,1400,1950,{c:"b",w:6}),1.2,0.3);regionCam();
+say("k","Command center, Atlas, DuckDB:",700,1450,32,{align:"c"});
+say("k","views and records, never permission",700,1495,32,{align:"c"});
+put("k",rect(10,1650,380,170),0.7);say("k","Evaluation",200,1720,44,{align:"c"});say("k","produces evidence",200,1785,28,{align:"c",maxW:340});
+put("k",arrow(395,1735,505,1735),0.4);
+put("k",rect(510,1650,380,170),0.7);say("k","Remit lead",700,1720,44,{align:"c"});say("k","approves the promotion",700,1785,28,{align:"c",maxW:340});
+put("k",arrow(895,1735,1005,1735),0.4);
+put("b",rect(1010,1650,380,170,{c:"b"}),0.7);say("b","The leash",1200,1720,44,{align:"c"});say("b","enforces live authority",1200,1785,28,{align:"c",maxW:340});
+put("r",arrow(1200,1830,1200,1950,{c:"r"}),0.4);
+say("r","narrows or pauses",1200,2000,32,{align:"c"});say("r","live actions at once",1200,2045,32,{align:"c"});
+hold(4.5);
+
+// 8 Dispatch
+chapter("Dispatch check","Every action is checked at the moment it is dispatched: current authority, current policy, the exact case revision and any required approval. If anything is stale, the action goes back to a human. A sustained quality drop demotes the task; a critical breach pauses it.");
+camTo(750,2900,Z,1.8);put("b",arrow(300,2100,300,2600,{c:"b",w:6}),1.6,0.3);regionCam();
+put("k",rect(60,2840,240,120),0.6);say("k","Action",180,2915,40,{align:"c"});
+put("k",arrow(305,2900,420,2900),0.4);
+put("b",poly([[620,2710],[810,2900],[620,3090],[430,2900],[620,2710]],{c:"b"}),1.0);
+say("b","check at",620,2890,32,{align:"c"});say("b","dispatch",620,2935,32,{align:"c"});
+say("b","authority, policy,",850,2700,28);say("b","case revision, approval",850,2740,28);
+put("k",arrow(815,2900,1050,2900),0.4);say("k","execute",1070,2915,40);
+put("r",arrow(620,3095,620,3200,{c:"r"}),0.4);say("r","back to a human",620,3260,36,{align:"c"});
+put("k",poly([[1100,3020],[1100,3270],[1470,3270]],{w:6}),0.6);
+put("k",dashed(1100,3160,1470,3160,{w:5}),0.6);say("k","floor",1400,3145,26);
+put("r",curve([[1110,3050],[1200,3060],[1290,3090],[1360,3150],[1420,3210],[1465,3245]],{c:"r",w:7}),0.8);
+say("r","demote",1120,3240,30);
+hold(4.5);
+
+// 9 Replay
+chapter("Journey replay","Journey replay tests what task scores miss. Here the document was verified and the action approved, but a fraud flag arrives before dispatch. Dispatch is blocked, the case is routed to a human, and the decision is recorded in Atlas.");
+camTo(2550,2900,1.05,1.8);put("b",arrow(1490,2780,1720,2780,{c:"b",w:6}),1.6,0.3);regionCam();
+say("k","Journey replay",1750,2600,58);
+put("k",line(1730,2900,1878,2900),0.3);put("b",circle(1900,2900,22,{c:"b",w:6}),0.4);put("b",check(1900,2900,12,{c:"b",w:6}),0.25);say("k","verified",1900,2850,32,{align:"c"});
+put("k",line(1922,2900,2178,2900),0.4);put("b",circle(2200,2900,22,{c:"b",w:6}),0.4);put("b",check(2200,2900,12,{c:"b",w:6}),0.25);say("k","approved",2200,2850,32,{align:"c"});
+put("k",line(2222,2900,2490,2900),0.4);put("r",circle(2520,2900,30,{c:"r"}),0.4);put("r",[].concat(line(2520,2882,2520,2902,{c:"r",w:6}),line(2520,2912,2520,2915,{c:"r",w:6})),0.3);say("r","fraud flag",2520,2840,36,{align:"c"});
+put("k",line(2550,2900,2800,2900),0.4);put("r",rect(2800,2840,220,120,{c:"r"}),0.6);put("r",cross(2910,2900,45,{c:"r"}),0.4);
+say("r","dispatch blocked",2910,3010,32,{align:"c"});
+put("k",arrow(2910,3040,2910,3130),0.4);
+say("k","routed to a human, recorded in Atlas",2910,3190,36,{align:"c",maxW:820});
+say("k","Task scores above target.",1750,3040,30);say("k","An earlier approval exists.",1750,3090,30);say("k","Neither is enough.",1750,3140,30);
+hold(4.5);
+
+// 10 Missing
+chapter("Still to build","Several pieces are still needed before the first agent acts alone. The registry has to describe each tool operation, not just each tool, and every agent needs its own revocable identity.");
+camTo(4200,2900,Z,1.6);put("b",arrow(3420,2780,3600,2780,{c:"b",w:6}),1.4,0.3);regionCam();
+say("k","Still to build",3640,2580,62);
+var miss=["Tool operation registry (draft vs send)","Ground truth governance, holdout rotation","Agent identity with revocable credentials","Runtime and orchestration, work in flight","Reviewer capacity for supervised work","Model risk evidence agreed with Compliance","Retirement of personas and tasks"];
+miss.forEach(function(s,i){var y=2670+i*85;put("k",rect(3640,y-30,40,40,{w:5}),0.3,0.05);say("k",s,3710,y+5,34,{maxW:1050});});
+hold(4.5);
+
+// 11 Close
+chapter("Close","Scope, work, how, proficiency and leash: autonomy is earned per task, on independent evidence, approved by the accountable lead, and withdrawn by the leash without waiting.");
+camTo(5450,2900,Z,1.4);put("b",arrow(4820,2600,4960,2600,{c:"b",w:6}),1.2,0.3);regionCam();
+say("k","Five pieces",5450,2620,56,{align:"c"});
+var five=[["Scope","k"],["Work","k"],["How","k"],["Proficiency","b"],["Leash","b"]];
+five.forEach(function(f,i){var x=5030+i*210;if(i)put("k",line(x-125,2840,x-85,2840,{w:5}),0.2,0.03);put(f[1],circle(x,2840,85,{c:f[1]}),0.6,0.05);say(f[1],f[0],x,2852,30,{align:"c",maxW:140});});
+say("k","Earned per task.",5450,3030,40,{align:"c"});
+say("b","Proved on evidence.",5450,3090,40,{align:"c"});
+say("r","Kept on a leash.",5450,3150,40,{align:"c"});
+hold(2.5);
+camTo(3000,1880,0.29,3.2);hold(3.4);
+put("k",text("Autonomy is earned per task, on evidence, and kept on a leash.",3000,3590,{h:130,align:"c"}),4.5);
+hold(3);
+CUES.push({t:T-7.5,text:"The whole board: scope, work, how, proficiency and leash, connected. Proposed design; figures are illustrative."});
+var END=T;
+
+/* ---------- ghost marks ---------- */
+var GH=[];(function(){var R=rng(99),words=["Q3 plan","sprint 14","x = 2y","todo","v0.3","retro","ok?","draft","42","roadmap"];
+  for(var i=0;i<46;i++){var x=150+R()*5700,y=120+R()*3450,k=R();
+    if(k<0.45)GH=GH.concat(text(words[i%words.length],x,y,{h:40+R()*50,c:R()<0.5?"g":"b"}));
+    else if(k<0.75)GH=GH.concat(circle(x,y,40+R()*90,{c:"g",w:6}));
+    else GH=GH.concat(arrow(x,y,x+120+R()*200,y+(R()-0.5)*160,{c:"g",w:6}));}})();
+
+/* ---------- rendering ---------- */
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),VW=1,VH=1,DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);render();}
+function ie(u){return u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
+function camAt(t){
+  if(override)return override;
+  var k=CAMK;if(t<=k[0].t)return k[0];
+  for(var i=1;i<k.length;i++){if(t<=k[i].t){var a=k[i-1],b=k[i],u=b.t>a.t?ie((t-a.t)/(b.t-a.t)):1;
+    return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:1/(1/a.z+(1/b.z-1/a.z)*u)};}}
+  return k[k.length-1];
+}
+function pathPrefix(s,f){
+  var p=s.p,n=p.length/2,m=f*(n-1),e=Math.floor(m);
+  ctx.beginPath();ctx.moveTo(p[0],p[1]);
+  for(var i=1;i<=e;i++)ctx.lineTo(p[2*i],p[2*i+1]);
+  if(e<n-1){var r=m-e;ctx.lineTo(p[2*e]+(p[2*e+2]-p[2*e])*r,p[2*e+1]+(p[2*e+3]-p[2*e+1])*r);}
+  ctx.stroke();
+  return [p[2*e]+((e<n-1)?(p[2*e+2]-p[2*e])*(m-e):0),p[2*e+1]+((e<n-1)?(p[2*e+3]-p[2*e+1])*(m-e):0)];
+}
+function penState(pen,t,c,sc){
+  var L=PENS[pen];if(!L.length)return null;
+  var lo=0,hi=L.length-1,idx=-1;while(lo<=hi){var md=(lo+hi)>>1;if(L[md].t0<=t){idx=md;lo=md+1;}else hi=md-1;}
+  var park=[c.x+(VW*0.62)/sc,c.y+(VH*0.75)/sc];
+  function endOf(s){return [s.p[s.p.length-2],s.p[s.p.length-1]];}
+  function startOf(s){return [s.p[0],s.p[1]];}
+  if(idx<0){var nx=L[0],dt=nx.t0-t;if(dt>0.4)return null;var u=1-dt/0.4;return lerpP(park,startOf(nx),ie(u),1-u);}
+  var s=L[idx];
+  if(t<s.t1){var u2=(t-s.t0)/(s.t1-s.t0),n=s.p.length/2,m=ease(Math.max(0,Math.min(1,u2)))*(n-1),e=Math.floor(m),r=m-e;
+    var x=s.p[2*e]+(e<n-1?(s.p[2*e+2]-s.p[2*e])*r:0),y=s.p[2*e+1]+(e<n-1?(s.p[2*e+3]-s.p[2*e+1])*r:0);return {x:x,y:y,lift:0};}
+  var nxt=L[idx+1],gap=nxt?nxt.t0-s.t1:1e9,a=endOf(s);
+  if(gap<=0.75){var u3=(t-s.t1)/gap,b=startOf(nxt),d=Math.hypot(b[0]-a[0],b[1]-a[1]);return lerpP(a,b,ie(u3),Math.sin(Math.PI*u3)*Math.min(1,0.3+d/500));}
+  var since=t-s.t1,until=nxt?nxt.t0-t:1e9;
+  if(since<0.35){var u4=since/0.35;return lerpP(a,park,ie(u4),u4);}
+  if(until<0.4){var u5=1-until/0.4;return lerpP(park,startOf(nxt),ie(u5),1-u5);}
+  return null;
+}
+function lerpP(a,b,u,lift){return {x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,lift:lift};}
+function drawMarker(sx,sy,lift,color,k){
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.save();ctx.globalAlpha=0.16-0.06*lift;ctx.filter="blur("+(3+8*lift)+"px)";ctx.fillStyle="#000";
+  ctx.beginPath();ctx.ellipse(sx+(30+60*lift)*k,sy+(18+40*lift)*k,70*k,13*k,-0.75,0,6.283);ctx.fill();ctx.restore();
+  ctx.translate(sx+6*lift*k,sy-16*lift*k);ctx.rotate(-0.85);ctx.scale(k,k);
+  ctx.fillStyle="#3a3d42";ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(14,-6);ctx.lineTo(14,6);ctx.lineTo(0,3);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#e9ebee";ctx.strokeStyle="#aab0b7";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(14,-7);ctx.lineTo(32,-12);ctx.lineTo(32,12);ctx.lineTo(14,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.fillRect(32,-13,14,26);
+  ctx.fillStyle="#fbfbfc";ctx.beginPath();if(ctx.roundRect)ctx.roundRect(46,-13,118,26,6);else ctx.rect(46,-13,118,26);ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(160,-14,30,28,7);else ctx.rect(160,-14,30,28);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,0.55)";ctx.fillRect(52,-9,104,5);
+  ctx.restore();
+}
+function strokeSet(list,t,alpha,vb){
+  for(var i=0;i<list.length;i++){var s=list[i];
+    if(t!=null&&s.t0>t)continue;
+    var b=s.bb;if(b[2]<vb[0]||b[0]>vb[2]||b[3]<vb[1]||b[1]>vb[3])continue;
+    ctx.strokeStyle=COL[s.c];ctx.globalAlpha=alpha;ctx.lineWidth=s.w;
+    var f=t==null||t>=s.t1?1:ease((t-s.t0)/(s.t1-s.t0));pathPrefix(s,f);}
+}
+var cur=0,playing=false,override=null,last=null;
+function render(){
+  var t=cur,c=camAt(t),sc=(VW/1920)*c.z;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  ctx.fillStyle="#cfd3d8";ctx.fillRect(0,0,VW,VH);
+  ctx.setTransform(DPR*sc,0,0,DPR*sc,DPR*(VW/2-c.x*sc),DPR*(VH/2-c.y*sc));
+  ctx.fillStyle="#aeb4bb";ctx.fillRect(-60,-60,BW+120,BH+120);
+  ctx.fillStyle="#c9ced4";ctx.fillRect(1800,BH+60,2400,60);
+  var gr=ctx.createLinearGradient(0,0,BW,BH);gr.addColorStop(0,"#fdfcf8");gr.addColorStop(1,"#f6f5f0");ctx.fillStyle=gr;ctx.fillRect(0,0,BW,BH);
+  var vb=[c.x-VW/2/sc,c.y-VH/2/sc,c.x+VW/2/sc,c.y+VH/2/sc];
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.globalCompositeOperation="multiply";
+  strokeSet(GH,null,0.07,vb);
+  strokeSet(S,t,0.94,vb);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  var off=((-c.x*sc*0.35)%(VW*2)+VW*2)%(VW*2)-VW*0.5,sh=ctx.createLinearGradient(off,0,off+VW*0.6,VH);
+  sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(0.5,"rgba(255,255,255,0.13)");sh.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=sh;ctx.fillRect(0,0,VW,VH);
+  if(!override){var mk=VW/1920*1.15;["k","b","r"].forEach(function(p){var st=penState(p,t,c,sc);if(st)drawMarker(VW/2+(st.x-c.x)*sc,VH/2+(st.y-c.y)*sc,st.lift,COL[p],mk);});}
+}
+/* ---------- controls ---------- */
+var playB=document.getElementById("play"),scrub=document.getElementById("scrub"),timeE=document.getElementById("time"),capE=document.getElementById("cap"),chE=document.getElementById("chapters");
+var mq=window.matchMedia("(prefers-reduced-motion: reduce)");
+scrub.max=END.toFixed(2);
+CH.forEach(function(ch,i){var b=document.createElement("button");b.textContent=(i+1)+". "+ch.title;b.onclick=function(){goChapter(i)};chE.appendChild(b);});
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
+var lastCap=-1,lastCh=-1;
+function ui(){
+  scrub.value=cur.toFixed(2);timeE.textContent=fmt(cur)+" / "+fmt(END);
+  var ci=0;for(var i=0;i<CUES.length;i++)if(CUES[i].t<=cur+0.001)ci=i;
+  if(override!=null){ci=-1;}
+  if(ci!==lastCap&&ci>=0){capE.textContent=CUES[ci].text;lastCap=ci;}
+  var hi=0;for(var j=0;j<CH.length;j++)if(CH[j].t<=cur+0.001)hi=j;
+  if(override&&overrideCh!=null)hi=overrideCh;
+  if(hi!==lastCh){[].forEach.call(chE.children,function(b,k){if(k===hi)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});lastCh=hi;}
+}
+var overrideCh=null;
+function seek(t){cur=Math.max(0,Math.min(END,t));override=null;overrideCh=null;render();ui();}
+function goChapter(i){i=Math.max(0,Math.min(CH.length-1,i));
+  if(mq.matches){playB.textContent="Play";cur=END;override=CH[i].cam;overrideCh=i;capE.textContent=CUES[i].text;lastCap=-2;render();ui();}
+  else seek(CH[i].t+0.01);
+  if(history.replaceState)history.replaceState(null,"","#scene-"+(i+1));}
+function setPlay(p){playing=p&&!mq.matches;playB.textContent=playing?"Pause":"Play";if(playing){if(cur>=END)seek(0);last=null;requestAnimationFrame(tick);}}
+function tick(ts){if(!playing)return;if(last!=null){cur+=Math.min(0.1,(ts-last)/1000);if(cur>=END){cur=END;playing=false;playB.textContent="Play";}}last=ts;override=null;render();ui();if(playing)requestAnimationFrame(tick);}
+playB.onclick=function(){setPlay(!playing)};
+document.getElementById("restart").onclick=function(){seek(0);setPlay(true)};
+scrub.oninput=function(){seek(parseFloat(scrub.value))};
+function curCh(){var hi=0;for(var j=0;j<CH.length;j++)if(CH[j].t<=cur+0.001)hi=j;return overrideCh!=null?overrideCh:hi;}
+document.addEventListener("keydown",function(e){var tg=e.target.tagName;
+  if(e.key===" "&&tg!=="BUTTON"&&tg!=="INPUT"){e.preventDefault();setPlay(!playing);}
+  else if(e.key==="ArrowRight"&&tg!=="INPUT"){goChapter(curCh()+1);}
+  else if(e.key==="ArrowLeft"&&tg!=="INPUT"){goChapter(curCh()-1);}
+  else if(e.key==="Home"&&tg!=="INPUT"){seek(0);}});
+var x0=null;cv.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+cv.addEventListener("touchend",function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)goChapter(curCh()+(dx<0?1:-1));x0=null;});
+mq.addEventListener&&mq.addEventListener("change",function(){if(mq.matches){playing=false;playB.textContent="Play";cur=END;override=CH[CH.length-1].cam?{x:3000,y:1880,z:0.29}:null;render();ui();}});
+window.addEventListener("resize",resize);
+resize();
+var h=location.hash,m;
+if((m=h.match(/scene-(\d+)/))){goChapter(parseInt(m[1],10)-1);if(!mq.matches)setPlay(true);}
+else if((m=h.match(/t=([\d.]+)/))){seek(parseFloat(m[1]));playB.textContent="Play";}
+else if(mq.matches){cur=END;override={x:3000,y:1880,z:0.29};playB.textContent="Play";render();ui();capE.textContent="The finished board. Choose a chapter to move to its part of the board.";}
+else{seek(0);setPlay(true);}
+
 })();
 </script>
 </body>
