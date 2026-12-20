@@ -26,7 +26,7 @@ Read [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md) first. It defines th
 | `architecture/SCHEMA.md` | Sample schema contracts (DuckDB DDL, JSON Schema, Java shape) and open questions | Sample, in review |
 | `INDEX.md` | Index for expert review, simulation results and known failures | Reference |
 | `index.html`, `executive-animation.html`, `autonomous-delivery.html` | Concept pages for the site | Published |
-| `agent-factory.html`, `agent-factory/DESIGN.md` | Agent factory mockups and design note: persona, journeys and tasks, policy, proficiency, leash | Proposed |
+| `agent-factory.html`, `agent-factory-explainer.html`, `agent-factory/DESIGN.md` | Agent factory mockups, animated explainer and design note: persona, journeys and tasks, policy, proficiency, leash | Proposed |
 | Branch `add-proof-driven-delivery-system` | v0.3.1 operating detail. It is unmerged and predates the owner's premises | Reference only |
 
 ## Settled premises you must not contradict

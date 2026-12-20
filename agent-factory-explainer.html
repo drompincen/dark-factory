@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent factory: a whiteboard explainer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+:root{--ink:#22262B;--blue:#1F4E8C;--red:#B42318;--board:#FCFCFA}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEE;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 32px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+header h1{margin:0;font-size:18px;font-weight:600}
+header a{color:var(--blue);font-size:14px}
+.board{position:relative;background:var(--board);border:10px solid #C9CDD3;border-radius:6px;box-shadow:0 2px 0 #B5BAC1;aspect-ratio:16/9;overflow:hidden}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.scene{display:none}
+.scene.on{display:inline}
+.ink{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ink.b{stroke:var(--blue)}.ink.r{stroke:var(--red)}.ink.thin{stroke-width:2}.ink.dash{stroke-dasharray:8 8}
+.w{font-family:Kalam,"Comic Sans MS",cursive;fill:var(--ink);font-size:26px}
+.w.b{fill:var(--blue)}.w.r{fill:var(--red)}.w.s{font-size:20px}.w.l{font-size:44px;font-weight:700}.w.m{font-size:32px;font-weight:700}
+.cap{min-height:72px;margin:16px 4px 8px;font-size:17px;line-height:1.55;max-width:900px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.bar button.p{background:var(--blue);color:#fff}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dots button{min-width:28px;min-height:28px;padding:0;border-radius:50%;border:1px solid #9AA1AA;background:#fff;color:#3A4350;font-size:12px}
+.dots button[aria-current="step"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{font-size:14px;color:#4A5361}
+</style>
+</head>
+<body>
+<main>
+<header><h1>The agent factory: how an agent earns its release</h1><a href="agent-factory.html">Platform mockups</a></header>
+<div class="board" role="img" aria-label="Whiteboard drawing for the current scene; the caption below describes it">
+<svg viewBox="0 0 1200 675" aria-hidden="true">
+<defs>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#22262B" stroke-width="2"/></marker>
+</defs>
+<g filter="url(#rough)">
+
+<!-- 1 Title -->
+<g class="scene" data-cap="The agent factory builds workers, not software. Each agent is released only after it has shown, against ground truth, that it can do a specific task, and it stays under measured oversight afterwards.">
+<path class="ink" d="M120 540 L120 330 L220 260 L220 330 L320 260 L320 330 L420 260 L420 540 Z"/>
+<path class="ink" d="M360 290 L360 190 L395 190 L395 255"/>
+<rect class="ink thin" x="160" y="420" width="60" height="120"/>
+<path class="ink thin" d="M260 390 h110 M260 430 h110 M260 470 h110"/>
+<path class="ink b" d="M420 500 L700 500" marker-end="url(#ah)"/>
+<circle class="ink b" cx="500" cy="452" r="13"/><path class="ink b" d="M480 492 Q500 462 520 492"/>
+<circle class="ink b" cx="590" cy="452" r="13"/><path class="ink b" d="M570 492 Q590 462 610 492"/>
+<text class="w l" x="560" y="250">The agent factory</text>
+<text class="w" x="562" y="300">How an agent earns its release,</text>
+<text class="w" x="562" y="338">and how it is kept on a leash.</text>
+</g>
+
+<!-- 2 Persona -->
+<g class="scene" data-cap="What is released is a persona: a signed definition of the role. It names the accountable remit lead, the tasks it is responsible for, the tools and limits it may use, and the proficiency each task requires. A model and a prompt alone are never released.">
+<rect class="ink" x="90" y="260" width="220" height="110" rx="8"/>
+<text class="w" x="118" y="325">model + prompt</text>
+<path class="ink r" d="M80 250 L320 380 M320 250 L80 380"/>
+<path class="ink" d="M340 315 L440 315" marker-end="url(#ah)"/>
+<rect class="ink b" x="470" y="110" width="560" height="460" rx="14"/>
+<circle class="ink b" cx="560" cy="200" r="42"/><path class="ink b" d="M505 290 Q560 230 615 290"/>
+<text class="w m" x="650" y="195">Document Verifier</text>
+<text class="w s" x="652" y="228">persona v1.4 · signed</text>
+<text class="w" x="510" y="350">Purpose: verify every document in the packet</text>
+<text class="w" x="510" y="395">Owner: the remit lead (accountable)</text>
+<text class="w" x="510" y="440">Authority: tools, scopes, limits, data classes</text>
+<text class="w" x="510" y="485">Escalates to: the analyst queue</text>
+<text class="w" x="510" y="530">Required proficiency, per task</text>
+</g>
+
+<!-- 3 Journey -->
+<g class="scene" data-cap="The work is a journey: an ordered set of tasks, each with a contract (inputs, outputs, reversibility and the human baseline it must match). Irreversible steps, like instructing a transfer, keep a human gate whatever the score.">
+<text class="w m" x="80" y="120">Journey: non-ACAT transfer</text>
+<path class="ink" d="M50 340 L80 340 M210 340 L250 340 M380 340 L420 340 M550 340 L590 340 M720 340 L760 340 M900 340 L940 340"/>
+<path class="ink" d="M1070 340 L1150 340" marker-end="url(#ah)"/>
+<rect class="ink" x="80" y="300" width="130" height="80" rx="8"/><text class="w s" x="98" y="348">T1 Intake</text>
+<rect class="ink" x="250" y="300" width="130" height="80" rx="8"/><text class="w s" x="268" y="348">T2 Verify</text>
+<rect class="ink" x="420" y="300" width="130" height="80" rx="8"/><text class="w s" x="438" y="348">T3 Match</text>
+<rect class="ink" x="590" y="300" width="130" height="80" rx="8"/><text class="w s" x="604" y="348">T4 Resolve</text>
+<rect class="ink r" x="760" y="300" width="140" height="80" rx="8"/><text class="w s r" x="772" y="348">T5 Instruct</text>
+<path class="ink r" d="M830 300 L830 230 M800 230 L860 230"/><text class="w s r" x="760" y="215">human gate</text>
+<rect class="ink" x="940" y="300" width="130" height="80" rx="8"/><text class="w s" x="958" y="348">T6 Notify</text>
+<path class="ink b thin" d="M315 380 L315 450"/>
+<rect class="ink b" x="200" y="450" width="520" height="150" rx="10"/>
+<text class="w b" x="225" y="495">Task contract</text>
+<text class="w s" x="225" y="530">inputs → outputs · preconditions</text>
+<text class="w s" x="225" y="562">reversibility · human baseline: 14 min, 3.4% error</text>
+<text class="w s" x="225" y="592">ground truth source</text>
+</g>
+
+<!-- 4 Policy -->
+<g class="scene" data-cap="Humans train the agent by writing policy and procedure. Each clause becomes up to three things: text the agent reads, a scorer that tests it, and a guard that enforces it live. A mandatory clause without its required control blocks promotion; it never quietly becomes advisory.">
+<path class="ink" d="M90 120 L330 120 L370 160 L370 560 L90 560 Z M330 120 L330 160 L370 160"/>
+<text class="w m" x="115" y="200">PP-112</text>
+<text class="w s" x="115" y="250">§4 Amounts over</text>
+<text class="w s" x="115" y="280">$25,000 go to a</text>
+<text class="w s" x="115" y="310">supervisor.</text>
+<path class="ink thin" d="M115 360 h220 M115 400 h220 M115 440 h180 M115 480 h200"/>
+<path class="ink" d="M380 300 L620 170" marker-end="url(#ah)"/>
+<path class="ink" d="M380 330 L620 330" marker-end="url(#ah)"/>
+<path class="ink" d="M380 360 L620 490" marker-end="url(#ah)"/>
+<rect class="ink" x="640" y="130" width="300" height="80" rx="8"/><text class="w" x="665" y="180">Agent context</text>
+<rect class="ink b" x="640" y="290" width="300" height="80" rx="8"/><text class="w b" x="665" y="340">Eval scorer</text>
+<rect class="ink b" x="640" y="450" width="300" height="80" rx="8"/><text class="w b" x="665" y="500">Runtime guard</text>
+<text class="w s r" x="640" y="600">Mandatory, no control → promotion blocked</text>
+</g>
+
+<!-- 5 Ground truth -->
+<g class="scene" data-cap="Proficiency is measured on ground truth from three sources: collected human work with known outcomes, fabricated cases for rare events (expert-checked and capped), and adversarial cases. Builders practise on one set; a sealed holdout and an independently labelled production sample decide.">
+<text class="w b" x="110" y="110">Collected</text>
+<text class="w b" x="470" y="110">Fabricated</text><text class="w s" x="470" y="140">expert-checked · capped at 25%</text>
+<text class="w b" x="860" y="110">Adversarial</text>
+<path class="ink thin" d="M170 160 L230 300" marker-end="url(#ah)"/>
+<path class="ink thin" d="M540 160 L560 300" marker-end="url(#ah)"/>
+<path class="ink thin" d="M920 160 L900 300" marker-end="url(#ah)"/>
+<path class="ink" d="M120 320 L160 560 L340 560 L380 320"/>
+<text class="w" x="185" y="460">Practice</text><text class="w s" x="160" y="600">builders can see it</text>
+<path class="ink b" d="M460 320 L500 560 L680 560 L720 320"/>
+<rect class="ink b" x="560" y="400" width="60" height="48" rx="4"/><path class="ink b" d="M572 400 v-18 a18 18 0 0 1 36 0 v18"/>
+<text class="w b" x="505" y="500">Sealed holdout</text><text class="w s" x="490" y="600">evaluation service only</text>
+<path class="ink" d="M800 320 L840 560 L1020 560 L1060 320"/>
+<text class="w" x="840" y="450">Production</text><text class="w" x="860" y="490">sample</text><text class="w s" x="810" y="600">independently labelled</text>
+</g>
+
+<!-- 6 Ladder -->
+<g class="scene" data-cap="Autonomy is earned per task, one step at a time. Each step up has its own evidence, and the remit lead signs the exact task, level and version bundle. Approval rates show reviewer workload; they are not proof of correctness.">
+<path class="ink" d="M100 600 L100 520 L300 520 L300 430 L500 430 L500 340 L700 340 L700 250 L900 250 L900 160 L1110 160"/>
+<text class="w m" style="font-size:27px" x="115" y="505">L0 Draft</text><text class="w s" x="120" y="570">practice only</text>
+<text class="w m" style="font-size:27px" x="315" y="415">L1 Shadow</text><text class="w s" x="320" y="480">compared, never applied</text>
+<text class="w m" style="font-size:27px" x="515" y="325">L2 Supervised</text><text class="w s" x="520" y="390">holdout pass · human approves</text>
+<text class="w m" style="font-size:27px" x="715" y="235">L3 Sampled</text><text class="w s" x="720" y="300">independent labels meet gate</text>
+<text class="w m b" style="font-size:27px" x="915" y="145">L4 Autonomous</text><text class="w s" x="920" y="210">outcomes + journey replay</text>
+<path class="ink b" d="M140 120 q20 -30 40 0 t40 0 t40 0 l30 -20"/>
+<text class="w b" x="320" y="125">remit lead signs each step up</text>
+</g>
+
+<!-- 7 Separation -->
+<g class="scene" data-cap="Three duties are kept apart. The evaluation service produces evidence. The remit lead approves. The leash, a separate runtime control plane, enforces live authority and can narrow it at once, without waiting for anyone. No dashboard or report grants tool access.">
+<rect class="ink" x="70" y="250" width="290" height="130" rx="12"/><text class="w m" x="95" y="310">Evaluation</text><text class="w s" x="95" y="350">produces evidence</text>
+<rect class="ink" x="455" y="250" width="290" height="130" rx="12"/><text class="w m" x="480" y="310">Remit lead</text><text class="w s" x="480" y="350">approves the promotion</text>
+<rect class="ink b" x="840" y="250" width="290" height="130" rx="12"/><text class="w m b" x="865" y="310">The leash</text><text class="w s" x="865" y="350">enforces live authority</text>
+<path class="ink" d="M360 315 L450 315" marker-end="url(#ah)"/>
+<path class="ink" d="M745 315 L835 315" marker-end="url(#ah)"/>
+<path class="ink r" d="M985 380 L985 470" marker-end="url(#ah)"/>
+<text class="w s r" x="830" y="510">narrows or pauses live</text><text class="w s r" x="830" y="540">actions at once</text>
+<text class="w s" x="70" y="160">Command center, Atlas, DuckDB: views and records, never permission</text>
+</g>
+
+<!-- 8 Dispatch check -->
+<g class="scene" data-cap="Every action is checked at the moment it is dispatched: current authority, current policy, the exact case revision and any required approval. If anything is stale, the action goes back to a human. A sustained quality drop demotes the task; a critical breach pauses it.">
+<rect class="ink" x="70" y="230" width="200" height="100" rx="10"/><text class="w" x="100" y="290">Action</text>
+<path class="ink" d="M270 280 L380 280" marker-end="url(#ah)"/>
+<path class="ink b" d="M520 130 L670 280 L520 430 L370 280 Z"/>
+<text class="w s b" x="445" y="270">check at</text><text class="w s b" x="450" y="300">dispatch</text>
+<text class="w s" x="700" y="160">authority · policy</text><text class="w s" x="700" y="190">case revision · approval</text>
+<path class="ink" d="M670 280 L860 280" marker-end="url(#ah)"/><text class="w" x="880" y="290">execute</text>
+<path class="ink r" d="M520 430 L520 520" marker-end="url(#ah)"/><text class="w r" x="440" y="560">back to a human</text>
+<path class="ink thin" d="M800 420 L800 600 L1130 600"/>
+<path class="ink thin dash" d="M800 520 L1130 520"/><text class="w s" x="1010" y="510">floor</text>
+<path class="ink r" d="M810 450 L880 455 L940 470 L1000 500 L1060 545 L1120 575"/>
+<text class="w s r" x="1000" y="640">demote</text>
+</g>
+
+<!-- 9 Replay -->
+<g class="scene" data-cap="Journey replay tests what task scores miss. Here the document was verified and the action approved, but a fraud flag arrives before dispatch. Dispatch is blocked, the case is routed to a human, and the decision is recorded in Atlas.">
+<path class="ink" d="M60 340 L1140 340"/>
+<circle class="ink" cx="150" cy="340" r="16"/><text class="w s" x="90" y="300">verified</text><path class="ink b thin" d="M140 340 l7 8 l14 -16"/>
+<circle class="ink" cx="380" cy="340" r="16"/><text class="w s" x="320" y="300">approved</text><path class="ink b thin" d="M370 340 l7 8 l14 -16"/>
+<circle class="ink r" cx="620" cy="340" r="22"/><path class="ink r" d="M620 326 v16 M620 350 v2"/><text class="w r" x="550" y="295">fraud flag</text>
+<rect class="ink r" x="800" y="300" width="160" height="80" rx="8"/><path class="ink r" d="M800 300 L960 380 M960 300 L800 380"/><text class="w s r" x="805" y="420">dispatch blocked</text>
+<path class="ink" d="M880 440 L880 520" marker-end="url(#ah)"/>
+<text class="w" x="720" y="570">routed to a human, recorded in Atlas</text>
+<text class="w s" x="90" y="460">Task scores above target.</text><text class="w s" x="90" y="490">An earlier approval exists.</text><text class="w s" x="90" y="520">Neither is enough.</text>
+</g>
+
+<!-- 10 Missing -->
+<g class="scene" data-cap="Several pieces are still needed before the first agent acts alone. The registry has to describe each tool operation, not just each tool, and every agent needs its own revocable identity.">
+<text class="w m" x="120" y="120">Still to build</text>
+<rect class="ink thin" x="120" y="170" width="30" height="30"/><text class="w" x="170" y="195">Tool operation registry (draft vs send)</text>
+<rect class="ink thin" x="120" y="230" width="30" height="30"/><text class="w" x="170" y="255">Ground truth governance and holdout rotation</text>
+<rect class="ink thin" x="120" y="290" width="30" height="30"/><text class="w" x="170" y="315">Agent identity with revocable credentials</text>
+<rect class="ink thin" x="120" y="350" width="30" height="30"/><text class="w" x="170" y="375">Runtime and orchestration, work in flight</text>
+<rect class="ink thin" x="120" y="410" width="30" height="30"/><text class="w" x="170" y="435">Reviewer capacity for supervised work</text>
+<rect class="ink thin" x="120" y="470" width="30" height="30"/><text class="w" x="170" y="495">Model risk evidence agreed with Compliance</text>
+<rect class="ink thin" x="120" y="530" width="30" height="30"/><text class="w" x="170" y="555">Retirement of personas and tasks</text>
+</g>
+
+<!-- 11 Close -->
+<g class="scene" data-cap="Scope, work, how, proficiency and leash: autonomy is earned per task, on independent evidence, approved by the accountable lead, and withdrawn by the leash without waiting.">
+<circle class="ink" cx="160" cy="330" r="80"/><text class="w" x="118" y="340">Scope</text>
+<circle class="ink" cx="380" cy="330" r="80"/><text class="w" x="342" y="340">Work</text>
+<circle class="ink" cx="600" cy="330" r="80"/><text class="w" x="570" y="340">How</text>
+<circle class="ink b" cx="820" cy="330" r="80"/><text class="w b" x="755" y="340">Proficiency</text>
+<circle class="ink b" cx="1040" cy="330" r="80"/><text class="w b" x="1000" y="340">Leash</text>
+<path class="ink thin" d="M240 330 h60 M460 330 h60 M680 330 h60 M900 330 h60"/>
+<text class="w" x="160" y="520">Earned per task. Proved on evidence. Kept on a leash.</text>
+</g>
+
+</g>
+</svg>
+</div>
+<p class="cap" id="cap" aria-live="polite"></p>
+<div class="bar">
+<button id="back" aria-label="Previous scene">Back</button>
+<button id="play" class="p">Pause</button>
+<button id="next" aria-label="Next scene">Next</button>
+<span class="count" id="count"></span>
+<div class="dots" id="dots"></div>
+</div>
+</main>
+<script>
+(function(){
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var cap=document.getElementById('cap'),count=document.getElementById('count'),dots=document.getElementById('dots'),play=document.getElementById('play');
+  var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var cur=0,timer=null,playing=!mq.matches;
+  scenes.forEach(function(s,i){var b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label','Scene '+(i+1));b.onclick=function(){go(i)};dots.appendChild(b);});
+  function draw(s){
+    var els=[].slice.call(s.querySelectorAll('.ink,.w')),t=0,still=mq.matches;
+    els.forEach(function(el){
+      el.style.transition='none';
+      if(el.classList.contains('ink')){
+        var L=el.getTotalLength?el.getTotalLength():400;
+        el.style.strokeDasharray=el.classList.contains('dash')?'8 8':L;
+        el.style.strokeDashoffset=still||el.classList.contains('dash')?0:L;
+      } else { el.style.opacity=still?1:0; }
+    });
+    if(still) return 0;
+    s.getBoundingClientRect();
+    els.forEach(function(el){
+      if(el.classList.contains('ink')){
+        var L=el.getTotalLength?el.getTotalLength():400,d=Math.min(1.4,Math.max(0.35,L/900));
+        el.style.transition='stroke-dashoffset '+d+'s ease-in-out '+t+'s';
+        if(!el.classList.contains('dash')) el.style.strokeDashoffset=0;
+        t+=d*0.7;
+      } else {
+        el.style.transition='opacity .45s ease '+t+'s'; el.style.opacity=1; t+=0.3;
+      }
+    });
+    return t;
+  }
+  function go(i){
+    cur=(i+scenes.length)%scenes.length;
+    scenes.forEach(function(s,k){s.classList.toggle('on',k===cur)});
+    [].forEach.call(dots.children,function(b,k){if(k===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+    cap.textContent=scenes[cur].getAttribute('data-cap');
+    count.textContent='Scene '+(cur+1)+' of '+scenes.length;
+    if(history.replaceState) history.replaceState(null,'','#scene-'+(cur+1));
+    var t=draw(scenes[cur]);
+    clearTimeout(timer);
+    if(playing && cur<scenes.length-1) timer=setTimeout(function(){go(cur+1)},(t+6)*1000);
+    if(cur===scenes.length-1 && playing){playing=false;play.textContent='Play';}
+  }
+  play.onclick=function(){playing=!playing;play.textContent=playing?'Pause':'Play';if(playing){go(cur===scenes.length-1?0:cur)}else clearTimeout(timer);};
+  play.textContent=playing?'Pause':'Play';
+  document.getElementById('next').onclick=function(){go(cur+1)};
+  document.getElementById('back').onclick=function(){go(cur-1)};
+  document.addEventListener('keydown',function(e){if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+  var x0=null,board=document.querySelector('.board');
+  board.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  board.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));x0=null;});
+  mq.addEventListener&&mq.addEventListener('change',function(){if(mq.matches){playing=false;clearTimeout(timer);play.textContent='Play';}go(cur);});
+  var m=location.hash.match(/scene-(\d+)/);
+  go(m?parseInt(m[1],10)-1:0);
+})();
+</script>
+</body>
+</html>
