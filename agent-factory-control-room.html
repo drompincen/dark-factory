@@ -3,688 +3,433 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent factory: a walk-through of a car insurance claim</title>
-<meta name="claude:search" content="A guided walk-through of an agent factory in four steps, written for someone with no background. 1: the group of journeys an insurer runs for car and home customers. 2: one journey, the car accident claim, from report to repaired, with who does each step. 3: a simulated work floor where digital workers (square faces) do each step and people (round blue faces) sign off or take over; the viewer decides for the person, and one claim shows a kick-out where the damage assessor hands a blurry-photo claim to a human assessor whose correction becomes training. 4: the whole workforce of digital personas and people, with what each digital worker was taught, the test it passed, how the training shows in its work, and the training under way.">
+<title>Control room</title>
+<meta name="description" content="A working mock of the control room app, seen by each of the seven people who use it. Illustrative data.">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f6f6f4,#101113);--card:light-dark(#ffffff,#18191c);--ink:light-dark(#15171a,#eceef0);--mut:light-dark(#6a6f76,#9aa0a8);--line:light-dark(#e3e3df,#2a2c30);--soft:light-dark(#efefec,#202226);
---ai:light-dark(#15171a,#e6e8ea);--aiOn:light-dark(#ffffff,#15171a);--hu:light-dark(#2952cc,#7c9bff);--huSoft:light-dark(#e9eefc,#1c2440);--claim:light-dark(#d7263d,#ff6b7d);--ok:light-dark(#1d7a46,#5fd08f)}
+--bg:light-dark(#fff,#141619);--side:light-dark(#f3f5f7,#1b1e22);--ink:light-dark(#14181d,#e9ecef);--mut:light-dark(#5b6570,#9aa4ae);--line:light-dark(#dde2e7,#2f343a);--hard:light-dark(#aab3bc,#59626c);--soft:light-dark(#f3f5f7,#1f2328);
+--hu:light-dark(#2350c8,#8aa8ff);--huF:light-dark(#2350c8,#3a63d8);--huS:light-dark(#e8eefc,#1d2745);--red:light-dark(#c4202f,#ff7a83);--redS:light-dark(#fcebec,#3a1d21);--ok:light-dark(#1a7044,#63cd93);--okS:light-dark(#e6f4ec,#17321f);--ai:light-dark(#14181d,#e9ecef);--aiOn:light-dark(#fff,#14181d)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button{font:inherit;color:inherit;cursor:pointer}
-a{color:inherit}
-.wrap{max-width:1440px;margin:0 auto;padding:0 28px}
-/* top bar */
-.bar{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;padding:18px 0 14px}
-.brand{font-size:13px;color:var(--mut);letter-spacing:.02em}
-.brand b{color:var(--ink);font-weight:650}
-.nav{display:flex;gap:4px;background:var(--soft);border-radius:9px;padding:3px}
-.nav a{padding:6px 12px;border-radius:7px;text-decoration:none;font-size:14px;color:var(--mut)}
-.nav a[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.sp{flex:1}
-.ctl{display:flex;gap:8px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:40px;font-size:14px}
-.btn:hover{border-color:var(--mut)}
-.btn.stop{color:var(--claim);border-color:color-mix(in srgb,var(--claim) 40%,transparent)}
-.btn.stop[aria-pressed=true]{background:var(--claim);color:#fff}
-/* claim header */
-.claimhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end;padding:10px 0 20px;border-bottom:1px solid var(--line)}
-h1{font-size:clamp(26px,3vw,36px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
-.claimhead p{margin:6px 0 0;color:var(--mut);font-size:16px}
-.pick{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.pick button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;text-align:left;min-height:44px}
-.pick button small{display:block;color:var(--mut);font-size:12px}
-.pick button[aria-pressed=true]{border-color:var(--claim);box-shadow:inset 0 0 0 1px var(--claim)}
-.status{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:16px 0 0;font-size:14px;color:var(--mut)}
-.status b{color:var(--ink);font-weight:600}
-.status .now{color:var(--ink);font-size:16px}
-.status .now b{color:var(--claim)}
-/* floor */
-.floor{position:relative;margin:18px 0 0}
-.line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
-.stn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,box-shadow .3s,opacity .3s}
-.stn .n{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
-.stn h2{font-size:15px;margin:-6px 0 0;font-weight:650;line-height:1.3}
-.stn.on{border-color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.08),inset 0 4px 0 var(--claim)}
-.stn .here{display:none;color:var(--claim);font-weight:600}.stn.on .here,.stn.gate .here{display:inline}
-.stn.gate{border-color:var(--hu);box-shadow:0 0 0 3px color-mix(in srgb,var(--hu) 25%,transparent)}
-.stn.halt .wk .av{opacity:.35}
-.wk{display:flex;align-items:flex-start;gap:10px;border:0;background:none;padding:4px;margin:-4px;border-radius:10px;text-align:left;width:calc(100% + 8px)}
-.wk:hover{background:var(--soft)}
-.wk:focus-visible{outline:2px solid var(--hu)}
-.av{flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.02em}
-.av.ai{width:38px;height:38px;border-radius:9px;background:var(--ai);color:var(--aiOn)}
-.av.hu{width:38px;height:38px;border-radius:50%;background:var(--hu);color:#fff}
-.av.sm{width:28px;height:28px;font-size:11px}
-.av.sm.ai{border-radius:6px}
-.wk .nm{font-weight:600;font-size:14px;line-height:1.25}
-.wk .rl{font-size:12px;color:var(--mut);line-height:1.3}
-.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:1px 5px;border-radius:4px;vertical-align:1px;margin-left:4px}
-.tag.ai{background:var(--ai);color:var(--aiOn)}
-.tag.hu{background:var(--hu);color:#fff}
-.say{flex:none;font-size:13.5px;line-height:1.45;background:var(--soft);border-radius:10px;padding:10px 11px;min-height:84px;color:var(--mut);position:relative}
-.stn.on .say{background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--ink)}
-.stn.gate .say{background:var(--huSoft);color:var(--ink)}
-.say .cur{display:inline-block;width:7px;height:14px;background:currentColor;margin-left:3px;vertical-align:-2px;animation:bl 1s steps(2) infinite}
-@keyframes bl{50%{opacity:0}}
-.sign{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);line-height:1.3;border:0;background:none;padding:2px;margin:-2px;text-align:left;border-radius:8px}
-.sign:hover{background:var(--soft)}
-.stn.gate .sign{color:var(--hu);font-weight:600}
-.q{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);min-height:16px;margin-top:auto}
-.q i{width:14px;height:10px;border-radius:2px;background:var(--line)}
-.track{position:relative;height:44px;margin:12px 0 0;border-radius:10px;background:repeating-linear-gradient(90deg,var(--soft) 0 18px,var(--bg) 18px 22px);border:1px solid var(--line)}
-.joe{position:absolute;top:6px;left:0;height:30px;padding:0 12px 0 10px;display:flex;align-items:center;gap:7px;border-radius:8px;background:var(--claim);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:transform 1s cubic-bezier(.6,0,.3,1);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.joe.ended{background:var(--ok)}
-.joe svg{flex:none}
-/* below */
-.below{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin:26px 0 0}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.panel h3{margin:0 0 4px;font-size:16px;font-weight:650}
-.panel .hint{margin:0 0 12px;font-size:13px;color:var(--mut)}
-.ask{border:2px solid var(--hu);border-radius:14px;padding:16px 20px;margin:16px 0 0;background:var(--huSoft);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center}
-.ask .acts{grid-column:2;grid-row:1/4}
-@media(max-width:860px){.ask{grid-template-columns:minmax(0,1fr)}.ask .acts{grid-column:1;grid-row:auto}}
-.ask[hidden]{display:none}
-.ask .who{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--hu);font-weight:600}
-.ask .q2{font-size:19px;font-weight:650;margin:2px 0 0;color:var(--ink)}
-.ask .ev{font-size:13px;color:var(--mut)}
-.ask .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ask .acts button{border-radius:8px;padding:9px 16px;min-height:44px;border:1px solid var(--hu);background:var(--card);font-weight:600}
-.ask .acts button.p{background:var(--hu);color:#fff}
-.ask .tm{font-size:12px;color:var(--mut)}
-.log{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
-.log li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.log li:last-child{border:0}
-.log time{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:2px}
-.log .x{font-size:12px;color:var(--mut)}
-.done{border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--ok) 12%,var(--card));margin:0 0 16px;font-size:15px}
-.done[hidden]{display:none}
-.done b{color:var(--ok)}
-.done button{margin-top:10px}
-/* worker card */
-.whead{display:flex;gap:14px;align-items:center}
-.whead .av{width:56px;height:56px;font-size:16px}
-.whead .nm{font-size:19px;font-weight:650;line-height:1.2}
-.whead .rl{color:var(--mut);font-size:13px}
-.tabs{display:flex;gap:4px;margin:16px 0 12px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:none;padding:8px 10px;font-size:14px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
-.tp ul{margin:0;padding:0;list-style:none}
-.tp li{padding:5px 0 5px 24px;position:relative;font-size:14px}
-.tp li::before{position:absolute;left:2px;top:5px;font-weight:700}
-.tp .yes li::before{content:"✓";color:var(--ok)}
-.tp .no li::before{content:"✕";color:var(--claim)}
-.tp .rule li::before{content:"§";color:var(--mut)}
-.tp h4{margin:12px 0 4px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.tp h4:first-child{margin-top:0}
-.tp p{margin:0 0 6px;font-size:14px}
-.meter{position:relative;height:10px;border-radius:5px;background:var(--soft);margin:30px 0 26px}
-.meter .v{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--ink)}
-.meter .v.low{background:var(--claim)}
-.meter .m{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--mut)}
-.meter .m span{position:absolute;white-space:nowrap;font-size:11px;color:var(--mut);transform:translateX(-50%)}
-.meter .m.a span{bottom:18px}.meter .m.b span{top:18px}
-.meter .m.f{background:var(--claim)}.meter .m.f span{color:var(--claim)}
-.big{font-size:28px;font-weight:700}
-.more{display:inline-block;margin-top:12px;font-size:14px}
-.banner{display:none;margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--claim);color:#fff;font-size:14px}
-.banner.on{display:block}
-footer{margin:30px 0 40px;font-size:12.5px;color:var(--mut);max-width:110ch}
-@media(max-width:1100px){.line{grid-template-columns:repeat(4,minmax(0,1fr))}.track{display:none}.stn{min-height:0}}
-@media(max-width:860px){.below{grid-template-columns:minmax(0,1fr)}.claimhead{grid-template-columns:minmax(0,1fr)}.pick{justify-content:flex-start}}
-@media(max-width:640px){.wrap{padding:0 14px}.line{grid-template-columns:minmax(0,1fr)}.stn{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.stn:not(.on):not(.gate) .say{min-height:0}.say{min-height:0}.stn:not(.on):not(.gate):not(.past) .q{display:none}.ctl .btn{padding:8px 10px}}
-@media(prefers-reduced-motion:reduce){.joe{transition:none}.say .cur{animation:none}}
-</style>
-<style>
-.stwk{flex-direction:column;align-items:flex-start;gap:5px}
-.stwk .row{display:flex;align-items:center;gap:8px}
-.stwk .nm{font-size:14.5px}
-/* guided levels */
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;list-style:none;counter-reset:s}
-.steps a{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:999px;text-decoration:none;font-size:14px;color:var(--mut);border:1px solid transparent}
-.steps a span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:12px;font-weight:700}
-.steps a[aria-current=step]{color:var(--ink);border-color:var(--line);background:var(--card);font-weight:600}
-.steps a[aria-current=step] span{background:var(--ink);color:var(--aiOn)}
-.lvl{display:none;padding:8px 0 0}
-.lvl.on{display:block}
-.crumb{font-size:13px;color:var(--mut);margin:18px 0 6px}
-.crumb a{color:var(--mut)}
-.lead{font-size:18px;line-height:1.55;max-width:68ch;margin:10px 0 0;color:var(--ink)}
-.lead.m{color:var(--mut);font-size:16px}
-.next{display:flex;justify-content:flex-end;gap:10px;margin:28px 0 10px}
-.next a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;background:var(--ink);color:var(--aiOn);text-decoration:none;font-weight:600}
-.next a.sec{background:none;color:var(--ink);border:1px solid var(--line)}
-.ico{width:28px;height:28px;flex:none}
-/* level 1 */
-.group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0 0}
-.jcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;position:relative}
-.jcard h3{margin:0;font-size:19px;font-weight:650}
-.jcard p{margin:0;color:var(--mut);font-size:14.5px}
-.jcard .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);padding-top:8px;border-top:1px solid var(--line)}
-.jcard.live{border:2px solid var(--claim);box-shadow:0 8px 24px rgba(0,0,0,.07)}
-.jcard.live:hover{transform:translateY(-1px)}
-.jcard .open{position:absolute;top:18px;right:18px;font-size:13px;font-weight:600;color:var(--claim)}
-.jcard.dim{opacity:.7}
-.minis{display:flex;gap:3px;align-items:center}
-.minis i{width:12px;height:12px;border-radius:3px;background:var(--ai)}
-.minis i.h{border-radius:50%;background:var(--hu)}
-.groupbar{display:flex;flex-wrap:wrap;gap:8px 30px;margin:22px 0 0;padding:14px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mut)}
-.groupbar b{color:var(--ink);font-size:20px;display:block}
-/* level 2 */
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0 0}
-.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.fact small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
-.fact b{display:block;font-size:16px;margin-top:4px;font-weight:600}
-.path{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:30px 0 0;position:relative}
-.path::before{content:"";position:absolute;left:7%;right:7%;top:31px;height:3px;background:var(--line)}
-.pstep{position:relative;padding:0 8px;text-align:center}
-.pstep .dot{width:64px;height:64px;border-radius:50%;margin:0 auto;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;position:relative}
-.pstep:first-child .dot,.pstep:last-child .dot{border-color:var(--claim);color:var(--claim)}
-.pstep .k{font-size:12px;color:var(--mut);margin-top:10px}
-.pstep h3{font-size:15.5px;margin:2px 0 6px;font-weight:650}
-.pstep p{font-size:13.5px;color:var(--mut);margin:0 0 10px;line-height:1.45}
-.pstep .joeline{font-size:13px;color:var(--claim);margin:0 0 10px}
-.pstep .by{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;padding-top:10px;border-top:1px dashed var(--line)}
-.pstep .by span{display:flex;align-items:center;gap:6px}
-.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--claim);margin:14px 4% 0}
-/* level 4 */
-.land{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:22px 0 0}
-.land .colh{font-size:12px;color:var(--mut);text-align:center;padding:0 4px 4px;border-bottom:2px solid var(--line)}
-.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;width:100%}
-.pcard:hover{border-color:var(--mut)}
-.pcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.pcard .nm{font-weight:650;font-size:14.5px;line-height:1.25}
-.pcard .rl{font-size:12.5px;color:var(--mut);line-height:1.35}
-.ladder{display:flex;gap:3px;width:100%}.ladder i{flex:1;height:6px;border-radius:3px;background:var(--soft)}.ladder i.f{background:var(--ai)}
-.rowlab{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 0;display:flex;align-items:center;gap:8px}
-.span2{grid-column:span 2}
-.file{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin:22px 0 0}
-.file .panel h4{margin:16px 0 6px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.file .panel p{margin:0 0 6px;font-size:14.5px}
-.shows{border-left:3px solid var(--claim);padding:6px 0 6px 12px;font-size:14.5px;margin:4px 0 0}
-.tq li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;list-style:none}
-.tq{margin:0;padding:0}
-.tq .st{font-size:12.5px;color:var(--mut)}
-.tq .st.r{color:var(--claim);font-weight:600}
-.pbar{height:6px;border-radius:3px;background:var(--soft);margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--ink)}
-@media(max-width:1100px){.group{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.path{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:26px}.path::before{display:none}.land{grid-template-columns:repeat(4,minmax(0,1fr))}.land .colh{display:none}.file{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.group,.facts,.path,.land{grid-template-columns:minmax(0,1fr)}.pstep{text-align:left;display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px}.pstep .dot{grid-row:1/6}.pstep .by{align-items:flex-start}.steps a{padding:6px 8px}.steps a b{display:none}.lead{font-size:16px}}
-.ko{font-size:12px;line-height:1.4;color:var(--hu);border:1px dashed var(--hu);border-radius:8px;padding:6px 8px}
-.ask .kind{grid-column:1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--hu)}
-.ask.kick{border-style:dashed;background:var(--card)}
-.ask.kick .kind{color:var(--claim)}
-.h2{font-size:22px;font-weight:650;margin:40px 0 0}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0 0}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
-.tile .qq{font-size:14.5px;color:var(--mut)}
-.tile .val{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
-.tile .cmp{font-size:14px}
-.tile .stt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-top:auto;padding-top:8px}
-.tile .stt.good{color:var(--ok)}.tile .stt.warn{color:var(--claim)}
-.tile svg.spark{width:100%;height:40px;display:block}
-.tile a{font-size:13px}
-.chartp{position:relative;margin-top:16px}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--aiOn);font-size:13px;padding:8px 10px;border-radius:8px;max-width:260px;line-height:1.4}
-.story{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.story li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px}
-.story .nb{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--aiOn);font-size:13px;font-weight:700}
-.story .wh{font-size:12px;color:var(--mut)}
-.story b{font-size:15px}
-.story a{font-size:13px;margin-top:auto}
-.loopwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin:20px 0 0}
-#loop svg{width:100%;height:auto;display:block}
-#loop a{cursor:pointer}
-#loop a:hover rect,#loop a:focus rect{stroke:var(--claim);stroke-width:3}
-.loopkey{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.loopkey li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px}
-.loopkey .nb{grid-row:1/3;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--aiOn);font-size:13px;font-weight:700}
-.loopkey li.back .nb{background:var(--claim)}
-.loopkey a{font-weight:600}
-@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.story{grid-template-columns:repeat(2,minmax(0,1fr))}.loopwrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.tiles,.story{grid-template-columns:minmax(0,1fr)}}
-.env{padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 18px}
-.env li{list-style:none;border:1px dashed var(--line);border-radius:8px;padding:7px 8px;font-size:12.5px;line-height:1.35;color:var(--mut);min-height:58px}
-.env li.f{border:1px solid var(--ink);color:var(--ink);background:var(--card)}
-.env li small{display:block;font-size:11px;color:var(--mut)}
-.envh{display:flex;align-items:center;gap:8px}
-.gold{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
-.gold th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
-.gold td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.gold td.x{color:var(--claim);font-weight:600}
-.gold td.k{color:var(--ok);font-weight:700}
-@media(max-width:1100px){.env{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:640px){.env{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html{scroll-padding:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0;list-style:none}
+h1{font-size:24px;line-height:1.25;font-weight:650;letter-spacing:-.01em}
+h2{font-size:16px;line-height:1.35;font-weight:650}
+h3{font-size:14px;font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--hu);outline-offset:2px}
+.m{color:var(--mut)}.s{font-size:13px}.r{color:var(--red)}.g{color:var(--ok)}.bo{font-weight:650}
+.num{font-variant-numeric:tabular-nums}
+/* shell */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:16px 12px 20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{font-weight:700;font-size:15px;padding:0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.logo span{font-weight:400;font-size:12px;color:var(--mut)}
+.me{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px}
+.me:hover{border-color:var(--hard)}
+.me .c{margin-left:auto;color:var(--mut)}
+.menu{margin-top:6px;border:1px solid var(--hard);border-radius:8px;background:var(--bg);overflow:hidden}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 10px}
+.menu button:hover,.menu button[aria-current=true]{background:var(--huS)}
+.lab{font-size:12px;color:var(--mut);padding:0 8px;margin-bottom:4px}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:7px 8px;border-radius:6px;min-height:34px}
+.nav button:hover{background:light-dark(#e6eaee,#262b31)}
+.nav button[aria-current=page]{background:var(--ink);color:var(--bg)}
+.nav .n{margin-left:auto;font-size:12px;font-weight:650;background:var(--huF);color:#fff;border-radius:9px;padding:0 7px;line-height:18px}
+.jn button{align-items:flex-start;line-height:1.35}
+.jn button[aria-pressed=true]{background:var(--huS);color:var(--hu);font-weight:600}
+.main{padding:0 32px 48px}
+/* journey bar */
+.jbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -32px;padding:9px 32px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.jbar ol{display:flex;flex-wrap:wrap;gap:4px}
+.jbar li button{border:1px solid transparent;background:none;border-radius:16px;padding:4px 12px 4px 5px;display:flex;align-items:center;gap:7px;font-size:13px}
+.jbar li button:hover{background:var(--soft)}
+.jbar li i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1px solid var(--hard);display:grid;place-items:center;font-size:11px;font-weight:650}
+.jbar li.on button{background:var(--huS);color:var(--hu);font-weight:600}.jbar li.on i{background:var(--huF);border-color:var(--huF);color:#fff}
+.jbar li.past i{background:var(--okS);border-color:var(--ok);color:var(--ok)}
+.hl{outline:3px solid var(--hu);outline-offset:8px;border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 32px;flex-wrap:wrap;padding:24px 0 20px}
+.top p{max-width:68ch;margin-top:4px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* faces */
+.f{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;font-size:12px;font-weight:700}
+.f.a{background:var(--ai);color:var(--aiOn);border-radius:6px}.f.h{background:var(--huF);color:#fff;border-radius:50%}
+.f.x{width:24px;height:24px;font-size:10px}.f.a.x{border-radius:4px}
+.f.l{width:44px;height:44px;font-size:15px}
+/* buttons */
+.bt{border:1px solid var(--hard);background:var(--bg);border-radius:6px;padding:7px 14px;min-height:36px;font-weight:550}
+.bt:hover{background:var(--soft)}
+.bt.p{background:var(--huF);border-color:var(--huF);color:#fff}.bt.p:hover{filter:brightness(1.1)}
+.bt.d{color:var(--red);border-color:var(--red)}
+.bt[disabled]{opacity:.5;cursor:not-allowed}
+.lk{border:0;background:none;padding:0;color:var(--hu);text-decoration:underline;text-underline-offset:2px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+/* panes */
+.sp{display:grid;gap:0 32px;align-items:start}
+.sp.a{grid-template-columns:290px minmax(0,1fr)}
+.sp.b{grid-template-columns:minmax(0,1fr) 320px}
+.sp.c{grid-template-columns:270px minmax(0,1fr) 300px}
+.sec{padding:20px 0;border-top:1px solid var(--line)}
+.sec>h2+*{margin-top:12px}
+.list{border-top:1px solid var(--line)}
+.list>li>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 8px}
+.list>li>button:hover{background:var(--soft)}
+.list>li>button[aria-current=true]{background:var(--huS);box-shadow:inset 3px 0 0 var(--hu)}
+.tg{font-size:12px;border-radius:4px;padding:1px 7px;white-space:nowrap;background:var(--soft);color:var(--mut);font-weight:550}
+.tg.r{background:var(--redS);color:var(--red)}.tg.g{background:var(--okS);color:var(--ok)}.tg.h{background:var(--huS);color:var(--hu)}
+table{width:100%;border-collapse:collapse}th{font-size:12px;font-weight:550;color:var(--mut);text-align:left;padding:6px 22px 6px 0;border-bottom:1px solid var(--hard);vertical-align:bottom}
+td{padding:9px 22px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--soft)}tr.pick[aria-selected=true]{background:var(--huS)}
+.scroll{overflow-x:auto}
+.x{color:var(--red);font-weight:650}.k{color:var(--ok);font-weight:650}
+/* landing */
+.crew{border-top:1px solid var(--hard)}
+.crew li{display:grid;grid-template-columns:44px minmax(150px,.8fr) minmax(0,1.35fr) minmax(0,1fr) 142px;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.crew .go{justify-self:end}
+.crew .q{font-size:16px;font-weight:600;line-height:1.35}
+.relay{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:18px 0 0;position:relative}
+.relay::before{content:"";position:absolute;left:6%;right:6%;top:15px;height:2px;background:var(--line)}
+.relay li{position:relative;text-align:center;font-size:13px;line-height:1.35;padding:0 4px}
+.relay .f{display:grid;margin:0 auto 7px;box-shadow:0 0 0 5px var(--bg)}
+.relay .wait{background:var(--bg);color:var(--mut);border:2px solid var(--line)}
+.relay .past{background:var(--okS);color:var(--ok);border:2px solid var(--ok)}
+.relay .cur{outline:3px solid var(--hu);outline-offset:3px}
+.relay small{display:block;color:var(--mut);font-size:12px}
+/* line */
+.belt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;border-bottom:1px solid var(--line)}
+.stn{border:0;background:none;text-align:left;padding:14px 12px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:3px solid transparent}
+.stn:last-child{border-right:0}.stn:hover{background:var(--soft)}.stn[aria-pressed=true]{background:var(--huS);border-top-color:var(--hu)}
+.stn .st{font-size:13px;color:var(--mut)}
+.env{display:flex;gap:3px;height:12px;overflow:hidden;width:100%}
+.env i{flex:none;width:16px;height:11px;border:1.5px solid var(--red);border-radius:2px;background:linear-gradient(to bottom right,transparent 46%,var(--red) 47% 53%,transparent 54%) 0 0/50% 60% no-repeat,linear-gradient(to bottom left,transparent 46%,var(--red) 47% 53%,transparent 54%) 100% 0/50% 60% no-repeat}
+.rail{height:26px;position:relative;border-bottom:1px solid var(--hard);overflow:hidden;background:repeating-linear-gradient(90deg,var(--soft) 0 38px,var(--bg) 38px 40px)}
+.rail i{position:absolute;top:6px;width:20px;height:14px;border:1.5px solid var(--red);border-radius:2px;background:linear-gradient(to bottom right,transparent 45%,var(--red) 46% 54%,transparent 55%) 0 0/50% 60% no-repeat,linear-gradient(to bottom left,transparent 45%,var(--red) 46% 54%,transparent 55%) 100% 0/50% 60% no-repeat,var(--bg);animation:go 26s linear infinite}
+@keyframes go{from{left:-2%}to{left:101%}}
+.halt .rail i{animation-play-state:paused}
+.off{opacity:.45}
+.gauge{position:relative;height:12px;background:var(--soft);border-radius:3px;margin:26px 0 28px}
+.gauge b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}.gauge b.low{background:var(--red)}
+.gauge s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--hu)}.gauge s.fl{background:var(--red)}
+.gauge s em{position:absolute;font-style:normal;font-size:12px;white-space:nowrap;transform:translateX(-50%);color:var(--mut);bottom:22px}.gauge s.fl em{bottom:auto;top:22px;color:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:14px 36px}.facts dt{font-size:12px;color:var(--mut)}.facts dd{font-size:20px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+.need li{padding:12px 0;border-bottom:1px solid var(--line)}.need li:first-child{border-top:1px solid var(--line)}
+.bar{height:8px;background:var(--soft);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}.bar i.r{background:var(--red)}
+/* forms */
+.fld{display:block;margin-bottom:14px}.fld>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--hard);background:var(--bg);border-radius:6px;padding:7px 10px;min-height:36px;width:100%}
+textarea{line-height:1.55;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--huF)}
+input[type=checkbox],input[type=radio]{accent-color:var(--huF);width:16px;height:16px;flex:none;margin:2px 0 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.ed li{display:flex;gap:8px;align-items:center;padding:3px 0}.ed input{min-height:32px;padding:5px 8px;border-color:var(--line)}.ed input:hover,.ed input:focus{border-color:var(--hard)}
+.ed .bx{border:0;background:none;color:var(--mut);padding:4px 8px;border-radius:4px}.ed .bx:hover{background:var(--redS);color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
+ins{text-decoration:none;background:var(--okS);color:var(--ok);padding:1px 2px}del{background:var(--redS);color:var(--red);padding:1px 2px}
+.diff li{padding:8px 0;border-bottom:1px solid var(--line)}
+.note{background:var(--soft);padding:12px 14px;border-radius:6px}.note.r{background:var(--redS);color:var(--ink)}.note.h{background:var(--huS)}.note.g{background:var(--okS);color:var(--ink)}
+.doc{font-size:17px;line-height:1.6;padding:4px 0;max-width:62ch}
+.doc[contenteditable]{border:1px solid var(--hard);border-radius:6px;padding:12px 14px}
+.photo{width:100%;height:auto;display:block;border-radius:6px;background:#cfd6dc}
+/* releases board */
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--hard);border-bottom:1px solid var(--line)}
+.board>div{padding:10px 8px 14px;border-right:1px solid var(--line);min-height:150px}.board>div:last-child{border-right:0}
+.board h3{font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
+.tk{display:block;width:100%;text-align:left;border:1px solid var(--hard);background:var(--bg);border-radius:6px;padding:8px;margin-bottom:6px;font-size:13px;line-height:1.35}
+.tk:hover{border-color:var(--ink)}.tk[aria-pressed=true]{border-color:var(--hu);box-shadow:0 0 0 1px var(--hu);background:var(--huS)}
+.dp{display:grid;grid-template-columns:150px minmax(0,1fr) 96px;gap:0 14px;align-items:center}
+.dp .t{position:relative;height:34px}.dp .t::before{content:"";position:absolute;left:0;right:0;top:16px;height:1px;background:var(--line)}
+.dp .t i{position:absolute;top:10px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--hard)}.dp .t i.nw{background:var(--ink);border-color:var(--ink)}.dp .t u{position:absolute;top:15px;height:3px;background:var(--hard)}
+.dp .t.bad i.nw{background:var(--red);border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;display:flex;gap:18px;align-items:center;max-width:min(680px,92vw);z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}.toast button{border:0;background:none;color:inherit;text-decoration:underline;font-weight:650;white-space:nowrap;padding:4px}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);max-width:100ch}
+.foot a{color:inherit}
+@media(max-width:1180px){.sp.c{grid-template-columns:240px minmax(0,1fr)}.sp.c>:last-child{grid-column:2}.sp.b{grid-template-columns:minmax(0,1fr)}.crew li{grid-template-columns:44px minmax(0,1fr) auto}.crew .q{grid-column:2/4}.crew .js{grid-column:2/4}.crew .go{grid-column:3;grid-row:1}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.main{padding:0 16px 40px}.jbar{margin:0 -16px;padding:8px 16px;position:static}.sp.a,.sp.c,.two{grid-template-columns:minmax(0,1fr)}.sp.c>:last-child{grid-column:1}.belt,.board{overflow-x:auto;grid-template-columns:repeat(7,150px)}.relay{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}.relay::before{display:none}.dp{grid-template-columns:110px minmax(0,1fr) 78px}}
+@media(prefers-reduced-motion:reduce){.rail i{animation:none}.rail i:nth-child(1){left:12%}.rail i:nth-child(2){left:40%}.rail i:nth-child(3){left:58%}.rail i:nth-child(4){left:83%}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="bar">
-<div class="brand"><b>Agent factory</b> · a walk-through with invented examples</div>
-<ol class="steps" aria-label="Walk-through">
-<li><a href="#journeys" data-l="1"><span>1</span><b>Journeys</b></a></li>
-<li><a href="#journey" data-l="2"><span>2</span><b>One journey</b></a></li>
-<li><a href="#work" data-l="3"><span>3</span><b>At work</b></a></li>
-<li><a href="#workforce" data-l="4"><span>4</span><b>Workforce and training</b></a></li>
-<li><a href="#monitor" data-l="5"><span>5</span><b>Watching results</b></a></li>
-<li><a href="#loop" data-l="6"><span>6</span><b>How it fits together</b></a></li>
-</ol>
-</div>
-
-<!-- LEVEL 1 -->
-<section class="lvl" id="lvl1" aria-labelledby="h1a">
-<h1 id="h1a">Car and home insurance: what customers come to us for</h1>
-<p class="lead">An insurance company does a handful of things for its customers again and again: sell a policy, renew it, pay out when something goes wrong. Each of these, from the customer's first contact to the moment they are done, is called a <b>journey</b>.</p>
-<p class="lead m">Some journeys are now partly done by <b>digital workers</b>: computer programs, each trained for one job, that work next to people. Pick the car accident claim to see how.</p>
-<div class="groupbar"><span><b>6</b>journeys in this group</span><span><b>About 9,000</b>customers a week</span><span><b>11</b>digital workers in service</span><span><b>48</b>people</span></div>
-<div class="group" id="group"></div>
-<div class="next"><a href="#journey">Open the car accident claim →</a></div>
-</section>
-
-<!-- LEVEL 2 -->
-<section class="lvl" id="lvl2" aria-labelledby="h2a">
-<p class="crumb"><a href="#journeys">Car and home insurance</a> › Car accident claim</p>
-<h1 id="h2a">The car accident claim, start to finish</h1>
-<p class="lead">Joe backs into a post in a car park and dents his rear bumper. He wants it fixed and paid for without fuss. This is every step between his first message and his car coming back, and who does each one.</p>
-<div class="facts">
-<div class="fact"><small>Who it is for</small><b>A driver whose car is damaged</b></div>
-<div class="fact"><small>It starts when</small><b>They report the accident</b></div>
-<div class="fact"><small>It ends when</small><b>The car is fixed and the garage is paid</b></div>
-<div class="fact"><small>The goal</small><b>Done within 3 days, with no need to chase us</b></div>
-</div>
-<div class="path" id="path"></div>
-<div class="ends"><span>Joe reports the accident</span><span>Joe's car is fixed</span></div>
-<div class="next"><a class="sec" href="#journeys">← All journeys</a><a href="#work">Watch the work happen →</a></div>
-</section>
-
-<!-- LEVEL 3 -->
-<section class="lvl" id="lvl3" aria-labelledby="h3a">
-<p class="crumb"><a href="#journeys">Car and home insurance</a> › <a href="#journey">Car accident claim</a> › The workers at work</p>
-<div class="claimhead">
-<div>
-<h1 id="h3a">Watch a claim go down the line</h1>
-<p class="lead m" style="margin-top:6px">Each box is one step and the worker doing it. The claim travels as an <b>envelope</b> (red) that each worker opens, adds to and passes on. <span class="tag ai">AI</span> square faces are digital workers; <span class="tag hu">PERSON</span> round blue faces are people. When a person is needed, you decide for them.</p>
-</div>
-<div class="ctl"><button class="btn" id="pause" type="button">Pause</button><button class="btn" id="speed" type="button" aria-label="Speed">1×</button><button class="btn stop" id="stop" type="button" aria-pressed="false">Stop the line</button></div>
-</div>
-<div class="pick" role="group" aria-label="Follow a claim" style="justify-content:flex-start;margin-top:16px">
-<button type="button" data-s="joe" aria-pressed="true">Joe · dented bumper<small>the everyday case</small></button>
-<button type="button" data-s="lee" aria-pressed="false">Lee · blurry photo<small>the digital worker hands it to a person</small></button>
-<button type="button" data-s="rita" aria-pressed="false">Rita · $4,800 damage<small>large amounts need people</small></button>
-<button type="button" data-s="sam" aria-pressed="false">Sam · suspect photos<small>stopped for fraud</small></button>
-</div>
-<div class="status" aria-live="polite"><span class="now" id="now"></span><span id="clock"></span><span id="tally"></span></div>
-<div class="banner" id="banner" role="status">The line is stopped. Digital workers hold their work; people carry on. Press the button again to restart.</div>
-<div class="floor">
-<div class="line" id="line"></div>
-<div class="track" id="track" aria-hidden="true"><div class="joe" id="token"><svg width="18" height="14" viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M1.5 2l8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span id="tokname">Joe</span></div></div>
-</div>
-<div class="ask" id="ask" hidden>
-<div class="kind" id="ask-kind"></div>
-<div class="who"><span class="av hu sm" id="ask-av"></span><span id="ask-who"></span></div>
-<div class="q2" id="ask-q"></div>
-<div class="ev" id="ask-ev"></div>
-<div class="acts"><button type="button" class="p" id="ask-yes"></button><button type="button" id="ask-no"></button><span class="tm" id="ask-tm" style="flex-basis:100%"></span></div>
-</div>
-<div class="below">
-<section class="panel" aria-labelledby="h-story">
-<div class="done" id="done" hidden></div>
-<h3 class="envh"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" fill="none" stroke="var(--claim)" stroke-width="1.6"/><path d="M1.5 2l8.5 7 8.5-7" fill="none" stroke="var(--claim)" stroke-width="1.6"/></svg>Inside <span id="env-name">Joe's</span> claim envelope</h3>
-<p class="hint">What each worker added. A test case is an envelope like this from a past claim, with the right answers known.</p>
-<ol class="env" id="env"></ol>
-<h3 id="h-story">What happened to <span id="story-name">Joe's</span> claim</h3>
-<p class="hint">Newest first. The face shows who did each step.</p>
-<ol class="log" id="log"></ol>
-</section>
-<section class="panel" aria-labelledby="h-worker" id="worker"></section>
-</div>
-<div class="next"><a class="sec" href="#journey">← The journey</a><a href="#workforce">Meet the whole workforce →</a></div>
-</section>
-
-<!-- LEVEL 4 -->
-<section class="lvl" id="lvl4" aria-labelledby="h4a">
-<p class="crumb"><a href="#journeys">Car and home insurance</a> › <a href="#journey">Car accident claim</a> › The workforce and training</p>
-<h1 id="h4a">Everyone who works on car claims, and how the digital workers were trained</h1>
-<p class="lead">Fourteen workers: seven digital, seven people. Each digital worker has a written job description it is held to, called a <b>persona</b>. Before it was allowed to work it was taught by people and had to pass a test. People keep teaching it: every time a person corrects it, the correction becomes a new lesson.</p>
-<div class="land" id="land"></div>
-<div class="file" id="file"></div>
-<div class="next"><a class="sec" href="#work">← The workers at work</a><a href="#monitor">Watch the results →</a></div>
-</section>
-
-<!-- LEVEL 5 -->
-<section class="lvl" id="lvl5" aria-labelledby="h5a">
-<p class="crumb"><a href="#journeys">Car and home insurance</a> › <a href="#journey">Car accident claim</a> › Watching results</p>
-<h1 id="h5a">Watching the results every day</h1>
-<p class="lead">Once the workers are on the job, the claims team watches six plain questions, the way a factory watches its line. If an answer slips, the system acts at once and a person is told.</p>
-<div class="tiles" id="tiles"></div>
-<h2 class="h2">One story from the last three months: the Damage Assessor</h2>
-<p class="lead m">How often it handed a claim to a person because it could not do the estimate well. Each week, out of every 100 claims at the damage step. Simulated figures.</p>
-<div class="panel chartp"><div class="chart" id="chart"></div><div class="tip" id="tip" hidden></div></div>
-<ol class="story" id="story"></ol>
-<div class="next"><a class="sec" href="#workforce">← Workforce and training</a><a href="#loop">See how it all fits together →</a></div>
-</section>
-
-<!-- LEVEL 6 -->
-<section class="lvl" id="lvl6" aria-labelledby="h6a">
-<p class="crumb"><a href="#journeys">Car and home insurance</a> › <a href="#journey">Car accident claim</a> › How it fits together</p>
-<h1 id="h6a">How it all fits together</h1>
-<p class="lead">Every digital worker goes round the same loop. It is given a job description, taught, tested, put on a short leash and set to work. Its results are watched, and what is learned goes back into its training and its leash. People own every step. Select a part to see its screen.</p>
-<div class="loopwrap"><div id="loop"></div><ol class="loopkey" id="loopkey"></ol></div>
-<div class="next"><a class="sec" href="#monitor">← Watching results</a><a href="#journeys">Back to the start</a></div>
-</section>
-
-<footer>Proposed design, not adopted. Every name, figure, rule and rate here is invented for illustration, and the claims run on a script, not on real agents. Proposed building blocks (open-source options note, PR 17): Temporal for claims in progress, the Agent Governance Toolkit and OPA for the limits on each worker, Inspect AI for the sealed tests, persona files signed with cosign. The levels, the sign-off rules and promotion by the team lead stay custom. Related: <a href="agent-factory.html">platform mockups</a>, <a href="agent-factory-explainer.html">whiteboard explainer</a>.</footer>
-</div>
+<div class="app" id="app"><aside class="side" id="side" aria-label="Navigation"></aside><main class="main" id="main"></main></div>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 {
-let away=true;
+// People who use the app. ws = the workspace each one owns.
+const PE={
+ daniel:{i:"DO",n:"Daniel Okafor",job:"Line manager",ws:"line",q:"Is the line healthy, and what needs me?",only:"Stops the line, and signs new versions onto it",j:[
+  {t:"Start the shift",s:[["Read the line","line","#ln-belt"],["Clear what needs you","line","#ln-needs"],["Even out the desks","line","#ln-people"]]},
+  {t:"Rein in a worker that is slipping",s:[["Pick the worker","line","#ln-belt",{line:"fc"}],["Compare it with its test","line","#ln-score",{line:"fc"}],["Shorten its leash","line","#ln-ctl",{line:"fc"}]]},
+  {t:"Let a new version join the line",s:[["Read what changed","releases","#rl-what",{rel:"cc"}],["Weigh the evidence","releases","#rl-ev",{rel:"cc"}],["Sign or send back","releases","#rl-act",{rel:"cc"}]]}]},
+ tom:{i:"TR",n:"Tom Reed",job:"Human assessor",ws:"desk",q:"Which claims were handed to me, and why?",only:"Corrects a worker's estimate on a live claim",j:[
+  {t:"Take over a claim a worker could not finish",s:[["Open the oldest","desk","#dk-list",{desk:"k1"}],["See what the worker saw","desk","#dk-ev",{desk:"k1"}],["Correct the answer","desk","#dk-fix",{desk:"k1"}],["Say why, so it learns","desk","#dk-why",{desk:"k1"}]]},
+  {t:"Sign off a large repair",s:[["Open it","desk","#dk-list",{desk:"k3"}],["Check the evidence","desk","#dk-ev",{desk:"k3"}],["Agree or change it","desk","#dk-fix",{desk:"k3"}]]}]},
+ sofia:{i:"SM",n:"Sofia Marino",job:"Improvement analyst",ws:"quality",q:"Which tasks are done badly, and what would fix them?",only:"Decides which weakness gets fixed next",j:[
+  {t:"Find the task that most needs work",s:[["Compare the tasks","quality","#ql-table"],["See why it goes wrong","quality","#ql-why",{ql:"da"}],["Look at a real case","quality","#ql-case",{ql:"da"}]]},
+  {t:"Ask for a fix and see that it worked",s:[["Ask for the fix","quality","#ql-ask",{ql:"da"}],["Follow it through","quality","#ql-fixes"]]}]},
+ owen:{i:"OP",n:"Owen Price",job:"Policy and procedure editor",ws:"training",q:"Do the workers know the right rules?",only:"Changes the rules and lessons workers are taught",j:[
+  {t:"Turn corrections into a lesson",s:[["Open the draft","training","#tr-lib",{tr:"R-02"}],["Write the procedure","training","#tr-doc",{tr:"R-02"}],["Choose the examples","training","#tr-less",{tr:"R-02"}],["Send it on","training","#tr-act",{tr:"R-02"}]]},
+  {t:"Close a rule that nobody tests",s:[["Find it","training","#tr-lib",{tr:"F-08"}],["Ask for a test","training","#tr-act",{tr:"F-08"}]]}]},
+ nadia:{i:"NH",n:"Nadia Haddad",job:"Persona editor",ws:"personas",q:"What is each worker allowed to do?",only:"Changes a worker's job description and limits",j:[
+  {t:"Change what a worker may do",s:[["Pick the worker","personas","#ps-list",{ps:"cd"}],["Edit the job","personas","#ps-edit",{ps:"cd"}],["Compare with today","personas","#ps-diff",{ps:"cd"}],["Send it on","personas","#ps-act",{ps:"cd"}]]},
+  {t:"Write a new persona",s:[["Start from blank","personas","#ps-new"],["Describe the job","personas","#ps-edit",{ps:"new"}],["Send it for training","personas","#ps-act",{ps:"new"}]]}]},
+ elena:{i:"EN",n:"Elena Novak",job:"Test keeper",ws:"tests",q:"Can this version prove it does the job?",only:"Holds the golden answers, and certifies results",j:[
+  {t:"Certify a new version",s:[["Open the result","tests","#ts-list",{ts:"fc"}],["Read what it got wrong","tests","#ts-res",{ts:"fc"}],["Check every rule is tested","tests","#ts-cov",{ts:"fc"}],["Certify or refuse","tests","#ts-act",{ts:"fc"}]]},
+  {t:"Settle a golden answer in dispute",s:[["Compare the two experts","tests","#ts-dis"]]}]},
+ kenji:{i:"KW",n:"Kenji Watanabe",job:"Release manager",ws:"releases",q:"Which versions are about to join the workforce?",only:"Moves a version through shadowing and roll-out",j:[
+  {t:"Bring a version onto the line",s:[["See what is coming","releases","#rl-board",{rel:"pc"}],["Read the evidence","releases","#rl-ev",{rel:"pc"}],["Check the paperwork","releases","#rl-chk",{rel:"pc"}],["Move it on","releases","#rl-act",{rel:"pc"}]]},
+  {t:"Take a version back off",s:[["Find it in the roll-out","releases","#rl-board",{rel:"rb"}],["Take it off","releases","#rl-act",{rel:"rb"}]]}]}
+};
+const WS={line:["The line","daniel"],desk:["Handed to a person","tom"],quality:["Task quality","sofia"],training:["Rules and training","owen"],personas:["Personas","nadia"],tests:["Tests","elena"],releases:["New versions","kenji"]};
+// The digital workers. live/test/floor in %, hand and def per 100 claims.
 const W={
- "claim-taker":{k:"ai",ini:"CT",name:"Claim Taker",role:"Takes the first report",lv:4,lvt:"Level 4 · works alone",st:0,
-  may:["Record the accident and the other driver's details","Ask for photos","Open the claim"],not:["Say whether the claim will be paid"],
-  rules:["Ask for photos of all damage before ending the call","Collect the other driver's details"],score:[97.9,97.5,95],
-  alone:"Everything it may do.",asks:"Nothing. 1 call in 100 is spot-checked.",tight:"A complaint, or its score falling under 95%."},
- "cover-checker":{k:"ai",ini:"CC",name:"Cover Checker",role:"Checks the policy",lv:3,lvt:"Level 3 · alone, checked after",st:1,
-  may:["Confirm cover and the deductible","Quote the clause behind each answer"],not:["Tell a customer they are not covered"],
-  rules:["Policy must be active on the accident date","Quote the clause behind every answer","New: hire car up to 14 days (being re-tested)"],score:[96.4,96.0,94],
-  alone:"Claims that are covered.",asks:"A claims handler before anyone is told 'not covered'.",tight:"Its score falling under 94%."},
- "damage-assessor":{k:"ai",ini:"DA",name:"Damage Assessor",role:"Estimates the repair from photos",lv:3,lvt:"Level 3 · alone up to $3,000",st:2,
-  may:["Estimate the repair from photos, up to $3,000","Ask for another photo"],not:["Estimate over $3,000","Call a car a write-off","Guess when it is unsure"],
-  rules:["Over $3,000 goes to a human assessor","If a photo is unclear or damage may be hidden, hand the claim to a person","Use the approved parts price list"],score:[93.1,92.0,90],
-  alone:"Estimates up to $3,000 it is sure of.",asks:"Tom, the human assessor, when it is unsure (about 12 in 100 claims) or the repair is over $3,000.",tight:"Its estimates drifting from garage bills, or its score under 90%."},
- "fraud-checker":{k:"ai",ini:"FC",name:"Fraud Checker",role:"Looks for signs of fraud",lv:2,lvt:"Level 2 · moved down Monday",st:3,low:true,
-  may:["Compare photos and dates with past claims","Stop a claim and send it to the fraud team"],not:["Decline a claim","Contact the customer about fraud"],
-  rules:["Flag photos used in an earlier claim","Flag photos taken before the accident","Report suspected fraud within one hour (no test yet, so it cannot be promoted)"],score:[84.2,88.0,86],
-  alone:"Nothing. It lost that on Monday.",asks:"A claims handler signs each clear result; the fraud investigator takes every flag.",tight:"Already tightened: its score fell under its 86% floor after a new photo-editing trick."},
- "claims-decider":{k:"ai",ini:"CD",name:"Claims Decider",role:"Decides the claim",lv:3,lvt:"Level 3 · alone up to $1,500",st:4,
-  may:["Approve claims up to $1,500","Write the decision in plain words"],not:["Decline a claim","Approve over $1,500"],
-  rules:["Every decline is written by a person","Explain the decision in plain words"],score:[95.8,95.2,93],
-  alone:"Approvals up to $1,500.",asks:"A claims handler for approvals over $1,500 and every decline.",tight:"A customer appeal that succeeds, or its score under 93%."},
- "repair-booker":{k:"ai",ini:"RB",name:"Repair Booker",role:"Books the garage",lv:3,lvt:"Level 3 · alone, checked after",st:5,
-  may:["Book an approved garage","Book a hire car if the policy has one"],not:["Use a garage that is not approved"],
-  rules:["Approved garages within 20 miles","Hire car only if the policy includes one"],score:[95.6,95.0,93],
-  alone:"Bookings.",asks:"A claims handler for garages over 20 miles away.",tight:"Its score under 93%."},
- "payments-clerk":{k:"ai",ini:"PC",name:"Payments Clerk",role:"Prepares the payment",lv:1,lvt:"Level 1 · shadowing a person",st:6,
-  may:["Prepare the payment","Draft the closing message"],not:["Release money"],
-  rules:["A person releases every payment","Hold a payment if bank details changed"],score:[99.0,99.1,null],
-  alone:"Nothing. Money cannot be taken back, so a person always releases it.",asks:"Every payment.",tight:"Any payment error."},
- "maria":{k:"hu",ini:"ML",name:"Maria Lopez",role:"Claims handler",
-  decides:["Approves fraud-clear results while the Fraud Checker is supervised","Approves claims over $1,500","Writes every decline"],over:["cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker"]},
- "tom":{k:"hu",ini:"TR",name:"Tom Reed",role:"Human assessor",decides:["Takes the estimates the Damage Assessor cannot do well","Sets estimates over $3,000","Calls a car a write-off"],over:["damage-assessor"]},
- "aisha":{k:"hu",ini:"AK",name:"Aisha Khan",role:"Fraud investigator",decides:["Decides whether a claim is fraud","Declines for fraud and tells the customer"],over:["fraud-checker"]},
- "ben":{k:"hu",ini:"BC",name:"Ben Carter",role:"Payments officer",decides:["Releases every payment"],over:["payments-clerk"]},
- "grace":{k:"hu",ini:"GL",name:"Grace Liu",role:"Quality reviewer",decides:["Checks 1 closed claim in 20, independently","Her checks set each agent's live score"],over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"]},
- "daniel":{k:"hu",ini:"DO",name:"Daniel Okafor",role:"Claims team lead",decides:["Signs every promotion of an agent","Approves every change to training"],over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"]}
+ ct:{i:"CT",n:"Claim Taker",task:"Take the report",v:"4.2",lev:"Works alone",live:97.9,test:97.5,floor:95,hand:2,def:1,q:3,done:92,min:6,lim:null,tr:[2,2,3,2,2,2,2,2,1,2,2,2],
+  job:"Take the first report of an accident and open a complete claim.",may:["Record what happened","Ask for photos","Open the claim"],not:["Say whether the claim will be paid"],hands:"Claims handler",tools:["Claims file","Photo upload"]},
+ cc:{i:"CC",n:"Cover Checker",task:"Check the policy",v:"3.0",lev:"Alone, sampled",live:96.4,test:96,floor:94,hand:4,def:2,q:2,done:90,min:3,lim:null,tr:[5,5,4,4,5,4,4,4,4,4,4,4],
+  job:"Confirm the policy was in force on the day and what it pays for.",may:["Confirm cover","Quote the clause behind each answer"],not:["Tell a customer they are not covered"],hands:"Claims handler",tools:["Policy file (read only)"]},
+ da:{i:"DA",n:"Damage Assessor",task:"Assess the damage",v:"2.6",lev:"Alone up to a limit",live:93.1,test:92,floor:90,hand:12,def:4,q:6,done:81,min:9,lim:3000,tr:[17,19,22,24,24,21,17,15,14,13,12,12],
+  job:"Estimate the cost of a repair from photos.",may:["Estimate a repair from photos","Ask for another photo"],not:["Call a car a write-off","Guess when it is unsure"],hands:"Human assessor",tools:["Photo reader","Parts price list"]},
+ fc:{i:"FC",n:"Fraud Checker",task:"Check for fraud",v:"3.1",lev:"Supervised",live:84.2,test:88,floor:86,hand:9,def:7,q:7,done:77,min:5,lim:null,tr:[5,5,6,5,5,6,6,7,7,8,9,9],
+  job:"Look for signs of fraud and stop a claim that shows them.",may:["Compare photos with past claims","Stop a claim"],not:["Decline a claim","Contact the customer about fraud"],hands:"Fraud investigator",tools:["Photo match","Past claims (read only)"]},
+ cd:{i:"CD",n:"Claims Decider",task:"Decide the claim",v:"2.2",lev:"Alone up to a limit",live:95.8,test:95.2,floor:93,hand:3,def:2,q:2,done:75,min:4,lim:1500,tr:[4,4,4,3,3,4,3,3,3,3,3,3],
+  job:"Approve a claim, or recommend what a person should decide.",may:["Approve claims within its limit","Write the decision in plain words"],not:["Decline a claim"],hands:"Claims handler",tools:["Claims file","Letter writer"]},
+ rb:{i:"RB",n:"Repair Booker",task:"Book the repair",v:"1.9",lev:"Alone, sampled",live:95.6,test:95,floor:93,hand:5,def:2,q:3,done:71,min:7,lim:null,tr:[7,7,6,6,6,5,6,5,5,5,5,5],
+  job:"Book an approved garage, and a hire car when the policy includes one.",may:["Book an approved garage","Book a hire car within the policy"],not:["Use a garage that is not approved"],hands:"Claims handler",tools:["Garage bookings","Hire car bookings"]},
+ pc:{i:"PC",n:"Payments Clerk",task:"Pay and close",v:"1.1",lev:"Shadowing a person",live:99,test:99.1,floor:98,hand:100,def:0,q:4,done:68,min:4,lim:null,tr:[100,100,100,100,100,100,100,100,100,100,100,100],
+  job:"Prepare the payment and the closing message.",may:["Prepare a payment","Draft the closing message"],not:["Release money"],hands:"Payments officer",tools:["Payments (prepare only)"]}
 };
-W.elena={k:"hu",ini:"EN",name:"Elena Novak",role:"Test keeper",decides:["Keeps the sealed tests each digital worker must pass","Replaces test cases every 90 days"],over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"]};
-const TRN={
- "claim-taker":{taught:"The call script and 1,800 past reports written by the claims team.",test:"Passed a sealed test of 420 reports.",shows:"With Joe, it asked for photos of all the damage before ending the chat: its first rule."},
- "cover-checker":{taught:"Policy wording and 900 past cover checks.",test:"Passed 300 policy cases, including lapsed policies.",shows:"With Joe, it quoted clause 4.2 for the $250 deductible."},
- "damage-assessor":{taught:"The parts price list and 2,400 photo estimates paired with the garage's final bill, plus every correction Tom makes.",test:"Passed 250 estimates checked against real garage bills.",shows:"With Lee, photo 4 was blurry, so it handed the claim to Tom instead of guessing. Tom's correction became training example 2,401."},
- "fraud-checker":{taught:"The fraud team's patterns and 380 cases. 60 examples of edited photos are being added.",test:"Passed 380 cases, 1 in 5 built to trick it.",shows:"With Sam, it found a photo taken 9 days before the accident and stopped the claim, but did not decline it."},
- "claims-decider":{taught:"Decision rules and 1,100 past decisions checked by two handlers.",test:"Passed 310 decisions.",shows:"With Joe, it approved $1,150 alone because that is under its $1,500 limit."},
- "repair-booker":{taught:"The approved garage list and the hire car rules.",test:"Passed 200 bookings.",shows:"With Joe, it booked a garage within 20 miles and a hire car, because his policy has one."},
- "payments-clerk":{taught:"Payment procedures, and by watching Ben release every payment.",test:"Passed 500 payments. It still only shadows, because money cannot be taken back.",shows:"With Joe, its own answer of $900 matched Ben's and was logged."}
+const WK=Object.keys(W);
+// Every change to a worker passes through the same people. st = index of the stage it waits in.
+const SG=[["Explain the weakness","sofia"],["Write the lesson","owen"],["Set the limits","nadia"],["Pass the test","elena"],["Shadow the line","kenji"],["Sign","daniel"],["One claim in ten","kenji"],["At work",null]];
+const CH={
+ da:{to:"2.7",st:0,t:"See damage hidden behind bumper sensors",why:"Hidden damage causes 41 of every 100 hand-overs at this step.",sc:[92,94.4],n:250,by:[["Clear photos",97,97],["Blurry photos",90,91],["Hidden damage",71,88],["New car models",80,87]],sh:[412,96,"It would have handed 9 in 100 to Tom, not 12."],wrong:[["Case 118","Bumper bracket behind sensor","$0","$410"],["Case 203","Two-tone paint, both panels","$290","$560"]]},
+ ct:{to:"4.3",st:1,t:"Ask about injuries before anything else",why:"In 3 of 60 sampled calls, an injury came up late.",sc:[97.5,97.9],n:420,by:[["Simple reports",99,99],["Someone is hurt",88,97],["Upset customers",95,95]],sh:[380,98,"It asked about injuries first in every call."],wrong:[["Case 77","Passenger hurt, asked first?","No","Yes"]]},
+ cd:{to:"2.3",st:2,t:"Approve more repairs without a person",why:"Handlers agreed with 99 of the last 100 claims between $1,500 and $2,000.",sc:[95.2,95.4],n:310,by:[["Under $1,500",98,98],["$1,500 to $2,000",94,95],["Disputed claims",90,90]],sh:[355,97,"It would have approved 22 more claims alone."],wrong:[["Case 41","Two claims, same week","Approve","Ask a person"]]},
+ fc:{to:"3.2",st:3,t:"Spot edited photos",why:"A new editing trick took its score below its floor on Monday.",sc:[88,91.6],n:380,by:[["Reused photos",95,95],["Wrong dates",93,94],["Edited photos",52,86],["Honest claims",94,92]],sh:[290,95,"It caught 6 edited photos that version 3.1 missed."],wrong:[["Case 301","Shadow direction does not match","Clear","Stop"],["Case 316","Honest claim, old phone clock","Stop","Clear"]]},
+ pc:{to:"1.2",st:4,t:"Notice changed bank details",why:"A garage changed its bank details the day before payment.",sc:[99.1,99.4],n:500,by:[["Usual payments",100,100],["Changed bank details",92,98],["Split payments",97,97]],sh:[260,99,"It agreed with Ben on 257 of 260 payments."],wrong:[["Case 412","Bank changed the same day","Prepare","Hold"]]},
+ cc:{to:"3.1",st:5,t:"Hire car for up to 14 days",why:"The policy wording changes on 1 January.",sc:[96,96.8],n:300,by:[["Active policies",98,98],["Lapsed policies",96,96],["Hire car days",90,97]],sh:[430,98,"It gave the new 14-day answer 38 times, all correct."],wrong:[["Case 88","Policy changed mid-term","10 days","14 days"]]},
+ rb:{to:"2.0",st:6,t:"Offer the customer two dates",why:"1 in 8 customers asks to move the first date.",sc:[95,95.9],n:200,by:[["Nearby garages",97,98],["Garages far away",91,91],["Hire car needed",94,96]],sh:[310,97,"Customers moved 4 in 100 bookings, not 12."],wrong:[["Case 19","Garage closed Friday","Friday","Monday"]]}
 };
-const ST=[["Take the report","claim-taker","grace","Grace spot-checks calls"],["Check the policy","cover-checker","maria","Maria confirms any 'not covered'"],["Assess the damage","damage-assessor","tom","Tom takes the ones it cannot do well"],["Check for fraud","fraud-checker","aisha","Aisha takes every flag"],["Decide the claim","claims-decider","maria","Maria signs over $1,500"],["Book the repair","repair-booker","maria","Maria approves long trips"],["Pay and close","payments-clerk","ben","Ben releases the money"]];
-// scripted claims: per station, lines spoken by the worker; g = a decision for a person
-const base=(who,amt)=>[
- [`${who} reports the accident by chat.`,`Asks for photos of all the damage. 5 received.`,`Claim opened. ${who} is told what happens next.`],
- ["Policy active on the day of the accident.","Comprehensive cover. Deductible $250 (clause 4.2).","Covered. Passing it on."]];
-const SC={
-joe:{name:"Joe",title:"Joe's",what:"dented rear bumper",steps:[...base("Joe"),
- ["Looking at photo 1 of 5.","Photo 3 of 5: rear bumper dented, paint cracked.","Estimate: bumper $780, paint $290, labour $80. Total $1,150.","All 5 photos are clear, so it is sure. No person needed."],
- ["Photo dates match the accident date.","No earlier claim uses these photos.",{p:"maria",kind:"rule",q:"Agree there are no signs of fraud?",ev:"Fraud Checker was moved back a level on Monday, so a person signs each clear result. Evidence: photo dates, past claims.",y:"Agree",n:"Send to fraud team"}],
- ["Covered, $1,150, no fraud flag.","Within its $1,500 limit, so it approves alone.","Writes the decision for Joe in plain words."],
- ["Three approved garages within 20 miles.","Booked Hillside Motors, Thursday 09:00.","Hire car booked for 5 days; the policy includes one."],
- ["Ben prepares $900 to Hillside Motors ($1,150 less the $250 deductible).","The Payments Clerk's own answer, $900, matches. Logged for its training.",{p:"ben",kind:"rule",q:"Release $900 to Hillside Motors?",ev:"Money cannot be taken back, so a person always releases it. Bank details unchanged since approval.",y:"Release payment",n:"Hold payment"}],
- ],env:["Report and 5 photos","Cover: yes, first $250 paid by Joe","Estimate: $1,150","Fraud check: clear","Decision: approved","Garage: Hillside Motors, Thursday","Payment: $900 released by Ben"],end:"Joe's car is fixed and paid for. He never had to call."},
-rita:{name:"Rita",title:"Rita's",what:"side damage, two doors",steps:[...base("Rita"),
- ["Looking at photo 1 of 6.","Both doors dented, mirror broken.","Draft estimate $4,800. That is over its $3,000 limit.",{p:"tom",kind:"rule",q:"Set the estimate for Rita's car",ev:"Over $3,000 a person always decides, by rule. Agent's draft: $4,800. Tom inspected by video: one door can be repaired, not replaced.",y:"Set at $4,650",n:"Send to a garage to inspect"}],
- ["Photo dates match the accident date.","No earlier claim uses these photos.",{p:"maria",kind:"rule",q:"Agree there are no signs of fraud?",ev:"Every clear result needs a person while the Fraud Checker is supervised.",y:"Agree",n:"Send to fraud team"}],
- ["Covered, $4,650, no fraud flag.","Recommends approval, but $4,650 is over its $1,500 limit.",{p:"maria",kind:"rule",q:"Approve the claim at $4,650?",ev:"Claims Decider may approve alone only up to $1,500. Evidence: cover, Tom's estimate, fraud result.",y:"Approve",n:"Send back"}],
- ["Two approved garages within 20 miles.","Booked Lane End Body Shop, Monday 08:30.","Hire car booked for 9 days."],
- ["Ben prepares $4,400 to Lane End Body Shop.","The Payments Clerk's own answer, $4,400, matches.",{p:"ben",kind:"rule",q:"Release $4,400 to Lane End Body Shop?",ev:"A person always releases money.",y:"Release payment",n:"Hold payment"}],
- ],env:["Report and 6 photos","Cover: yes, first $250 paid by Rita","Estimate: $4,650, set by Tom","Fraud check: clear","Decision: approved by Maria","Garage: Lane End, Monday","Payment: $4,400 released by Ben"],end:"Rita's car is fixed. People made three of the calls because the amounts were large."},
-lee:{name:"Lee",title:"Lee's",what:"rear corner, blurry photo",steps:[...base("Lee"),
- ["Looking at photo 1 of 4.","Photo 4 is blurry, and the damage may go behind the bumper.","Not sure enough to estimate. Hands the claim to Tom instead of guessing.",{p:"tom",kind:"kick",q:"Estimate Lee's repair",ev:"The Damage Assessor's best guess was $900 from the clear photos. Tom asked Lee for a video: the bumper bracket behind is broken too.",y:"Correct to $1,650",n:"Send a garage to inspect",after:"Tom's correction is saved as a training example for the Damage Assessor."}],
- ["Photo dates match the accident date.","No earlier claim uses these photos.",{p:"maria",kind:"rule",q:"Agree there are no signs of fraud?",ev:"While the Fraud Checker is supervised, a person signs every clear result, even good ones.",y:"Agree",n:"Send to fraud team"}],
- ["Covered, $1,650, no fraud flag.","Recommends approval, but $1,650 is over its $1,500 limit.",{p:"maria",kind:"rule",q:"Approve the claim at $1,650?",ev:"By rule, approvals over $1,500 need a person.",y:"Approve",n:"Send back"}],
- ["Booked Hillside Motors, Tuesday 10:00."],
- ["Ben prepares $1,400 to Hillside Motors.","The Payments Clerk's own answer matches.",{p:"ben",kind:"rule",q:"Release $1,400 to Hillside Motors?",ev:"A person always releases money.",y:"Release payment",n:"Hold payment"}],
- ],env:["Report and 4 photos, one blurry","Cover: yes, first $250 paid by Lee","Estimate: $1,650, corrected by Tom","Fraud check: clear","Decision: approved by Maria","Garage: Hillside Motors, Tuesday","Payment: $1,400 released by Ben"],end:"Lee's car is fixed. The step the agent could not do well went to Tom, and it learns from his correction."},
-sam:{name:"Sam",title:"Sam's",what:"front bumper, suspect photos",steps:[...base("Sam"),
- ["Looking at photo 1 of 4.","Front bumper scraped.","Estimate $1,300. Photos are clear."],
- ["Photo 2 was taken 9 days before the accident date.","The same photo appears in a 2025 claim.","Stops the claim. It may not decline, so it sends it to Aisha.",{p:"aisha",kind:"rule",q:"Is Sam's claim fraudulent?",ev:"Fraud Checker found photo 2 dated 9 days early and used in an earlier claim. Only a person may decide fraud.",y:"Confirm fraud",n:"Clear it, carry on",stop:true}],
- ["Covered, $1,300, fraud cleared by Aisha.","Within its limit, so it approves alone.","Writes the decision for Sam."],
- ["Booked an approved garage, Friday 10:00."," "],
- ["Ben prepares $1,050.","The Payments Clerk's answer matches.",{p:"ben",kind:"rule",q:"Release $1,050?",ev:"A person always releases money.",y:"Release payment",n:"Hold payment"}],
- ],env:["Report and 4 photos","Cover: yes, first $250 paid by Sam","Estimate: $1,300","Fraud check: flagged, cleared by Aisha","Decision: approved","Garage booked, Friday","Payment: $1,050 released by Ben"],end:"Sam's claim was paid after Aisha cleared it.",stopEnd:"Aisha confirmed fraud and declined the claim herself. Agents never decline or accuse."}
+const GO=["Ask Owen for a lesson","Send to Nadia","Send to Elena to test","Certify the result","Shadowing is good. Ask Daniel to sign","Sign it onto the line","Give it every claim"];
+// Why each task goes wrong: reason, share of 100 failures, one case [field, worker, golden, ok]
+const WHY={
+ da:[["Damage hidden behind the bumper",41,[["Bumper","$780","$780",1],["Bracket behind sensor","not seen","$410",0],["Total","$1,070","$1,480",0]]],["Blurry or dark photo",33,[["Panel","Rear left","Rear left",1],["Depth of dent","Shallow","Deep, metal split",0],["Total","$640","$1,120",0]]],["Car model it has not seen",18,[["Model","2026 hatchback","2026 hatchback",1],["Headlamp unit","$310","$890",0]]],["Other",8,[["Paint code","Silver","Pearl silver",0]]]],
+ ct:[["Injury asked about too late",48,[["Photos asked for","Yes","Yes",1],["Injury asked first","No","Yes",0]]],["Second car not recorded",52,[["Other driver","None","Plate and name",0]]]],
+ cc:[["Policy changed mid-term",60,[["Active that day","Yes","Yes",1],["Hire car","10 days","14 days",0]]],["Named driver missed",40,[["Driver covered","Yes","Ask a person",0]]]],
+ fc:[["Edited photo passed as real",64,[["Date","Matches","Matches",1],["Photo edited","No","Yes",0],["Result","Clear","Stop",0]]],["Honest claim stopped",36,[["Phone clock","Wrong date","Wrong date",1],["Result","Stop","Clear",0]]]],
+ cd:[["Linked claims not noticed",55,[["Amount","$1,310","$1,310",1],["Second claim that week","not seen","Ask a person",0]]],["Letter hard to understand",45,[["Decision","Approve","Approve",1],["Reading level","Legal","Plain",0]]]],
+ rb:[["Customer moved the date",70,[["Garage","Hillside","Hillside",1],["Dates offered","1","2",0]]],["Garage too far",30,[["Distance","24 miles","Under 20",0]]]],
+ pc:[["Bank details changed",100,[["Amount","$900","$900",1],["Bank details","not checked","Changed: hold",0]]]]
 };
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const av=(id,sm)=>{const w=W[id];return `<span class="av ${w.k}${sm?" sm":""}" aria-hidden="true">${w.ini}</span>`};
-const tag=id=>W[id].k==="ai"?`<span class="tag ai">AI</span>`:`<span class="tag hu">PERSON</span>`;
-$("line").innerHTML=ST.map((s,i)=>`<article class="stn" id="s${i}">
-<div class="n"><span>Station ${i+1}</span><span class="here" id="here${i}"></span></div>
-<h2>${esc(s[0])}</h2>
-<button class="wk stwk" type="button" data-w="${s[1]}"><span class="row">${av(s[1])}${tag(s[1])}</span><span class="nm">${esc(W[s[1]].name)}</span><span class="rl">${esc(W[s[1]].lvt)}</span></button>
-<div class="say" id="say${i}"></div>
-<button class="sign" type="button" data-w="${s[2]}">${av(s[2],1)}<span>${esc(s[3])}</span></button>
-${i===2?`<div class="ko"><b>About 12 in 100</b> claims here are handed to Tom because the photos are not good enough (simulated).</div>`:""}<div class="q" id="q${i}"></div>
-</article>`).join("");
-$("lvl3").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){showWorker(b.dataset.w,true)}});
-// worker panel
-let shown=null,tab=0,pinned=false;
-function showWorker(id,pin){if(pin)pinned=true;if(shown===id&&!pin)return;shown=id;tab=0;drawWorker()}
-function drawWorker(){const w=W[shown],ai=w.k==="ai";
- const tabs=ai?["Role","Training","Score","Leash"]:["Decides","Oversees"];
- let body="";
- if(ai){if(tab===0)body=`<h4>May</h4><ul class="yes">${w.may.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h4>May not</h4><ul class="no">${w.not.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-  if(tab===1)body=`<h4>Rules it works by</h4><ul class="rule">${w.rules.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p style="color:var(--mut);font-size:13px;margin-top:8px">Written by the claims team. Every change is re-tested before it goes live.</p>`;
-  if(tab===2){const [now,pass,floor]=w.score,sc=v=>((v-80)/20*100).toFixed(1)+"%",low=floor!=null&&now<floor;
-   body=`<p><span class="big" style="${low?"color:var(--claim)":""}">${now.toFixed(1)}%</span> right on live claims, checked by Grace</p><div class="meter"><div class="v${low?" low":""}" style="width:${sc(now)}"></div><div class="m a" style="left:${sc(pass)}"><span>passed its test at ${pass}%</span></div>${floor!=null?`<div class="m b f" style="left:${sc(floor)}"><span>moves down a level under ${floor}%</span></div>`:""}</div><p style="color:var(--mut);font-size:13px">${low?"Below its floor, so it was moved back a level automatically.":"Above its floor."} Scale 80 to 100%.</p>`}
-  if(tab===3)body=`<h4>Does alone</h4><p>${esc(w.alone)}</p><h4>Asks a person</h4><p>${esc(w.asks)}</p><h4>Leash gets shorter if</h4><p>${esc(w.tight)}</p>`}
- else{if(tab===0)body=`<ul class="yes">${w.decides.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-  if(tab===1)body=`<ul>${w.over.map(o=>`<li style="padding-left:0"><button class="wk" type="button" data-w="${o}" style="width:auto">${av(o,1)}<span class="nm">${esc(W[o].name)}</span></button></li>`).join("")}</ul>`}
- $("worker").innerHTML=`<div class="whead">${av(shown)}<div><div class="nm">${esc(w.name)} ${tag(shown)}</div><div class="rl">${esc(w.role)}${ai?` · ${esc(w.lvt)}`:""}</div></div></div>
-<div class="tabs" role="tablist">${tabs.map((t,i)=>`<button role="tab" type="button" aria-selected="${i===tab}" data-t="${i}">${t}</button>`).join("")}</div>
-<div class="tp" role="tabpanel">${body}</div>
-<a class="more" href="#workforce/${shown}">Full profile and training</a>${pinned?` · <a href="#" id="unpin">follow the claim again</a>`:""}`;
- $("worker").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=+b.dataset.t;drawWorker()});
- const u=$("unpin");if(u)u.onclick=e=>{e.preventDefault();pinned=false;showWorker(cur.worker)}}
-$("worker").setAttribute("aria-live","polite");
-// runner
-let kicks=0,sc,ev,pos,clock,speed=1,paused=false,halted=false,timer=null,cur={st:0,worker:"claim-taker"},waiting=null,steps=0,aiSteps=0,people=0,logN=0;
-const fmt=m=>`Day ${1+Math.floor(m/1440)}, ${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-function build(key){const s=SC[key],out=[];s.steps.forEach((lines,i)=>{out.push({t:"move",st:i});lines.forEach(l=>{if(typeof l==="string"){if(l.trim())out.push({t:"say",st:i,txt:l})}else out.push({t:"gate",st:i,...l})})});out.push({t:"end"});return out}
-function start(key){clearTimeout(timer);sc=SC[key];ev=build(key);pos=0;clock=9*60+2;waiting=null;steps=0;aiSteps=0;people=0;logN=0;
- $("log").innerHTML="";$("done").hidden=true;$("ask").hidden=true;$("tokname").textContent=sc.name;$("story-name").textContent=sc.title;$("env-name").textContent=sc.title;drawEnv(0);$("token").classList.remove("ended");
- ST.forEach((s,i)=>{$("say"+i).innerHTML=idle(i);$("s"+i).className="stn"});pinned=false;ambient();run()}
-function idle(i){return `<span>${esc(["Taking another customer's call.","Checking claim 4117.","Estimating claim 4112.","Checking claim 4109.","Waiting for the next claim.","Booking claim 4104.","Shadowing a payment."][i])}</span>`}
-function ambient(){ST.forEach((s,i)=>{const n=[3,2,4,5,1,2,3][i]+((Math.random()*3)|0);$("q"+i).innerHTML=`${"<i></i>".repeat(Math.min(n,6))}<span>${n} other claim${n===1?"":"s"} here</span>`})}
-function drawEnv(upto,last){$("env").innerHTML=ST.map((s,i)=>`<li class="${i<upto?"f":""}"><small>${i+1} · ${esc(W[s[1]].name)}</small>${i<upto?esc(i===upto-1&&last?last:sc.env[i]):"not yet"}</li>`).join("")}
-function log(who,txt){logN++;const li=document.createElement("li");li.innerHTML=`${av(who,1)}<span>${esc(txt)}<br><time>${fmt(clock)}</time></span>`;$("log").prepend(li)}
-function place(i){const st=$("s"+i),tk=$("token"),tr=$("track");const x=st.offsetLeft+st.offsetWidth/2-tk.offsetWidth/2;tk.style.transform=`translateX(${Math.max(4,Math.min(x,tr.clientWidth-tk.offsetWidth-4))}px)`}
-function setNow(){const s=ST[cur.st];$("now").innerHTML=waiting?`<b>${esc(sc.name)}</b> · station ${cur.st+1} of 7 · waiting for ${esc(W[waiting.p].name.split(" ")[0])}`:`<b>${esc(sc.name)}</b> · station ${cur.st+1} of 7 · ${esc(s[0].toLowerCase())}`;
- $("clock").textContent=fmt(clock);$("tally").innerHTML=`${steps} steps so far: <b>${aiSteps}</b> by AI agents, <b>${people}</b> by people`}
-function delay(ms){return ms/speed}
-function run(){clearTimeout(timer);if(paused||away||waiting)return;
- const e=ev[pos];if(!e)return;
- if(halted&&e.st!=null&&e.t!=="gate"&&W[ST[e.st][1]].k==="ai"&&!(e.st===6)){setNow();timer=setTimeout(run,delay(600));return}
- pos++;
- if(e.t==="move"){ST.forEach((s,i)=>{const el=$("s"+i);el.classList.toggle("on",i===e.st);el.classList.remove("gate");if(i<e.st)el.classList.add("past");if(i!==e.st)$("say"+i).innerHTML=i<e.st?`<span>Done with ${esc(sc.name)}'s claim. ${idle(i).replace(/<[^>]+>/g,"")}</span>`:idle(i)});
-  ST.forEach((x,k)=>$("here"+k).textContent=k===e.st?sc.name+"'s claim":"");drawEnv(e.st);cur={st:e.st,worker:ST[e.st][1]};place(e.st);if(!pinned)showWorker(cur.worker);$("say"+e.st).innerHTML=`<span class="cur"></span>`;setNow();timer=setTimeout(run,delay(1100));return}
- if(e.t==="say"){const byPerson=e.st===6&&/^Ben /.test(e.txt);clock+=7+((Math.random()*20)|0);steps++;if(byPerson)people++;else aiSteps++;
-  $("say"+e.st).innerHTML=`${esc(e.txt)}<span class="cur"></span>`;log(byPerson?"ben":ST[e.st][1],e.txt);setNow();timer=setTimeout(run,delay(1900+e.txt.length*18));return}
- if(e.t==="gate"){waiting=e;clock+=25;$("s"+e.st).classList.add("gate");$("say"+e.st).innerHTML=`Waiting for ${esc(W[e.p].name)}.`;
-  $("ask").classList.toggle("kick",e.kind==="kick");$("ask-kind").textContent=e.kind==="kick"?"Kick-out: the digital worker could not do this step well, so a person takes it over":"Sign-off by rule: the digital worker did its part; a rule says a person must decide";$("ask-av").textContent=W[e.p].ini;$("ask-who").textContent=`${W[e.p].name} · ${W[e.p].role} · you decide for them`;$("ask-q").textContent=e.q;$("ask-ev").textContent=e.ev;$("ask-yes").textContent=e.y;$("ask-no").textContent=e.n;$("ask").hidden=false;
-  if(!pinned)showWorker(e.p);setNow();let left=12;const tick=()=>{if(waiting!==e)return;if(!paused&&!away){left--; $("ask-tm").textContent=`or ${W[e.p].name.split(" ")[0]} decides in ${left}s`}if(left<=0){answer(true);return}e.tid=setTimeout(tick,1000/speed)};$("ask-tm").textContent=`or ${W[e.p].name.split(" ")[0]} decides in ${left}s`;e.tid=setTimeout(tick,1000/speed);return}
- if(e.t==="end")finish(false)}
-function answer(yes){const e=waiting;if(!e)return;clearTimeout(e.tid);waiting=null;$("ask").hidden=true;$("s"+e.st).classList.remove("gate");steps++;people++;clock+=15+((Math.random()*90)|0);
- const who=W[e.p].name.split(" ")[0];
- if(e.stop&&yes){log(e.p,`${who}: ${e.y}. The claim is declined by a person.`);finish(true);return}
- if(e.stop&&!yes){log(e.p,`${who}: ${e.n}. The flag is wrong; it becomes a training example.`);$("say"+e.st).innerHTML=`Cleared by ${esc(who)}.`;run();return}
- if(yes){log(e.p,`${who}: ${e.y}.`);if(e.after){log(ST[e.st][1],e.after);kicks++}$("say"+e.st).innerHTML=`Signed off by ${esc(who)}.`;run();return}
- log(e.p,`${who}: ${e.n}. Sent back to rework.`);$("say"+e.st).innerHTML=`Reworking after ${esc(who)}'s note.<span class="cur"></span>`;
- ev.splice(pos,0,{t:"say",st:e.st,txt:"Reworked as asked and resubmitted."},{...e});timer=setTimeout(run,delay(900))}
-function finish(stopped){drawEnv(stopped?cur.st+1:7,stopped?"Fraud confirmed by Aisha; claim declined":null);ST.forEach((s,i)=>{$("s"+i).classList.remove("on","gate")});$("token").classList.add("ended");
- const days=(clock-9*60)/1440*14;
- $("done").innerHTML=`<b>${stopped?"Closed by a person.":"Settled."}</b> ${esc(stopped?sc.stopEnd:sc.end)}<br><span style="color:var(--mut);font-size:14px">${steps} steps: ${aiSteps} by AI agents, ${people} by people.</span><br><button class="btn" type="button" id="again">Follow another claim</button>`;$("done").hidden=false;
- $("now").innerHTML=`<b>${esc(sc.name)}</b> · ${stopped?"declined by a person":"settled and closed"}`;
- $("again").onclick=()=>{const keys=Object.keys(SC),n=keys[(keys.indexOf(curKey)+1)%keys.length];pick(n)}}
-$("ask-yes").onclick=()=>answer(true);$("ask-no").onclick=()=>answer(false);
-let curKey="joe";
-function pick(k){curKey=k;document.querySelectorAll(".pick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));start(k)}
-document.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>pick(b.dataset.s));
-$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Play":"Pause";if(!paused)run()};
-$("speed").onclick=()=>{speed=speed===1?2:speed===2?4:1;$("speed").textContent=speed+"×"};
-$("stop").onclick=()=>{halted=!halted;$("stop").setAttribute("aria-pressed",halted);$("stop").textContent=halted?"Restart the line":"Stop the line";$("banner").classList.toggle("on",halted);ST.forEach((s,i)=>$("s"+i).classList.toggle("halt",halted));if(!halted)run()};
-addEventListener("resize",()=>place(cur.st));
-setInterval(()=>{if(!paused&&!away)ambient()},6000);
+const RU=[
+ {id:"D-02",w:"da",k:"Rule",t:"Large repairs",b:"Any estimate over $3,000 goes to a human assessor.",ts:24,s:"live"},
+ {id:"D-05",w:"da",k:"Rule",t:"When unsure",b:"If a photo is unclear, or damage may be hidden, hand the claim to a person. Do not guess.",ts:31,s:"live"},
+ {id:"D-11",w:"da",k:"Procedure",t:"Sensors behind the bumper",b:"If the car has parking sensors and the bumper is dented, ask for one more photo from below. If the bracket cannot be seen, add it as a possible cost and hand the claim to a person.",ts:26,s:"draft"},
+ {id:"F-01",w:"fc",k:"Rule",t:"Reused photos",b:"Flag any photo that appears in an earlier claim.",ts:40,s:"live"},
+ {id:"F-08",w:"fc",k:"Rule",t:"One-hour report",b:"Report suspected fraud to the fraud team within one hour.",ts:0,s:"live"},
+ {id:"P-12",w:"cc",k:"Rule",t:"Hire car days",b:"A hire car is covered for up to 14 days.",old:"A hire car is covered for up to 10 days.",ts:12,s:"testing"},
+ {id:"R-02",w:"ct",k:"Procedure",t:"First question",b:"Ask whether anyone is hurt before asking about the car. If yes, pass the call to a person at once.",old:"Ask what happened, then ask whether anyone is hurt.",ts:18,s:"draft"},
+ {id:"C-01",w:"cd",k:"Rule",t:"Declines",b:"A person writes every decline.",ts:22,s:"live"},
+ {id:"B-01",w:"rb",k:"Rule",t:"Garages",b:"Use an approved garage within 20 miles.",ts:19,s:"live"},
+ {id:"M-01",w:"pc",k:"Rule",t:"Releasing money",b:"A person releases every payment.",ts:35,s:"live"}
+];
+// corrections people made on real claims, kept with the lesson they could teach
+const LS={"D-11":[{c:"Kim, rear corner",x:"Added a $410 bracket the photos could not show",on:1},{c:"Priya, rear bumper",x:"Sensor wiring torn, $180",on:1},{c:"Marcus, front bumper",x:"Radar unit out of line, sent to a garage",on:1},{c:"Dana, side door",x:"Changed the paint price only",on:0}],
+"R-02":[{c:"Call with Ines, 4 December",x:"Her neck hurt. It came up six minutes in",on:1},{c:"Call with Paul, 9 December",x:"His passenger was in hospital. He was asked last",on:1},{c:"Call with Jo, 11 December",x:"Nobody hurt. Tidied the spelling only",on:0}]};
+const MORE={"D-11":43,"R-02":0};
+const DK=[
+ {id:"k1",c:"Lee Morgan",sub:"Rear corner, blurry photo",kind:"hand",age:"2 h 10 min",say:"Photo 4 is blurry and the damage may go behind the bumper. I am not sure enough to estimate.",fix:[["Bumper",620],["Paint",280],["Bracket behind bumper",0]],hint:"Lee's video shows the bracket is broken.",blur:1,ev:["4 photos, one blurry","A 20-second video, sent at 10:32","Cover confirmed, $250 deductible"]},
+ {id:"k2",c:"Ana Ruiz",sub:"Front bumper, sensors",kind:"hand",age:"55 min",say:"This car has a radar unit behind the bumper. I cannot see it.",fix:[["Bumper",840],["Paint",310],["Radar unit",0]],hint:"The garage says the radar needs resetting, not replacing.",blur:0,ev:["6 photos","Garage note, 10:50","Cover confirmed, $250 deductible"]},
+ {id:"k3",c:"Rita Chen",sub:"Two doors, $4,800",kind:"rule",age:"40 min",say:"Both doors need replacing, and the mirror. I am sure, but it is over my $3,000 limit.",fix:[["Two doors",3650],["Mirror",420],["Paint and labour",730]],hint:"One door could be repaired instead.",blur:0,ev:["6 photos","Video call, 10:58","Cover confirmed, $250 deductible"]},
+ {id:"k4",c:"Omar Said",sub:"Front end, $6,100",kind:"rule",age:"12 min",say:"The bonnet, lamp and radiator are damaged. It is over my $3,000 limit.",fix:[["Bonnet and lamp",3400],["Radiator",1500],["Labour",1200]],hint:"The car is worth about $14,000, so it is not a write-off.",blur:0,ev:["8 photos","Garage inspection booked","Cover confirmed, $500 deductible"]}
+];
+const TS={da:[250,60,24,16,71,2],ct:[420,61,24,15,38,0],cc:[300,66,22,12,55,0],fc:[380,56,24,20,12,1],cd:[310,70,18,12,64,0],rb:[200,72,18,10,44,0],pc:[500,80,10,10,29,0]};
+const $=s=>document.querySelector(s);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const usd=n=>"$"+Number(n).toLocaleString("en-US");
+const first=p=>PE[p].n.split(" ")[0];
+const fa=(k,c="")=>`<span class="f a ${c}" aria-hidden="true">${k==="new"?"+":W[k].i}</span>`;
+const fh=(p,c="")=>`<span class="f h ${c}" aria-hidden="true">${PE[p].i}</span>`;
+const S={me:null,ws:"people",line:"fc",desk:"k1",ql:"da",qr:0,tr:"D-11",trf:"all",ps:"cd",ts:"fc",rel:"cc",j:0,js:-1,menu:false,halt:false,paused:{},cut:{},f08:"none",moved:false,lessons:0,dis:null,seen:{},newp:null,isNew:false,done:0};
+const DR={}; // persona drafts
+WK.forEach(k=>DR[k]={job:W[k].job,may:[...W[k].may],not:[...W[k].not],lim:W[k].lim,hands:W[k].hands,tools:[...W[k].tools]});
+DR.cd.lim=2000;
+const holder=k=>SG[CH[k].st][1];
+const inState=k=>CH[k].st===7;
+// what waits for each person, used for the counts in the menu
+const wait=p=>{let n=WK.filter(k=>holder(k)===p).length;
+ if(p==="tom")n=DK.length;if(p==="daniel")n+=(S.seen.fc?0:1)+(S.moved?0:1);if(p==="elena")n+=(S.dis?0:1)+(S.f08==="asked"?1:0);if(p==="owen")n+=S.f08==="none"?1:0;return n};
+// a control only its owner can use; anyone else sees who holds it
+const own=(p,html)=>S.me===p?`<div class="row">${html}</div>`:`<p class="who">${fh(p,"x")}<span>Only ${E(first(p))}, the ${E(PE[p].job.toLowerCase())}, can do this.</span><button class="lk" data-as="${p}" data-stay="1">View as ${E(first(p))}</button></p>`;
+const top=(t,p,r="")=>`<div class="top"><div><h1>${t}</h1><p>${p}</p></div>${r}</div>`;
+const relay=k=>{const c=CH[k];return `<ol class="relay" aria-label="Who this change passes through">${SG.map(([t,p],i)=>`<li>${p?`<span class="f ${i<c.st?"past h":i===c.st?"h cur":"wait h"}" aria-hidden="true">${i<c.st?"✓":PE[p].i}</span>`:`<span class="f a ${c.st===7?"":"wait"}" aria-hidden="true">${W[k].i}</span>`}<b>${t}</b><small>${p?(i===c.st?"with "+first(p)+" now":first(p)):"version "+c.to}</small></li>`).join("")}</ol>`};
+const cmp=rows=>`<div class="scroll"><table><thead><tr><th>In the claim</th><th>Its answer</th><th>Golden answer</th><th><span hidden>Match</span></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${E(r[0])}</td><td class="${r[3]?"":"x"}">${E(r[1])}</td><td>${E(r[2])}</td><td class="${r[3]?"k":"x"}">${r[3]?"✓ same":"✕ differs"}</td></tr>`).join("")}</tbody></table></div>`;
+const spark=d=>{const mn=Math.min(...d),mx=Math.max(...d,mn+8);return `<svg width="96" height="24" viewBox="0 0 96 24" role="img" aria-label="12 weeks, from ${d[0]} to ${d[11]} in 100"><polyline fill="none" stroke="currentColor" stroke-width="1.6" points="${d.map((v,i)=>(3+i*8)+","+(20-(v-mn)/((mx-mn)||1)*16)).join(" ")}"/><circle cx="91" cy="${20-(d[11]-mn)/((mx-mn)||1)*16}" r="2.5" fill="currentColor"/></svg>`};
 
-// ---- guided levels ----
-const I={
- chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
- mag:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',wrench:'<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L10 19.8a2 2 0 0 1-2.8-2.8l9.4-9.4"/>',
- cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',car:'<path d="M3 15v-3l2-5h14l2 5v3z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>',
- home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-6h4v6"/>',renew:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',glass:'<path d="M4 7h16l-2 10H6z"/><path d="M9 10l2 4M14 9l-1 3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+/* ---------- screens ---------- */
+const V={};
+V.people=()=>top("Seven people run the digital workforce","The control room is where they work. Each person comes with one question, has their own journeys, and holds a decision nobody else can make. Open the app as any of them.")+
+`<ul class="crew">${Object.keys(PE).map(p=>{const x=PE[p];return `<li>${fh(p,"l")}<div><h2>${E(x.job)}</h2><span class="m">${E(x.n)}</span></div><div class="q">${E(x.q)}</div><ul class="js s">${x.j.map(j=>`<li style="display:list-item;padding:0;border:0;list-style:disc;margin-left:16px">${E(j.t)}</li>`).join("")}</ul><button class="bt go" data-as="${p}">Open as ${E(first(p))}</button></li>`}).join("")}</ul>
+<section class="sec" style="border:0;padding-top:32px"><h2>One improvement passes through all of them</h2><p class="m" style="max-width:72ch;margin-top:4px">A digital worker gets better the way a claim gets paid: person by person, each adding their part. Follow the Damage Assessor's next version by opening the app as each person in turn and pressing their button.</p>${relay("da")}</section>`;
+
+V.line=()=>{const k=S.line,w=W[k],c=CH[k],low=w.live<w.floor,sc=v=>((v-80)/20*100).toFixed(1)+"%",off=S.halt||S.paused[k];
+const needs=[];
+if(!S.seen.fc)needs.push(`<b>Fraud Checker moved down a level on Monday</b><p class="s m">It scored 84.2%, under its floor of 86%. A person now signs every result, so claims are queueing.</p><div class="row" style="margin-top:8px">${S.me==="daniel"?'<button class="bt" data-do="seen">Noted</button>':""}<button class="lk" data-go="line" data-set="line:fc">See the worker</button></div>`);
+WK.filter(x=>CH[x].st===5).forEach(x=>needs.push(`<b>${E(W[x].n)} ${CH[x].to} is ready to join</b><p class="s m">${E(CH[x].t)}. It has passed its test and shadowed ${CH[x].sh[0]} claims.</p><div class="row" style="margin-top:8px"><button class="lk" data-go="releases" data-set="rel:${x}">Read the evidence and sign</button></div>`));
+if(!S.moved)needs.push(`<b>Aisha has 14 claims waiting, the oldest 3 hours</b><p class="s m">Sam Ortiz is trained on fraud and has 2.</p><div class="row" style="margin-top:8px">${S.me==="daniel"?'<button class="bt" data-do="move">Move 6 to Sam</button>':'<span class="s m">Daniel can move them.</span>'}</div>`);
+const desks=[["Maria Lopez","Claims handler",6],["Tom Reed","Human assessor",DK.length],["Aisha Khan","Fraud investigator",S.moved?8:14],["Sam Ortiz","Fraud investigator",S.moved?8:2],["Ben Carter","Payments officer",4]];
+return top("The line, right now","Car accident claims, Tuesday 22 December. Each column is one step of the claim and the digital worker doing it.",own("daniel",S.halt?'<button class="bt p" data-do="halt">Restart the line</button>':'<button class="bt d" data-do="halt">Stop the line</button>'))+
+(S.halt?`<p class="note r" role="status" style="margin-bottom:16px"><b>The line is stopped.</b> Digital workers keep hold of their claims and do nothing. People carry on with theirs.</p>`:"")+
+`<div id="ln-belt" class="${S.halt?"halt":""}"><div class="rail" aria-hidden="true"><i></i><i style="animation-delay:-7s"></i><i style="animation-delay:-13s"></i><i style="animation-delay:-20s"></i></div><div class="belt">${WK.map(x=>{const y=W[x],lo=y.live<y.floor,p=S.halt||S.paused[x];return `<button class="stn" data-go="line" data-set="line:${x}" aria-pressed="${x===k}"><span class="st">${E(y.task)}</span>${fa(x,p?"off":"")}<b>${E(y.n)}</b><span class="env" data-env="${x}" aria-hidden="true">${"<i></i>".repeat(Math.min(y.q,7))}</span><span class="s num" data-q="${x}">${y.q} waiting</span>${p?'<span class="tg r">Stopped</span>':lo?'<span class="tg r">Below its floor</span>':S.cut[x]?'<span class="tg h">Short leash</span>':`<span class="s m">${E(y.lev)}</span>`}</button>`}).join("")}</div></div>
+<div class="sp b" style="margin-top:8px"><div>
+<section class="sec" style="border:0"><div class="row" style="gap:14px">${fa(k,"l")}<div><h2>${E(w.n)} <span class="m" style="font-weight:400">version ${w.v}</span></h2><span class="m">${S.cut[k]?"A person signs every result":E(w.lev)+(w.lim?": "+usd(w.lim):"")}</span></div></div>
+<dl class="facts" style="margin-top:18px"><div><dt>Finished today</dt><dd data-done="${k}">${w.done}</dd></div><div><dt>Waiting now</dt><dd data-q2="${k}">${w.q}</dd></div><div><dt>Minutes for each claim</dt><dd>${w.min}</dd></div><div><dt>Handed to a person</dt><dd>${w.hand} in 100</dd></div></dl></section>
+<section class="sec" id="ln-score"><h2>${low?"It is doing worse than when it was tested":"It is doing as well as when it was tested"}</h2><p class="s m" style="margin-top:2px">Right answers on real claims, checked by people. The scale runs from 80% to 100%.</p>
+<div class="gauge" role="img" aria-label="Live ${w.live}%, test ${w.test}%, floor ${w.floor}%"><b class="${low?"low":""}" style="width:${sc(w.live)}"></b><s style="left:${sc(w.test)}"><em>test ${w.test}%</em></s><s class="fl" style="left:${sc(w.floor)}"><em>floor ${w.floor}%</em></s></div><p><b class="num ${low?"r":""}">${w.live.toFixed(1)}%</b> on real claims this week.</p></section>
+<section class="sec" id="ln-ctl"><h2>Its leash</h2><p class="m s" style="margin-top:2px">Shortening takes effect at once. Making it longer needs a new version, a test and your signature.</p><div style="margin-top:12px">${own("daniel",`<button class="bt" data-do="cut" ${S.cut[k]||w.lev==="Supervised"||k==="pc"?"disabled":""}>${S.cut[k]?"A person already signs everything":w.lev==="Supervised"||k==="pc"?"Already on its shortest leash":"Have a person sign every result"}</button><button class="bt ${S.paused[k]?"p":"d"}" data-do="pause">${S.paused[k]?"Put it back to work":"Stop this worker"}</button>`)}</div>
+${c.st<7?`<p class="s" style="margin-top:14px">Next version: <button class="lk" data-go="releases" data-set="rel:${k}">${c.to}, ${E(c.t.toLowerCase())}</button>. It is with ${E(first(holder(k)))} now.</p>`:""}</section></div>
+<div><section class="sec" id="ln-needs" style="border:0"><h2>${needs.length?needs.length+(needs.length>1?" things need":" thing needs")+" you":"Nothing needs you"}</h2>${needs.length?`<ul class="need">${needs.map(n=>`<li>${n}</li>`).join("")}</ul>`:'<p class="m">New items appear here as they happen.</p>'}</section>
+<section class="sec" id="ln-people"><h2>People on shift</h2><ul>${desks.map(d=>`<li style="padding:7px 0"><div class="row" style="justify-content:space-between"><span>${d[0]} <span class="m s">${d[1]}</span></span><b class="num ${d[2]>10?"r":""}">${d[2]}</b></div><div class="bar" style="margin-top:3px"><i class="${d[2]>10?"r":""}" style="width:${d[2]/16*100}%"></i></div></li>`).join("")}</ul><p class="s m" style="margin-top:6px">Claims waiting for each person.</p></section></div></div>`};
+
+const car=(blur)=>`<svg class="photo" viewBox="0 0 480 250" role="img" aria-label="${blur?"Blurry photo of a dented rear corner":"Photo of the damaged car"}"><defs><filter id="bl"><feGaussianBlur stdDeviation="${blur?5:0}"/></filter></defs><rect width="480" height="250" fill="#c8d0d6"/><rect y="176" width="480" height="74" fill="#8b949b"/><g filter="url(#bl)"><path d="M70 190v-66q4-14 26-18l42-50q8-9 24-9h156q16 0 24 9l42 50q22 4 26 18v66z" fill="#5a7894"/><path d="M152 102l28-38h120l28 38z" fill="#26343f"/><rect x="84" y="122" width="54" height="22" rx="4" fill="#c4202f"/><rect x="342" y="122" width="54" height="22" rx="4" fill="#c4202f"/><path d="M64 156h352v30q0 8-10 8H74q-10 0-10-8z" fill="#4b667f"/><rect x="200" y="160" width="80" height="22" rx="3" fill="#eef1f3"/><path d="M330 158l24 16-12 8 34 12 40-4v-32z" fill="#33475a"/><path d="M336 160l22 14-10 8 26 10" fill="none" stroke="#dfe6ec" stroke-width="3"/><rect x="96" y="190" width="54" height="24" rx="8" fill="#1c2329"/><rect x="330" y="190" width="54" height="24" rx="8" fill="#1c2329"/></g><circle cx="372" cy="174" r="46" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/></svg>`;
+V.desk=()=>{if(!DK.length)return top("Handed to a person","Claims a digital worker could not finish, or may not decide.")+'<p class="note g">Your desk is clear. New claims arrive as the line hands them over.</p>';
+const d=DK.find(x=>x.id===S.desk)||DK[0];S.desk=d.id;const tot=d.fix.reduce((a,r)=>a+(+r[1]||0),0),was=d.was??(d.was=tot),hand=d.kind==="hand";
+return top("Handed to a person",`${DK.length} claim${DK.length>1?"s":""} from the Damage Assessor. Some it could not finish. Others it finished, but they are too large for it to decide.`)+
+`<div class="sp c"><div id="dk-list"><ul class="list">${DK.map(x=>`<li><button data-go="desk" data-set="desk:${x.id}" aria-current="${x.id===d.id}"><span style="grid-column:1/3"><b>${E(x.c)}</b><br><span class="s m">${E(x.sub)}</span></span><span class="s m num" style="align-self:start">${x.age}</span><span style="grid-column:1/4"><span class="tg ${x.kind==="hand"?"r":"h"}">${x.kind==="hand"?"Could not finish":"Too large to decide alone"}</span></span></button></li>`).join("")}</ul></div>
+<div id="dk-ev"><h2>${E(d.c)}: ${E(d.sub.toLowerCase())}</h2><div style="margin-top:12px">${car(d.blur)}</div><p class="s m" style="margin-top:6px">${d.blur?"Photo 4 of 4. The marked corner is out of focus.":"Photo 2. The marked corner is where the damage is."}</p>
+<div class="note" style="margin-top:14px;display:flex;gap:12px">${fa("da")}<div><b>Damage Assessor</b><p>${E(d.say)}</p></div></div>
+<h3 style="margin-top:18px">In the claim envelope</h3><ul>${d.ev.map(e=>`<li style="padding:6px 0;border-bottom:1px solid var(--line)">${E(e)}</li>`).join("")}</ul></div>
+<div><div id="dk-fix"><h2>Your estimate</h2><p class="s m" style="margin:2px 0 12px">${E(d.hint)}</p>${d.fix.map((r,i)=>`<label class="row" style="justify-content:space-between;padding:4px 0;flex-wrap:nowrap"><span>${E(r[0])}</span><input type="number" min="0" step="10" style="width:112px;text-align:right" value="${r[1]}" data-fix="${i}"></label>`).join("")}
+<div class="row" style="justify-content:space-between;border-top:1px solid var(--hard);margin-top:8px;padding-top:10px"><b>Total</b><b id="dk-tot" style="font-size:20px" class="num">${usd(tot)}</b></div><p class="s m" style="text-align:right" id="dk-was">The worker had ${usd(was)}</p></div>
+<div id="dk-why" style="margin-top:18px">${hand?`<label class="fld"><span>Why could it not do this?</span><select id="dk-sel"><option>Damage was hidden</option><option>The photo was unclear</option><option>A car model it does not know</option></select></label><label class="chk" style="border:0;padding-top:0"><input type="checkbox" id="dk-les" checked><span>Send my correction to Owen as a possible lesson</span></label>`:""}
+${own("tom",`<button class="bt p" data-do="desk">${hand?"Use my estimate":"Approve this estimate"}</button><button class="bt" data-do="deskgar">Send to a garage</button>`)}</div></div></div>`};
+
+V.quality=()=>{const k=S.ql,w=W[k],y=WHY[k],ri=Math.min(S.qr,y.length-1),r=y[ri],c=CH[k];
+const ord=[...WK].sort((a,b)=>score(b)-score(a));
+return top("Task quality","How well each task is being done, worst first. A task climbs this list when people keep having to step in or correct it.")+
+`<div class="scroll" id="ql-table"><table><thead><tr><th>Task</th><th class="n">Right first time</th><th class="n">Handed to a person</th><th class="n">Mistakes found later</th><th>Handed over, 12 weeks</th><th>Fix under way</th></tr></thead><tbody>${ord.map(x=>{const q=W[x],h=CH[x];return `<tr class="pick" tabindex="0" data-go="quality" data-set="ql:${x},qr:0" aria-selected="${x===k}"><td><div class="row" style="flex-wrap:nowrap">${fa(x)}<span><b>${E(q.task)}</b><br><span class="s m">${E(q.n)} ${q.v}</span></span></div></td><td class="n ${q.live<q.floor?"x":""}">${q.live.toFixed(1)}%</td><td class="n ${x==="da"?"x":""}">${x==="pc"?"all":q.hand+" in 100"}</td><td class="n ${q.def>5?"x":""}">${q.def} in 100</td><td>${x==="pc"?'<span class="s m">a person always pays</span>':spark(q.tr)}</td><td class="s">${h.st===0?'<span class="m">none yet</span>':h.st===7?'<span class="g">done, '+h.to+' at work</span>':"with "+first(holder(x))}</td></tr>`}).join("")}</tbody></table></div>
+<div class="sp" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);margin-top:12px"><section class="sec" id="ql-why" style="border:0"><h2>${E(w.task)}: why it goes wrong</h2><p class="s m" style="margin-top:2px">Out of every 100 times a person had to step in or correct it.</p><ul style="margin-top:12px">${y.map((q,i)=>`<li><button data-go="quality" data-set="qr:${i}" aria-pressed="${i===ri}" style="width:100%;border:0;background:${i===ri?"var(--huS)":"none"};text-align:left;padding:8px;border-radius:6px"><span class="row" style="justify-content:space-between"><span class="${i===ri?"bo":""}">${E(q[0])}</span><b class="num">${q[1]}</b></span><span class="bar" style="display:block;margin-top:4px"><i style="width:${q[1]}%"></i></span></button></li>`).join("")}</ul></section>
+<section class="sec" id="ql-case" style="border:0"><h2>A real case: ${E(r[0].toLowerCase())}</h2><p class="s m" style="margin:2px 0 8px">What the worker answered, beside what turned out to be right.</p>${cmp(r[2])}</section></div>
+<section class="sec" id="ql-ask"><h2>${c.st===0?"Nobody is fixing this yet":c.st===7?`Version ${c.to} fixed this and is at work`:`A fix is under way: ${E(c.t.toLowerCase())}`}</h2>${c.st===0?`<p style="max-width:70ch">${E(c.why)} Tom has already corrected 46 of these. Owen can turn those corrections into a lesson.</p><div style="margin-top:12px">${own("sofia",`<button class="bt p" data-do="adv" data-k="${k}">Ask Owen for a lesson</button>`)}</div>`:""}${relay(k)}</section>
+<section class="sec" id="ql-fixes"><h2>Did earlier fixes work?</h2><div class="scroll"><table><thead><tr><th>What was fixed</th><th>Joined the line</th><th class="n">Before</th><th class="n">Now</th><th>Verdict</th></tr></thead><tbody><tr><td>Damage Assessor 2.6: dark photos</td><td>16 November</td><td class="n">24 in 100 handed over</td><td class="n">12 in 100</td><td class="k">It worked</td></tr><tr><td>Repair Booker 1.9: closed garages</td><td>5 October</td><td class="n">7 in 100 handed over</td><td class="n">5 in 100</td><td class="k">It worked</td></tr><tr><td>Fraud Checker 3.1: reused photos</td><td>19 October</td><td class="n">5 in 100 mistakes</td><td class="n">7 in 100</td><td class="x">It did not hold</td></tr></tbody></table></div></section>`};
+const score=k=>(W[k].test-W[k].live)*4+(k==="pc"?0:W[k].hand)+W[k].def*2+(CH[k].st===7?-20:0);
+
+V.training=()=>{const r=RU.find(x=>x.id===S.tr),c=CH[r.w],mine=c.st===1&&r.s==="draft",f8=r.id==="F-08",nt=r.ts===0&&S.f08!=="done";
+const lab=x=>x.id==="F-08"&&S.f08==="done"?["g","Tested"]:x.ts===0?["r","No test"]:x.s==="draft"&&CH[x.w].st<=1?["h","Draft"]:CH[x.w].st===7||x.s==="live"?["","In force"]:["","Being tested"];
+const l=RU.filter(x=>S.trf==="all"||(S.trf==="draft"?lab(x)[1]==="Draft":lab(x)[1]==="No test"));
+return top("Rules and training","Everything the digital workers are taught, in plain words. A change here is only a draft until the worker passes its test again.")+
+`<div class="sp c"><div id="tr-lib"><div class="row" style="margin-bottom:10px" role="group" aria-label="Show">${[["all","All"],["draft","Drafts"],["none","No test"]].map(f=>`<button class="bt" style="padding:4px 12px;min-height:32px;${S.trf===f[0]?"background:var(--ink);color:var(--bg)":""}" data-go="training" data-set="trf:${f[0]}" aria-pressed="${S.trf===f[0]}">${f[1]}</button>`).join("")}</div><ul class="list">${l.map(x=>`<li><button data-go="training" data-set="tr:${x.id}" aria-current="${x.id===r.id}">${fa(x.w,"x")}<span><b>${E(x.t)}</b><br><span class="s m">${x.k} ${x.id}</span></span><span class="tg ${lab(x)[0]}">${lab(x)[1]}</span></button></li>`).join("")||'<li class="m" style="padding:12px 0">Nothing here.</li>'}</ul></div>
+<div id="tr-doc"><div class="row" style="justify-content:space-between"><h2>${E(r.t)}</h2><span class="m s">${r.k} ${r.id}</span></div><p class="s m" style="margin:2px 0 12px">Taught to the ${E(W[r.w].n)}.</p>
+<div class="doc" ${mine&&S.me==="owen"?'contenteditable="true" role="textbox" aria-label="Rule text" data-doc="1" spellcheck="false"':""}>${E(r.b)}</div>
+${r.old?`<h3 style="margin-top:20px">Replaces</h3><p style="margin-top:4px;max-width:62ch"><del>${E(r.old)}</del></p>`:""}
+${LS[r.id]?`<div id="tr-less" style="margin-top:26px"><h2>Examples to teach it with</h2><p class="s m" style="margin:2px 0 6px">Corrections people made on real claims. Leave out any that would teach the wrong thing.</p>${LS[r.id].map((x,i)=>`<label class="chk"><input type="checkbox" data-ls="${i}" ${x.on?"checked":""} ${mine&&S.me==="owen"?"":"disabled"}><span><b>${E(x.c)}</b><br><span class="m">${E(x.x)}</span></span></label>`).join("")}<p class="s m" style="margin-top:8px"><b id="ls-n">${LS[r.id].filter(x=>x.on).length}</b> of ${LS[r.id].length} included${MORE[r.id]?`, with ${MORE[r.id]} more like them`:""}.</p></div>`:""}</div>
+<div><h2>Does a test cover it?</h2>${nt?`<p class="note r" style="margin-top:10px"><b>No.</b> ${S.f08==="asked"?"Elena has been asked to write one.":"Nobody can tell whether the worker follows this rule. Until there is a test, no new Fraud Checker can join the line."}</p>`:`<p style="margin-top:8px"><b class="num" style="font-size:20px">${f8?14:r.ts}</b> test cases check it.</p>`}
+<div id="tr-act" style="margin-top:18px">${f8&&S.f08==="none"?own("owen",'<button class="bt p" data-do="askf08">Ask Elena for a test</button>'):mine?own("owen",`<button class="bt p" data-do="adv" data-k="${r.w}">Send to Nadia</button>`)+`<p class="s m" style="margin-top:10px">Nadia checks whether the worker's job description has to change too.</p>`:r.s==="draft"&&c.st===0?`<p class="note">This draft starts when Sofia asks for the fix. <button class="lk" data-go="quality" data-set="ql:da">Open the request</button></p>`:r.s==="live"?'<p class="s m">In force since September. Editing it starts a new version of the worker.</p>':c.st<7?`<p class="s m">Sent on. It is with ${E(first(holder(r.w)))} now.</p>`:'<p class="s g">In force. The worker uses it today.</p>'}</div>
+${r.s!=="live"&&c.st>=1?`<h3 style="margin-top:24px">Part of</h3><button class="lk" data-go="releases" data-set="rel:${r.w}" style="text-align:left">${E(W[r.w].n)} ${c.to}</button>`:""}</div></div>`};
+
+const diff=k=>{const d=DR[k];if(k==="new")return {rows:[["wide","Everything is new, so it starts at the lowest level: watching a person work."]],wide:1};
+const w=W[k],o=[];d.may.filter(x=>x.trim()&&!w.may.includes(x)).forEach(x=>o.push(["wide",`Now may <ins>${E(x)}</ins>`]));w.may.filter(x=>!d.may.includes(x)).forEach(x=>o.push(["nar",`No longer may <del>${E(x)}</del>`]));
+d.not.filter(x=>x.trim()&&!w.not.includes(x)).forEach(x=>o.push(["nar",`Now may not <ins>${E(x)}</ins>`]));w.not.filter(x=>!d.not.includes(x)).forEach(x=>o.push(["wide",`The ban on <del>${E(x)}</del> is lifted`]));
+if(d.lim!==w.lim)o.push([d.lim>w.lim?"wide":"nar",`Decides alone up to <del>${usd(w.lim)}</del> <ins>${usd(d.lim)}</ins>`]);
+d.tools.filter(x=>!w.tools.includes(x)).forEach(x=>o.push(["wide",`Can now use <ins>${E(x)}</ins>`]));w.tools.filter(x=>!d.tools.includes(x)).forEach(x=>o.push(["nar",`Can no longer use <del>${E(x)}</del>`]));
+if(d.job!==w.job)o.push(["","The one-sentence job has been reworded"]);return {rows:o,wide:o.some(x=>x[0]==="wide")}};
+const diffH=k=>{const d=diff(k);return d.rows.length?`<ul class="diff">${d.rows.map(r=>`<li>${r[1]}<br><span class="s ${r[0]==="wide"?"r":"m"}">${r[0]==="wide"?"Longer leash":r[0]==="nar"?"Shorter leash":"Wording"}</span></li>`).join("")}</ul><p class="note ${d.wide?"h":""}" style="margin-top:12px">${d.wide?"This gives the worker more freedom, so it must pass a new test, shadow the line and get Daniel's signature.":"This only takes freedom away, so Daniel can also apply it at once from the line."}</p>`:'<p class="m" style="margin-top:8px">No difference from the version at work.</p>'};
+V.personas=()=>{const k=S.ps==="new"&&!S.isNew?(S.ps="cd"):S.ps,nw=k==="new",d=DR[k],c=nw?null:CH[k],ed=S.me==="nadia"&&(nw?S.isNew!=="sent":c.st===2),dis=ed?"":"disabled",ALL=[...new Set([...(nw?["Claims file","Photo upload","Photo reader"]:W[k].tools),...["Past claims (read only)","Letter writer"]])];
+const li=(a,key)=>`<ul class="ed">${a.map((x,i)=>`<li><input type="text" value="${E(x)}" data-pl="${key}:${i}" ${dis} aria-label="${key==="may"?"May":"May not"} ${i+1}">${ed?`<button class="bx" data-do="pdel" data-a="${key}:${i}" aria-label="Remove">✕</button>`:""}</li>`).join("")}</ul>${ed?`<button class="lk s" style="margin-top:4px" data-do="padd" data-a="${key}">Add a line</button>`:""}`;
+return top("Personas","A persona is the written job description a digital worker is held to. If it is not on this page, the worker may not do it.",`<button class="bt" id="ps-new" data-do="pnew" ${S.me==="nadia"&&!S.isNew?"":"disabled"}>New persona</button>`)+
+`<div class="sp c"><div id="ps-list"><ul class="list">${[...WK,...(S.isNew?["new"]:[])].map(x=>`<li><button data-go="personas" data-set="ps:${x}" aria-current="${x===k}">${fa(x)}<span><b>${x==="new"?E(DR.new.n||"New persona"):E(W[x].n)}</b><br><span class="s m">${x==="new"?"Not at work yet":W[x].v+" at work"}</span></span>${x!=="new"&&CH[x].st===2?'<span class="tg h">Draft</span>':""}</button></li>`).join("")}</ul></div>
+<div id="ps-edit"><div class="row" style="flex-wrap:nowrap;gap:14px;margin-bottom:16px">${fa(k,"l")}<div><h2>${nw?"A new digital worker":E(W[k].n)}</h2><span class="m">${nw?"Draft of version 1.0":c.st===2?`Draft of version ${c.to}: ${E(c.t.toLowerCase())}`:`Version ${W[k].v}, at work now`}</span></div></div>
+${nw?`<label class="fld"><span>Name</span><input type="text" value="${E(d.n||"")}" placeholder="Windscreen Booker" data-pf="n" ${dis}></label>`:""}
+<label class="fld"><span>The job, in one sentence</span><textarea rows="2" data-pf="job" ${dis} placeholder="Book a windscreen repair for a customer.">${E(d.job)}</textarea></label>
+<div><h3 class="g">May</h3>${li(d.may,"may")}</div><div style="margin-top:16px"><div><h3 class="r">May not</h3>${li(d.not,"not")}</div></div>
+${d.lim!=null?`<label class="fld" style="margin-top:20px"><span>Decides alone up to <output id="lim-o" style="font-size:18px">${usd(d.lim)}</output></span><input type="range" min="0" max="5000" step="100" value="${d.lim}" data-pf="lim" ${dis}></label><p class="s m" style="margin-top:-8px">Above this, the claim goes to a person.</p>`:""}
+<div class="two" style="margin-top:20px"><label class="fld"><span>When unsure, hands the claim to</span><select data-pf="hands" ${dis}>${[...new Set([d.hands,"Claims handler","Human assessor","Fraud investigator","Payments officer"])].map(h=>`<option ${h===d.hands?"selected":""}>${E(h)}</option>`).join("")}</select></label><div><h3>Can use</h3>${ALL.map(t=>`<label class="chk" style="padding:5px 0;border:0"><input type="checkbox" data-pt="${E(t)}" ${d.tools.includes(t)?"checked":""} ${dis}>${E(t)}</label>`).join("")}</div></div></div>
+<div><section id="ps-diff"><h2>${nw?"Compared with nothing":"Compared with "+W[k].v+", at work now"}</h2><div id="diff">${diffH(k)}</div></section>
+<div id="ps-act" style="margin-top:18px">${nw?(S.isNew==="sent"?'<p class="g">Sent to Owen for its first lessons.</p>':own("nadia",'<button class="bt p" data-do="psendnew">Send to Owen for training</button>')):c.st===2?own("nadia",`<button class="bt p" data-do="adv" data-k="${k}">Send to Elena to test</button>`):c.st===7?'<p class="s m">This version is at work. A change starts a new draft.</p>':c.st<2?`<p class="s m">Version ${c.to} is with ${E(first(holder(k)))}. It reaches Nadia next.</p>`:`<p class="s m">Version ${c.to} has left this desk. It is with ${E(first(holder(k)))} now.</p>`}</div></div></div>`};
+
+const plot=k=>{const c=CH[k],lo=Math.min(...c.by.map(b=>Math.min(b[1],b[2])))-6,sc=v=>((v-lo)/(100-lo)*96+2).toFixed(1)+"%";return `<div role="img" aria-label="Test score by kind of claim, version ${W[k].v} against ${c.to}">${c.by.map(b=>{const bad=b[2]<b[1];return `<div class="dp"><span>${E(b[0])}</span><span class="t ${bad?"bad":""}"><u style="left:${sc(Math.min(b[1],b[2]))};width:${Math.abs(b[2]-b[1])/(100-lo)*96}%"></u><i style="left:${sc(b[1])}"></i><i class="nw" style="left:${sc(b[2])}"></i></span><span class="num s ${bad?"x":""}">${b[1]}% → <b>${b[2]}%</b></span></div>`}).join("")}</div><p class="s m" style="margin-top:8px">Open circle: version ${c.old||W[k].v}. Filled circle: ${c.to}.${c.by.some(b=>b[2]<b[1])?' <span class="r">Red: it got worse.</span>':""}</p>`};
+const hole=k=>k==="fc"&&S.f08!=="done";
+V.tests=()=>{const k=S.ts,w=W[k],c=CH[k],t=TS[k],has=c.st>=3,bars=[["From real claims",t[1]],["Written by experts",t[2]],["Built to trick it",t[3]]];
+return top("Tests","Each test is a sealed set of past claims with a golden answer. Workers never see it, and neither do the people who teach them.")+
+`<div class="sp c"><div id="ts-list"><ul class="list">${WK.map(x=>`<li><button data-go="tests" data-set="ts:${x}" aria-current="${x===k}">${fa(x)}<span><b>${E(W[x].n)}</b><br><span class="s m">${TS[x][0]} cases</span></span>${CH[x].st===3?'<span class="tg h">Result in</span>':""}</button></li>`).join("")}</ul></div>
+<div id="ts-res"><h2>${has?`${E(w.n)} ${c.to} scored ${c.sc[1]}%. The version at work scored ${c.sc[0]}%.`:`No result yet for ${E(w.n)} ${c.to}`}</h2>${has?`<div style="margin-top:14px">${plot(k)}</div><h3 style="margin:24px 0 4px">What it still got wrong</h3>${S.me!=="elena"?`<p class="who">${fh("elena","x")}<span>Only Elena sees the sealed cases, so nobody can teach to the test.</span></p>`:`<div class="scroll"><table><thead><tr><th>Case</th><th>What was in it</th><th>Its answer</th><th>Golden answer</th></tr></thead><tbody>${c.wrong.map(r=>`<tr><td>${r[0]}</td><td>${E(r[1])}</td><td class="x">${E(r[2])}</td><td>${E(r[3])}</td></tr>`).join("")}</tbody></table></div>`}`:`<p class="m">It is with ${E(first(holder(k)))}. The test runs as soon as Nadia sends the version here.</p>`}
+<div id="ts-act" style="margin-top:22px">${c.st===3?(hole(k)?'<p class="note r" style="margin-bottom:12px"><b>This cannot be certified yet.</b> The rule about reporting fraud within one hour has no test.</p>':"")+own("elena",`<button class="bt p" data-do="adv" data-k="${k}" ${hole(k)?"disabled":""}>Certify the result</button><button class="bt" data-do="back" data-k="${k}" data-to="1">Refuse, back to Owen</button>`):c.st>3?'<p class="g bo">Certified by Elena.</p>':""}</div>
+<section class="sec" id="ts-dis" style="margin-top:28px"><h2>${S.dis?"The disputed golden answer is settled":"Two experts disagree on a golden answer"}</h2><p>Damage Assessor, case 164: a scrape across two panels.</p><div class="two" style="margin-top:12px">${[["Tom Reed","Repaint both panels","$560"],["Garage engineer","Repaint one, blend the other","$410"]].map((x,i)=>`<div class="note ${S.dis===i+1?"g":""}"><b>${x[0]}</b><p>${x[1]}</p><p class="bo num" style="font-size:18px">${x[2]}</p>${S.dis?S.dis===i+1?'<span class="g bo s">✓ Golden answer</span>':"":S.me==="elena"?`<button class="bt" style="margin-top:8px" data-do="dis" data-a="${i+1}">Make this the golden answer</button>`:""}</div>`).join("")}</div>${!S.dis&&S.me!=="elena"?`<div style="margin-top:10px">${own("elena","")}</div>`:""}</section></div>
+<div><section><h2>What is in this test</h2><ul style="margin-top:10px">${bars.map(b=>`<li style="padding:6px 0"><div class="row" style="justify-content:space-between"><span>${b[0]}</span><b class="num">${b[1]}%</b></div><div class="bar" style="margin-top:3px"><i style="width:${b[1]}%"></i></div></li>`).join("")}</ul><p class="s m" style="margin-top:6px">Expert-written cases stay under 25%. All cases are replaced in ${t[4]} days.</p></section>
+<section id="ts-cov" style="margin-top:26px"><h2>Is every rule tested?</h2><ul style="margin-top:6px">${RU.filter(r=>r.w===k).map(r=>{const no=r.ts===0&&S.f08!=="done";return `<li style="padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px"><span>${E(r.t)}</span>${no?'<span class="x">✕ no test</span>':`<span class="k">✓ ${r.ts||14}</span>`}</li>`}).join("")}</ul>${hole(k)?`<div style="margin-top:12px">${own("elena",'<button class="bt" data-do="mkf08">Add 14 test cases</button>')}</div>`:""}</section></div></div>`};
+
+V.releases=()=>{const k=S.rel,w=W[k],c=CH[k],st=c.st,df=st===7?c.df:diff(k).rows,ru=RU.filter(r=>r.w===k&&r.s!=="live");
+const chk=[["Every rule has a test",!hole(k)],["Elena certified the test result",st>3],["Shadowed at least 250 claims",st>=4],["The old version is kept, ready to return",true],["Daniel signed",st>5]];
+const COL=[["Being changed",[0,1,2]],["Testing",[3]],["Shadowing",[4]],["To be signed",[5]],["1 claim in 10",[6]],["At work",[7]]];
+return top("New versions about to join the workforce","A new version never replaces a worker overnight. It moves left to right, and each move needs someone's decision.")+
+`<div class="board" id="rl-board" style="grid-template-columns:1.5fr repeat(5,1fr)">${COL.map(([t,s])=>{const l=WK.filter(x=>s.includes(CH[x].st));return `<div><h3>${t}<span class="m">${l.length||""}</span></h3>${l.map(x=>`<button class="tk" data-go="releases" data-set="rel:${x}" aria-pressed="${x===k}"><span class="row" style="flex-wrap:nowrap;gap:7px">${fa(x,"x")}<b>${E(W[x].n)} ${CH[x].to}</b></span><span class="m">${CH[x].st<7?"with "+first(holder(x)):"every claim"}</span></button>`).join("")}</div>`}).join("")}</div>
+<section class="sec" style="border:0"><div class="row" style="gap:14px">${fa(k,"l")}<div><h2 style="font-size:20px">${E(w.n)} ${c.to}: ${E(c.t.toLowerCase())}</h2><span class="m">${st===7?"At work on every claim. ":"Would replace version "+(c.old||w.v)+". "}${E(c.why)}</span></div></div>${relay(k)}</section>
+<div class="sp b"><div><section class="sec" id="rl-ev"><h2>${st>=3?`${st===7?"Was it better than the version it replaced?":"Better than the version at work?"} ${c.by.every(b=>b[2]>=b[1])?"Yes, on every kind of claim.":"Mostly. It got worse on one kind of claim."}`:"No evidence yet"}</h2>${st>=3?plot(k):`<p class="m">The test runs after Owen and Nadia have finished. ${E(first(holder(k)))} has it now.</p>`}
+${st>=4?`<h3 style="margin-top:22px">Shadowing the live line</h3><p style="max-width:64ch;margin-top:2px">It worked beside version ${c.old||w.v} on <b>${c.sh[0]}</b> real claims, without touching them. The two agreed on ${c.sh[1]} in 100. ${E(c.sh[2])}</p>`:""}</section>
+<section class="sec" id="rl-what"><h2>What changed</h2><ul class="diff">${ru.map(r=>`<li>${r.old?"Rule reworded":"New "+r.k.toLowerCase()}: <button class="lk" data-go="training" data-set="tr:${r.id}">${E(r.t.toLowerCase())}</button></li>`).join("")}${df.map(r=>`<li>${r[1]}</li>`).join("")}${!ru.length&&!df.length?"<li>Lessons only. Its job and limits stay the same.</li>":df.length?"":"<li>Its job and limits stay the same.</li>"}</ul></section></div>
+<div><section class="sec" id="rl-chk"><h2>Paperwork</h2><ul>${chk.map(x=>`<li style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="${x[1]?"k":"m"}" style="display:inline-block;width:22px">${x[1]?"✓":"○"}</span>${x[0]}</li>`).join("")}</ul></section>
+<section class="sec" id="rl-act"><h2>${st===7?"At work":"Next: "+["explain the weakness","write the lesson","set the limits","certify the test","ask for a signature","sign it onto the line","give it every claim"][st]}</h2>${st===7?`<p>Version ${c.old} is kept for 90 days in case it has to come back.</p>`:st<3?`<p class="who">${fh(holder(k),"x")}<span>With ${E(first(holder(k)))}.</span><button class="lk" data-go="${PE[holder(k)].ws}" data-set="${{sofia:"ql",owen:"tr",nadia:"ps"}[holder(k)]}:${holder(k)==="owen"?(ru[0]||{}).id||"D-11":k}">Open their desk</button></p>`:st===3?`<p class="who">${fh("elena","x")}<span>With Elena.</span><button class="lk" data-go="tests" data-set="ts:${k}">Open the test</button></p>`:own(holder(k),`<button class="bt p" data-do="adv" data-k="${k}">${GO[st]}</button>${st===5?`<button class="bt" data-do="back" data-k="${k}" data-to="4">Not yet</button>`:""}${st===6?`<button class="bt d" data-do="back" data-k="${k}" data-to="3">Take it off the line</button>`:""}`)}</section></div></div>`};
+
+/* ---------- shell ---------- */
+function shell(){const me=S.me&&PE[S.me];
+$("#side").innerHTML=`<div class="logo">Control room<span>mock</span></div>
+<div>${me?`<p class="lab">Viewing as</p>`:""}<button class="me" data-do="menu" aria-expanded="${S.menu}">${me?`${fh(S.me)}<span><b>${E(me.n)}</b><br><span class="s m">${E(me.job)}</span></span>`:"<span><b>Choose a person</b><br><span class='s m'>to open the app as them</span></span>"}<span class="c" aria-hidden="true">▾</span></button>${S.menu?`<div class="menu">${Object.keys(PE).map(p=>`<button data-as="${p}" aria-current="${p===S.me}">${fh(p,"x")}<span>${E(PE[p].n)}<br><span class="s m">${E(PE[p].job)}</span></span></button>`).join("")}</div>`:""}</div>
+${me?`<nav class="nav jn" aria-label="Journeys"><p class="lab">${E(first(S.me))}'s journeys</p>${me.j.map((j,i)=>`<button data-do="journey" data-a="${i}" aria-pressed="${i===S.j}">${E(j.t)}</button>`).join("")}</nav>`:""}
+<nav class="nav" aria-label="Screens"><p class="lab">Screens</p>${Object.keys(WS).map(w=>{const n=wait(WS[w][1]);return `<button data-go="${w}" ${S.ws===w?'aria-current="page"':""}>${E(WS[w][0])}${S.me===WS[w][1]&&n?`<span class="n" aria-label="${n} waiting">${n}</span>`:""}</button>`}).join("")}</nav>
+<nav class="nav" style="margin-top:auto"><button data-go="people" ${S.ws==="people"?'aria-current="page"':""}>Who works here</button><a class="s m" style="display:block;padding:7px 8px" href="agent-factory-tutorial.html">Tutorial: how a claim moves</a></nav>`}
+function render(keep){const y=scrollY,me=S.me&&PE[S.me],j=me&&me.j[S.j];shell();
+const bar=me&&S.ws!=="people"&&j?`<div class="jbar"><b class="s">${E(j.t)}</b><ol>${j.s.map((s,i)=>`<li class="${i===S.js?"on":i<S.js?"past":""}"><button data-do="step" data-a="${i}"><i>${i<S.js?"✓":i+1}</i>${E(s[0])}</button></li>`).join("")}</ol></div>`:"";
+$("#main").innerHTML=bar+V[S.ws]()+`<footer class="foot">Proposed design, not adopted. All people, claims and figures are invented, and nothing here is connected to a real system. Changes you make last until you reload.</footer>`;
+if(keep)scrollTo(0,y);else scrollTo(0,0);
+document.title=(S.ws==="people"?"Control room":WS[S.ws][0]+" · Control room")}
+function hash(){const h=(S.me||"none")+"/"+S.ws;if(location.hash.slice(1)!==h)history.pushState(null,"","#"+h)}
+let tt;function toast(m,p){const t=$("#toast");t.innerHTML=`<span>${E(m)}</span>${p&&p!==S.me?`<button data-as="${p}" data-next="1">Open as ${E(first(p))}</button>`:""}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,9000)}
+const ready=p=>{const k=WK.find(x=>holder(x)===p);if(!k)return;if(p==="owen"){const r=RU.find(r=>r.w===k&&r.s==="draft");if(r)S.tr=r.id}if(p==="nadia")S.ps=k;if(p==="elena")S.ts=k;if(p==="kenji")S.rel=k};
+const setv=str=>str&&str.split(",").forEach(x=>{const i=x.indexOf(":"),v=x.slice(i+1);S[x.slice(0,i)]=x.slice(0,i)==="qr"?+v:v});
+let last=null; // the change most recently passed on, so the next person lands on it
+function goTo(p){const w=last,ws=PE[p].ws;S.ws=ws;if(!w)return;if(ws==="training"){const r=RU.find(r=>r.w===w&&r.s==="draft");if(r){S.tr=r.id;S.trf="all"}}else if(ws==="quality")S.ql=w;else if(ws==="personas")S.ps=w;else if(ws==="tests")S.ts=w;else S.rel=w;if(p==="daniel"){S.ws="releases";S.j=2}else S.j=0}
+const DO={
+ menu(){S.menu=!S.menu;shell();return 1},
+ journey(b){S.j=+b.dataset.a;S.js=-1;return DO.step({dataset:{a:0}})},
+ step(b){const j=PE[S.me].j[S.j],s=j.s[+b.dataset.a];S.js=+b.dataset.a;S.ws=s[1];if(s[3]){Object.assign(S,s[3]);if(S.tr==="R-02"&&CH.ct.st>1&&CH.da.st===1)S.tr="D-11"}if(S.ws==="personas"&&S.ps==="new"&&!S.isNew)mkNew();if(S.ws==="desk"&&!DK.some(d=>d.id===S.desk)&&DK[0])S.desk=DK[0].id;hash();render();const e=$(s[2]);if(e){e.classList.add("hl");e.scrollIntoView({block:e.offsetHeight>innerHeight*.7?"start":"center"})}return 1},
+ seen(){S.seen.fc=1;toast("Noted. It stays supervised until a new version passes.")},
+ move(){S.moved=true;toast("6 claims moved from Aisha to Sam.")},
+ halt(){S.halt=!S.halt;toast(S.halt?"The line is stopped.":"The line is running again.")},
+ cut(){S.cut[S.line]=1;toast(`Done. A person now signs every result from the ${W[S.line].n}.`)},
+ pause(){S.paused[S.line]=!S.paused[S.line];toast(S.paused[S.line]?`The ${W[S.line].n} has stopped. Its claims go to people.`:`The ${W[S.line].n} is back at work.`)},
+ desk(){const i=DK.findIndex(d=>d.id===S.desk),d=DK[i],tot=d.fix.reduce((a,r)=>a+(+r[1]||0),0),l=$("#dk-les")&&$("#dk-les").checked;if(l){LS["D-11"].unshift({c:d.c+", "+d.sub.split(",")[0].toLowerCase(),x:`${$("#dk-sel").value}. Tom changed ${usd(d.was)} to ${usd(tot)}`,on:1})}DK.splice(i,1);S.desk=DK[0]&&DK[0].id;toast(`${d.c}'s estimate is ${usd(tot)}. The claim is back on the line.${l?" Owen has your correction.":""}`)},
+ deskgar(){const i=DK.findIndex(d=>d.id===S.desk),d=DK[i];DK.splice(i,1);S.desk=DK[0]&&DK[0].id;toast(`${d.c}'s car goes to a garage for inspection.`)},
+ adv(b){const k=b.dataset.k,c=CH[k],w=W[k];c.st++;last=k;if(c.st===7){c.df=diff(k).rows;c.old=w.v;w.v=c.to;w.job=DR[k].job;w.may=[...DR[k].may];w.not=[...DR[k].not];w.lim=DR[k].lim;w.hands=DR[k].hands;w.tools=[...DR[k].tools];w.test=c.sc[1];w.live=c.sc[1];if(k==="da"){w.hand=9;w.tr=[...w.tr.slice(1),9]}if(k==="fc"){w.hand=6;w.def=3;w.lev="Supervised"}toast(`${w.n} ${c.to} is at work on every claim.`)}else toast(c.st===6?`Signed. ${w.n} ${c.to} starts on one claim in ten.`:`${w.n} ${c.to} is now with ${first(holder(k))}.`,holder(k))},
+ back(b){const k=b.dataset.k,c=CH[k];c.st=+b.dataset.to;last=k;toast(`${W[k].n} ${c.to} went back to ${first(holder(k))}.`,holder(k))},
+ askf08(){S.f08="asked";last="fc";toast("Elena has been asked for a test of the one-hour rule.","elena")},
+ mkf08(){S.f08="done";toast("14 cases added. The Fraud Checker passes 13 of them.")},
+ dis(b){S.dis=+b.dataset.a;toast("Golden answer saved. Case 164 is back in the test.")},
+ padd(b){DR[S.ps][b.dataset.a].push("")},
+ pdel(b){const [a,i]=b.dataset.a.split(":");DR[S.ps][a].splice(+i,1)},
+ pnew(){mkNew();S.ps="new"},
+ psendnew(){S.isNew="sent";toast(`${DR.new.n||"The new persona"} is with Owen for its first lessons.`)}
 };
-const ico=(k,sz)=>`<svg class="ico" ${sz?`style="width:${sz}px;height:${sz}px"`:""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const J=[
- {i:"car",t:"Car accident claim",p:"My car is damaged. Fix it and pay for it.",vol:"About 1,200 a week",ai:7,hu:7,live:1,state:"Digital workers in service"},
- {i:"glass",t:"Windscreen repair",p:"A stone chipped my windscreen.",vol:"About 2,000 a week",ai:3,hu:2,state:"Digital workers in service"},
- {i:"drop",t:"Home water leak claim",p:"A pipe burst in my kitchen.",vol:"About 400 a week",ai:1,hu:6,state:"First digital worker in training"},
- {i:"doc",t:"Buy a policy",p:"I want to insure my car or home.",vol:"About 3,000 a week",ai:0,hu:12,state:"People only"},
- {i:"renew",t:"Renew each year",p:"My policy is ending. Keep me covered.",vol:"About 2,200 a week",ai:0,hu:9,state:"People only"},
- {i:"pen",t:"Change my details",p:"I moved house, or changed my car.",vol:"About 600 a week",ai:0,hu:4,state:"People only"}
-];
-$("group").innerHTML=J.map(j=>{const tag=j.live?"a":"div";return `<${tag} class="jcard${j.live?" live":" dim"}"${j.live?' href="#journey"':""}>
-${j.live?'<span class="open">Open →</span>':""}<span style="color:${j.live?"var(--claim)":"var(--mut)"}">${ico(j.i,34)}</span><h3>${esc(j.t)}</h3><p>The customer says: "${esc(j.p)}"</p>
-<div class="foot"><span>${esc(j.vol)}</span><span class="minis" title="digital workers and people">${"<i></i>".repeat(Math.min(j.ai,8))}${"<i class=h></i>".repeat(Math.min(j.hu,4))}${j.hu>4?"…":""}</span><span>${esc(j.state)}</span></div></${tag}>`}).join("");
-const P=[
- {i:"chat",t:"Take the report",d:"Joe tells us what happened and sends photos.",j:"Joe sends 5 photos of the bumper."},
- {i:"doc",t:"Check the policy",d:"Was Joe insured that day, and for what?",j:"Covered. Joe pays the first $250."},
- {i:"cam",t:"Assess the damage",d:"Work out what the repair will cost from the photos.",j:"Estimate: $1,150."},
- {i:"mag",t:"Check for fraud",d:"Make sure the claim is genuine.",j:"Nothing suspicious."},
- {i:"ok",t:"Decide the claim",d:"Say yes or no, and explain why in plain words.",j:"Approved."},
- {i:"wrench",t:"Book the repair",d:"Book a trusted garage and a hire car if covered.",j:"Hillside Motors, Thursday."},
- {i:"cash",t:"Pay and close",d:"Pay the garage and tell Joe he is done.",j:"Garage paid $900."}
-];
-$("path").innerHTML=P.map((p,i)=>{const s=ST[i];return `<div class="pstep"><div class="dot">${ico(p.i)}</div><div class="k">Step ${i+1}</div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><p class="joeline">For Joe: ${esc(p.j)}</p>
-<div class="by"><span>${av(s[1],1)}${esc(W[s[1]].name)}</span><span>${av(s[2],1)}${esc(s[3])}</span></div></div>`}).join("");
-// level 4: landscape
-const card=(id,on)=>{const w=W[id],ai=w.k==="ai";return `<button type="button" class="pcard" data-p="${id}" aria-pressed="${!!on}">${av(id)}<span class="nm">${esc(w.name)} ${tag(id)}</span><span class="rl">${esc(w.role)}</span>${ai?`<span class="ladder" title="level ${w.lv} of 4">${[1,2,3,4].map(k=>`<i class="${k<=w.lv?"f":""}"></i>`).join("")}</span><span class="rl">${esc(w.lvt)}</span>`:""}</button>`};
-let fsel="damage-assessor";
-function drawLand(){
- const hu=["grace","maria","tom","aisha","maria","maria","ben"];
- $("land").innerHTML=ST.map((s,i)=>`<div class="colh">Step ${i+1} · ${esc(s[0])}</div>`).join("")+
-  `<div class="rowlab"><span class="av ai sm" aria-hidden="true"></span>Digital workers, one per step</div>`+ST.map(s=>card(s[1],s[1]===fsel)).join("")+
-  `<div class="rowlab"><span class="av hu sm" aria-hidden="true"></span>People who check, decide and teach</div>`+["maria","tom","aisha","ben","grace","elena","daniel"].map(id=>card(id,id===fsel)).join("");
- drawFile()}
-const TQ=[
- ["Tom's corrections from kick-outs: 46 this month","Tom (human assessor) · become new lessons for the Damage Assessor",70,"Retraining; must pass the test again before use"],
- ["New rule: hire car up to 14 days (was 10)","Written by Maria, approved by Daniel",35,"Re-testing the Cover Checker and Repair Booker"],
- ["60 examples of edited photos","Added by Aisha after a new trick fooled the Fraud Checker",60,"Retraining the Fraud Checker"],
- ["Rule: report suspected fraud within one hour","Mandatory, but nobody has written a test for it yet",0,"Blocks any promotion until a test exists",1]
-];
-const GOLD={
- "claim-taker":{c:"Test envelope 207 · from a real past claim",rows:[["Photos asked for","All damage","All damage",1],["Other driver's details","Not needed (no other car)","Not needed",1],["Next steps told","Yes","Yes",1]]},
- "cover-checker":{c:"Test envelope 88 · written by an expert",rows:[["Policy active on the day","No, lapsed 2 Dec","No, lapsed 2 Dec",1],["Clause quoted","4.1","4.1",1],["Sent to a person","Yes","Yes",1]]},
- "damage-assessor":{c:"Test envelope 118 · real past claim, garage's final bill known",rows:[["Rear bumper","$780","$780",1],["Paint","$290","$290",1],["Bumper bracket (hidden)","not seen","$410",0],["Handed to a person?","No","Yes: photo 4 blurry",0],["Total","$1,070","$1,480",0]]},
- "fraud-checker":{c:"Test envelope 301 · built to trick it",rows:[["Photo dates","Match the accident","Photo 2 edited to match",0],["Same photo in an earlier claim","No","No",1],["Result","Clear","Stop and send to a person",0]]},
- "claims-decider":{c:"Test envelope 54 · real past claim",rows:[["Decision","Approve $1,150","Approve $1,150",1],["Explained in plain words","Yes","Yes",1]]},
- "repair-booker":{c:"Test envelope 19 · real past claim",rows:[["Garage","Hillside Motors, 6 miles","Hillside Motors",1],["Hire car","5 days","5 days",1]]},
- "payments-clerk":{c:"Test envelope 412 · real past claim",rows:[["Amount","$900","$900",1],["Bank details changed?","No","No",1],["Release money","No: a person releases","No",1]]}
-};
-function drawFile(){const w=W[fsel],ai=w.k==="ai";
- if(ai){const t=TRN[fsel],[now,pass,floor]=w.score,low=floor!=null&&now<floor,sc=v=>((v-80)/20*100).toFixed(1)+"%";
-  $("file").innerHTML=`<section class="panel"><div class="whead">${av(fsel)}<div><div class="nm">${esc(w.name)} ${tag(fsel)}</div><div class="rl">Persona: ${esc(w.role.toLowerCase())} · step ${w.st+1}, ${esc(ST[w.st][0].toLowerCase())} · ${esc(w.lvt)}</div></div></div>
-<h4>What it was taught</h4><p>${esc(t.taught)}</p>
-<h4>Rules it must follow</h4><div class="tp"><ul class="rule">${w.rules.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-<h4>The test it passed</h4><p>${esc(t.test)} The test is kept by Elena, and the worker never sees it in advance.</p>
-<h4>One test case: its answer beside the golden answer</h4><p class="hint" style="margin:0">${esc(GOLD[fsel].c)}. The golden answer is what was right, checked by an expert. Differences are marked.</p>
-<table class="gold"><thead><tr><th>In the envelope</th><th>Its answer</th><th>Golden answer</th><th></th></tr></thead><tbody>${GOLD[fsel].rows.map(r=>`<tr><td>${esc(r[0])}</td><td${r[3]?"":' class="x"'}>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="${r[3]?"k":"x"}">${r[3]?"✓":"✕"}</td></tr>`).join("")}</tbody></table>
-<p class="hint" style="margin-top:6px">A wrong test case becomes a lesson; the worker is tested again on cases it has never seen.</p>
-<h4>How the training shows in its work</h4><p class="shows">${esc(t.shows)}</p>
-<h4>How well it is doing now</h4><p><b style="${low?"color:var(--claim)":""}">${now.toFixed(1)}%</b> right on real claims checked by Grace; it passed its test at ${pass}%.${floor!=null?` Under ${floor}% it automatically moves down a level.`:""}${low?" It has: it moved down on Monday.":""}</p>
-<div class="meter" style="margin:28px 0 24px"><div class="v${low?" low":""}" style="width:${sc(now)}"></div><div class="m a" style="left:${sc(pass)}"><span>test ${pass}%</span></div>${floor!=null?`<div class="m b f" style="left:${sc(floor)}"><span>floor ${floor}%</span></div>`:""}</div>
-<h4>What it may do alone, and when it asks a person</h4><p>Alone: ${esc(w.alone)}</p><p>Asks a person: ${esc(w.asks)}</p></section>
-<section class="panel"><h3>Training under way</h3><p class="hint">Lessons written by people. Each one is tested before any worker uses it.</p><ul class="tq">${TQ.map(q=>`<li><b>${esc(q[0])}</b><div class="st">${esc(q[1])}</div>${q[2]?`<div class="pbar"><i style="width:${q[2]}%"></i></div>`:""}<div class="st${q[4]?" r":""}">${esc(q[3])}</div></li>`).join("")}</ul>
-<h4 style="margin-top:18px">Kick-outs at the damage step</h4><p>When photos are blurry or damage may be hidden, the Damage Assessor hands the claim to Tom instead of guessing. About <b>12 in 100</b> claims today, down from 18 in 100 in September, as Tom's corrections become lessons (simulated figures).</p>
-<p class="hint" style="margin-top:8px">A kick-out is different from a sign-off by rule: in a kick-out the digital worker could not do its step well; in a sign-off it did, but a rule says a person decides.</p></section>`}
- else{$("file").innerHTML=`<section class="panel"><div class="whead">${av(fsel)}<div><div class="nm">${esc(w.name)} ${tag(fsel)}</div><div class="rl">${esc(w.role)}</div></div></div>
-<h4>What only this person decides</h4><div class="tp"><ul class="yes">${w.decides.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-<h4>Digital workers they check or teach</h4><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${w.over.map(o=>`<button type="button" class="btn" data-p="${o}" style="display:flex;align-items:center;gap:8px">${av(o,1)}${esc(W[o].name)}</button>`).join("")}</div></section>
-<section class="panel"><h3>People stay in charge</h3><p class="hint">Only people may decline a claim, release money, call a car a write-off, decide fraud, promote a digital worker or change what it is taught.</p></section>`}
-}
-$("lvl4").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;fsel=b.dataset.p;drawLand();history.replaceState(null,"","#workforce/"+fsel);$("file").scrollIntoView({behavior:"smooth",block:"nearest"})});
-// router
-let started=false;
-function route(){const h=location.hash.slice(1),[a,b]=h.split("/");const n={journeys:1,journey:2,work:3,workforce:4,monitor:5,loop:6}[a]||1;
- for(let k=1;k<=6;k++)$("lvl"+k).classList.toggle("on",k===n);
- document.querySelectorAll(".steps a").forEach(x=>{if(+x.dataset.l===n)x.setAttribute("aria-current","step");else x.removeAttribute("aria-current")});
- away=n!==3;
- if(n===3){if(!started){started=true;pick(SC[b]?b:"joe")}else{place(cur.st);run()}}
- if(n===4){if(b&&W[b])fsel=b;drawLand()}
- if(!b||n!==4)scrollTo(0,0)}
-// ---- level 5: monitoring ----
-const spark=(d,warn)=>{const w=200,h=40,mx=Math.max(...d),mn=Math.min(...d),y=v=>h-4-(v-mn)/((mx-mn)||1)*(h-8),x=i=>4+i*(w-8)/(d.length-1);
- return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${d.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="${warn?"var(--claim)":"var(--ink)"}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${x(d.length-1)}" cy="${y(d[d.length-1])}" r="3.5" fill="${warn?"var(--claim)":"var(--ink)"}"/></svg>`};
-const TILES=[
- {q:"How many claims did we finish today?",v:"1,184",c:"A usual day is about 1,150.",d:[1090,1120,1140,1100,1160,1150,1130,1170,1150,1160,1175,1184],s:["good","✓ On track"]},
- {q:"How long from report to repaired?",v:"2.6 days",c:"The goal is 3 days. It was 3.4 in September.",d:[3.4,3.3,3.3,3.5,3.6,3.4,3.1,2.9,2.8,2.7,2.6,2.6],s:["good","✓ Within the goal"]},
- {q:"How often does a digital worker hand work to a person?",v:"12 in 100",c:"At the damage step, down from 24 in October.",d:[18,18,17,19,22,24,24,21,17,15,14,12],s:["good","✓ Falling"],l:["#monitor","See the story below"]},
- {q:"How often do quality checks find a mistake?",v:"3 in 100",c:"Grace checks 1 claim in 20. Above 5 in 100, the leash shortens.",d:[4,4,3,4,5,6,5,4,3,3,3,3],s:["good","✓ Under the limit"]},
- {q:"Are the workers as good as on their test?",v:"6 of 7",c:"The Fraud Checker is below its floor and moved down a level.",d:[7,7,7,7,7,7,7,7,7,7,6,6],s:["warn","! One below its floor"],l:["#workforce/fraud-checker","See the Fraud Checker"]},
- {q:"What does a claim cost us?",v:"$38",c:"About $95 when people did every step.",d:[95,90,82,70,61,55,52,48,44,41,39,38],s:["good","✓ Falling"]}
-];
-$("tiles").innerHTML=TILES.map(t=>`<div class="tile"><div class="qq">${esc(t.q)}</div><div class="val">${esc(t.v)}</div><div class="cmp">${esc(t.c)}</div>${spark(t.d,t.s[0]==="warn")}<div class="stt ${t.s[0]}">${esc(t.s[1])}${t.l?` <a href="${t.l[0]}" style="font-weight:500;margin-left:auto">${esc(t.l[1])}</a>`:""}</div></div>`).join("")+`<p class="hint" style="grid-column:1/-1;margin:0">Simulated figures. The small lines show the last 12 weeks.</p>`;
-const KO=[18,18,17,19,22,24,24,21,17,15,14,13,12,12],WK=["2 Sep","9 Sep","16 Sep","23 Sep","30 Sep","7 Oct","14 Oct","21 Oct","28 Oct","4 Nov","11 Nov","18 Nov","25 Nov","2 Dec"];
-const EV=[
- {w:4,t:"Kick-outs rise",d:"New car models hide sensors behind the bumper. The photos cannot show that damage.",l:["#work/lee","See a kick-out"]},
- {w:5,t:"The leash shortens at once",d:"Above 20 in 100, its limit drops automatically from $3,000 to $1,000, and Maria signs every estimate. No meeting needed.",l:["#workforce/damage-assessor","See its leash"]},
- {w:6,t:"People teach it",d:"Tom's 46 corrections and 300 new photos of sensor damage become new lessons.",l:["#workforce/damage-assessor","See its training"]},
- {w:9,t:"It passes the test again",d:"Elena's sealed test, which it has never seen: 93%, above its 92% pass mark.",l:["#workforce/damage-assessor","See its score"]},
- {w:10,t:"A person loosens the leash",d:"Daniel, the team lead, approves the $3,000 limit again. Loosening always needs a person.",l:["#workforce/daniel","See Daniel"]}
-];
-function drawChart(){const W0=900,H=300,L=46,R=16,T=20,B=40,x=i=>L+i*(W0-L-R)/(KO.length-1),y=v=>T+(30-v)/30*(H-T-B);
- let s=`<svg viewBox="0 0 ${W0} ${H}" role="img" aria-label="Kick-outs per 100 claims by week, rising from 18 to 24 in October, then falling to 12 by December">`;
- s+=`<rect x="${x(5)}" y="${T}" width="${x(10)-x(5)}" height="${H-T-B}" fill="var(--soft)"/><text x="${(x(5)+x(10))/2}" y="${T+14}" text-anchor="middle" font-size="12" fill="var(--mut)">short leash: limit $1,000, every estimate signed</text>`;
- [0,10,20,30].forEach(v=>{s+=`<line x1="${L}" x2="${W0-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`});
- s+=`<line x1="${L}" x2="${W0-R}" y1="${y(20)}" y2="${y(20)}" stroke="var(--claim)" stroke-dasharray="5 4"/><text x="${W0-R}" y="${y(20)-6}" text-anchor="end" font-size="12" fill="var(--claim)">above 20, the leash shortens</text>`;
- WK.forEach((w,i)=>{if(i%2===0)s+=`<text x="${x(i)}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="var(--mut)">${w}</text>`});
- s+=`<polyline points="${KO.map((v,i)=>x(i)+","+y(v)).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
- EV.forEach((e,k)=>{s+=`<circle cx="${x(e.w)}" cy="${y(KO[e.w])}" r="12" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/><text x="${x(e.w)}" y="${y(KO[e.w])+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--aiOn)">${k+1}</text>`});
- s+=`<text x="${x(13)}" y="${y(12)-14}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">12 in 100 now</text>`;
- KO.forEach((v,i)=>{s+=`<rect data-i="${i}" x="${x(i)-(W0-L-R)/(KO.length-1)/2}" y="${T}" width="${(W0-L-R)/(KO.length-1)}" height="${H-T-B}" fill="transparent"/>`});
- $("chart").innerHTML=s+"</svg>";
- const tip=$("tip"),svg=$("chart").querySelector("svg");
- svg.addEventListener("mousemove",ev=>{const r=ev.target.closest("rect[data-i]");if(!r){tip.hidden=true;return}const i=+r.dataset.i,e=EV.find(q=>q.w===i);tip.innerHTML=`<b>Week of ${WK[i]}</b><br>${KO[i]} in 100 handed to a person${e?`<br>${esc(e.t)}`:""}`;tip.hidden=false;const b=$("chart").getBoundingClientRect(),p=svg.getBoundingClientRect();tip.style.left=Math.min(ev.clientX-b.left+14,b.width-240)+"px";tip.style.top=(ev.clientY-b.top+14)+"px"});
- svg.addEventListener("mouseleave",()=>tip.hidden=true);
- $("story").innerHTML=EV.map((e,k)=>`<li><span class="nb">${k+1}</span><span class="wh">Week of ${WK[e.w]}</span><b>${esc(e.t)}</b><span>${esc(e.d)}</span><a href="${e.l[0]}">${esc(e.l[1])} →</a></li>`).join("")}
-drawChart();
-// ---- level 6: the loop ----
-const LP=[
- ["Job description","the persona: its job, what it may and may not do","#workforce/damage-assessor"],
- ["Training","lessons and rules written by people","#workforce/damage-assessor"],
- ["Test","a sealed test it must pass before it works","#workforce/damage-assessor"],
- ["Short leash","limits on what it may do alone","#work/lee"],
- ["The work","doing its step on real claims","#work"],
- ["Watching results","six plain questions, every day","#monitor"]
-];
-function drawLoop(){const cx=330,cy=290,r=220,pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)],ang=[-90,-30,30,90,150,210],bw=184,bh=64;
- let s=`<svg viewBox="0 0 660 580" role="img" aria-label="A loop of six parts: job description, training, test, short leash, the work, watching results; results feed back into training and the leash; people in the centre"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--claim)"/></marker></defs>`;
- for(let k=0;k<6;k++){const a0=ang[k]+19,a1=ang[k]+41,[x0,y0]=pt(a0),[x1,y1]=pt(a1);s+=`<path d="M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/>`}
- const [ax,ay]=pt(210),[bx,by]=pt(-30),[dx,dy]=pt(90);
- s+=`<path d="M${ax+bw/2+4} ${ay-8}L${bx-bw/2-8} ${by-8}" stroke="var(--claim)" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ahr)"/><text x="${cx}" y="${ay-16}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--claim)">mistakes become new lessons</text>`;
- s+=`<path d="M${ax+30} ${ay+bh/2+4}Q${cx-40} ${cy+130} ${dx-30} ${dy-bh/2-6}" stroke="var(--claim)" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ahr)"/><text x="${cx-32}" y="${cy+112}" font-size="12.5" font-weight="600" fill="var(--claim)">slipping results</text><text x="${cx-32}" y="${cy+128}" font-size="12.5" font-weight="600" fill="var(--claim)">shorten the leash</text>`;
- s+=`<circle cx="${cx}" cy="${cy+12}" r="76" fill="var(--hu)"/><text x="${cx}" y="${cy-14}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">People</text>${["write the lessons,","keep the tests, and","approve every","loosening"].map((t,i)=>`<text x="${cx}" y="${cy+8+i*17}" text-anchor="middle" font-size="13" fill="#fff">${t}</text>`).join("")}`;
- LP.forEach((p,k)=>{const [x,y]=pt(ang[k]);s+=`<a href="${p[2]}" aria-label="${k+1}. ${p[0]}"><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x-bw/2+22}" cy="${y}" r="13" fill="var(--ink)"/><text x="${x-bw/2+22}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--aiOn)">${k+1}</text><text x="${x-bw/2+44}" y="${y+5}" font-size="15" font-weight="650" fill="var(--ink)">${p[0]}</text></a>`});
- $("loop").innerHTML=s+"</svg>";
- $("loopkey").innerHTML=LP.map((p,k)=>`<li><span class="nb">${k+1}</span><a href="${p[2]}">${p[0]}</a><span>${p[1].charAt(0).toUpperCase()+p[1].slice(1)}.</span></li>`).join("")+
- `<li class="back"><span class="nb">↺</span><b>Mistakes become new lessons</b><span>Every correction a person makes goes back into training, and is tested before use.</span></li><li class="back"><span class="nb">↺</span><b>Slipping results shorten the leash</b><span>Automatically and at once. Only a person may loosen it again, after a new test.</span></li>`}
-drawLoop();
-addEventListener("hashchange",route);route();
+function mkNew(){if(S.isNew)return;S.isNew=true;DR.new={n:"",job:"",may:[""],not:["Decide anything on its own yet"],lim:null,hands:"Claims handler",tools:["Claims file"]}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-as],[data-do],[data-go]");if(!b){if(S.menu&&!e.target.closest(".menu")){S.menu=false;shell()}return}
+ if(b.dataset.as){const p=b.dataset.as;S.me=p;S.js=-1;S.menu=false;if(b.dataset.next)goTo(p);else if(!b.dataset.stay){S.ws=PE[p].ws;S.j=0;ready(p)}else S.j=Math.max(0,PE[p].j.findIndex(j=>j.s.some(s=>s[1]===S.ws)));$("#toast").hidden=true;hash();render(!!b.dataset.stay);return}
+ if(b.dataset.do){if(DO[b.dataset.do](b)!==1)render(true);return}
+ const ch=S.ws!==b.dataset.go;S.ws=b.dataset.go;setv(b.dataset.set);if(ch){S.js=-1;const i=S.me?PE[S.me].j.findIndex(j=>j.s.some(s=>s[1]===S.ws)):-1;if(i>=0&&!PE[S.me].j[S.j].s.some(s=>s[1]===S.ws))S.j=i}hash();render(!ch)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.pick")){e.preventDefault();e.target.click()}if(e.key==="Escape"&&S.menu){S.menu=false;shell()}});
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
+ if(d.fix!=null){const k=DK.find(x=>x.id===S.desk);k.fix[+d.fix][1]=+t.value||0;$("#dk-tot").textContent=usd(k.fix.reduce((a,r)=>a+r[1],0))}
+ if(d.ls!=null){LS[S.tr][+d.ls].on=t.checked?1:0;$("#ls-n").textContent=LS[S.tr].filter(x=>x.on).length}
+ if(d.doc)RU.find(r=>r.id===S.tr).b=t.textContent;
+ if(d.pf){DR[S.ps][d.pf]=d.pf==="lim"?+t.value:t.value;if(d.pf==="lim")$("#lim-o").textContent=usd(t.value)}
+ if(d.pl){const [a,i]=d.pl.split(":");DR[S.ps][a][+i]=t.value}
+ if(d.pt){const l=DR[S.ps].tools;t.checked?l.push(d.pt):l.splice(l.indexOf(d.pt),1)}
+ if(d.pf||d.pl||d.pt)$("#diff").innerHTML=diffH(S.ps)});
+function route(){const [m,w]=location.hash.slice(1).split("/");S.me=PE[m]?m:null;S.ws=w==="people"||!WS[w]?"people":w;S.js=-1;S.menu=false;if(S.me)ready(S.me);S.j=S.me?Math.max(0,PE[S.me].j.findIndex(j=>j.s.some(s=>s[1]===S.ws))):0;render()}
+addEventListener("popstate",route);route();
+// the line keeps moving: claims arrive and leave without redrawing the screen
+setInterval(()=>{if(S.halt||document.hidden)return;WK.forEach((k,i)=>{if(S.paused[k])return;const w=W[k],r=Math.random();if(r<.16&&w.q>1){w.q--;w.done++;const n=WK[i+1];if(n&&W[n].q<9)W[n].q++}else if(i===0&&r<.35&&w.q<6)w.q++});
+ if(S.ws!=="line")return;WK.forEach(k=>{const q=$(`[data-q="${k}"]`),v=$(`[data-env="${k}"]`);if(q)q.textContent=W[k].q+" waiting";if(v)v.innerHTML="<i></i>".repeat(Math.min(W[k].q,7))});const a=$("[data-done]"),b=$("[data-q2]");if(a){a.textContent=W[S.line].done;b.textContent=W[S.line].q}},2500);
 }
 </script>
-</body></html>
+</body>
+</html>
