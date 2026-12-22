@@ -51,7 +51,22 @@ A *scenario* remains a designed run of a journey used for testing. A case is a r
 7. **A task definition may be reused across journeys** when its contract, policies and tools are the same. Proficiency does not carry over with it: each new population needs its own evidence.
 8. **Task type never grants a level.** A persona certified to verify a letter of authorisation has shown nothing about verifying insurance cover.
 
-### 1.4 Identifiers
+### 1.4 One journey across countries
+
+A country is not a level in the taxonomy and does not create a separate journey. A car insurance claim in the United States and one in Canada serve the same need and reach the same result, so they are the same journey (David, 2026-12-22). The mechanism below is proposed.
+
+**Country is an attribute of the case.** It is recorded when the case opens and selects what differs locally:
+
+| Local difference | How it is recorded |
+|---|---|
+| Rules, limits and required wording | Each policy clause states where it applies: everywhere, or in named countries. The case's country selects the clauses in force. |
+| Currency and language | Attributes of the case. Every amount carries its currency. |
+| An additional or omitted task | A condition on the task's place in the journey, such as "only in Canada". The journey remains one. |
+| Proof of proficiency | Where local clauses, documents or language change the work, the country is a separate population and needs its own evidence (rule 7). A level earned in one country does not extend to such a country automatically. |
+
+The same approach serves states, provinces and other local variations. A separate journey is justified only when the customer's need or the result differs. Reports may be filtered by country, but it is not a step in navigation.
+
+### 1.5 Identifiers
 
 Identifiers follow the existing convention: readable, unique and never reused.
 
@@ -185,6 +200,7 @@ They are joined by the envelope identifier inside the evaluation service. "Golde
 | **Label** | Envelope, case and case group; journey, task and version; attempt; previous envelope | Uses the names and identifiers in section 1 |
 | | Worker, persona, level in force | Records whether the worker was a person or digital |
 | | Release bundle | Persona, task set, policy, model and prompt, and tool versions: the certified unit in `DESIGN.md` |
+| | Country, and state or province where relevant | Selects the policy clauses that apply (section 1.4) |
 | | As-of time | What was knowable when the work was done |
 | **Input payload** | Everything the worker was given, plus every record it read during the task | Stored by reference with a content hash, so that a replay uses the same evidence |
 | **Output payload** | The structured answer and its reasons, **as first produced** | Captured before any human edit, as L2 evidence requires |
@@ -204,7 +220,7 @@ Abridged and illustrative.
 {
   "label": {
     "envelope": "ENV-88213", "case": "CASE-4100", "journey": "J-021",
-    "task": "TK-104 v2", "task_type": "assess", "attempt": 1,
+    "task": "TK-104 v2", "task_type": "assess", "attempt": 1, "country": "US",
     "worker": { "kind": "digital", "persona": "damage-assessor v2.6", "level": "L2" },
     "bundle": "RB-0093", "as_of": "2026-12-22T10:14:00Z"
   },
@@ -315,7 +331,7 @@ CREATE TABLE task (                     -- index of the task contract in Compass
 
 CREATE TABLE journey_task (             -- placement: allows a task to be reused
   journey_id VARCHAR NOT NULL, task_id VARCHAR NOT NULL, seq INTEGER NOT NULL,
-  milestone_id VARCHAR NOT NULL, condition VARCHAR   -- e.g. 'policy includes a hire car'
+  milestone_id VARCHAR NOT NULL, condition VARCHAR   -- e.g. 'policy includes a hire car', 'country = CA'
   /* versioning columns */);
 
 CREATE TABLE task_stage (               -- which system steps a task touches
@@ -326,7 +342,7 @@ CREATE TABLE kick_out_reason (id VARCHAR, meaning VARCHAR NOT NULL, cause VARCHA
   /* versioning columns */);
 
 CREATE TABLE envelope_count (           -- counts only, never payloads
-  task_id VARCHAR NOT NULL, eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
+  task_id VARCHAR NOT NULL, country VARCHAR NOT NULL, eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
   envelopes INTEGER NOT NULL, oldest_sealed DATE, as_of TIMESTAMP NOT NULL);
 ```
 
@@ -409,6 +425,7 @@ This standard copies no PCF content. Before any PCF text is placed in a reposito
 ## 8. Limits of this proposal
 
 - It has been tested on two journeys, on paper. A third from a different setting, such as customer onboarding, would be a stronger test of the task types.
+- Neither journey was tested with a second country, so section 1.4 is untested.
 - The tolerances, thresholds and example values are placeholders. Each task needs its own, set before evaluation.
 - The mockups and the control room do not yet follow this standard. If it is accepted, their task lists should be aligned with section 6. The split tasks would also need new certification, since a changed task set invalidates existing records.
 
