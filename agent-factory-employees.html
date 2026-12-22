@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent factory employee book: car insurance claim</title>
+<meta name="claude:search" content="An employee book for an agent factory: one profile for every digital employee and every person working the car insurance claim journey. Digital profiles give the signed role, what the agent may and may not do, its training rules, its proficiency against certified score and floor, its level history, its leash and the person it answers to. People profiles give their authority, the stations they sign off and the agents they oversee. A table sets out, station by station, what the agent does, what a person does and what only a person may do.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&amp;family=Archivo:wght@400;500;600&amp;display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f3f3f3,#1a1a1a);--red:light-dark(#e4002b,#ff5a6e);--on:light-dark(#ffffff,#0e0e0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,.num{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800}
+header{border-top:8px solid var(--ink);padding:18px 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,5vw,50px);line-height:1.05}
+.sub{margin:6px 0 0;color:var(--mut);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:0;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.kill{background:var(--red);border-color:var(--red);color:#fff}
+button.kill[aria-pressed=true]{background:var(--bg);color:var(--red)}
+.banner{display:none;margin:0 0 12px;padding:12px 16px;background:var(--red);color:#fff;font-weight:600}
+.banner.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi{padding:12px 12px 14px 0}
+.kpi .num{font-size:clamp(28px,4vw,44px);line-height:1}
+.kpi .lab{font-size:13px;color:var(--mut);margin-top:6px}
+.kpi.alert .num{color:var(--red)}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+section{padding:22px 0 6px}
+h2{font-size:24px;line-height:1.1;margin:0 0 4px}
+.runs{font-size:13px;color:var(--mut);margin:0 0 12px}
+.line{position:relative;min-width:1080px;padding-bottom:8px}
+.stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.st{border:2px solid var(--ink);padding:10px 10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-height:206px}
+.st.human{border-style:dashed}
+.st.gate{border-color:var(--red)}
+.st .tk-id{font-size:13px;color:var(--mut)}
+.st h3{margin:0;font-size:17px;line-height:1.2}
+.who{font-size:14px;font-weight:600}
+.lad{display:flex;gap:3px;margin-top:2px}.lad i{flex:1;height:8px;background:var(--soft);border:1px solid var(--line)}.lad i.f{background:var(--ink);border-color:var(--ink)}
+.lv{font-size:13px;font-weight:600}
+.mode{font-size:13px;color:var(--mut);line-height:1.4}
+.q{margin-top:auto;display:flex;justify-content:space-between;font-size:13px}
+.q b{font-family:Archivo;font-stretch:112%;font-size:20px}
+.st.paused{opacity:.55}
+.rail{position:relative;height:86px;margin-top:10px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 22px,var(--soft) 22px 24px)}
+.tk{position:absolute;top:0;left:0;width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--ink);color:var(--on);font-size:10px;line-height:22px;text-align:center;font-weight:700;will-change:transform}
+.tk.wait{background:var(--bg);color:var(--ink);outline:2px solid var(--ink);outline-offset:-2px}
+.tk.blk{background:var(--red);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;background:var(--ink)}.legend i.w{background:none;outline:2px solid var(--ink);outline-offset:-2px}.legend i.r{background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:6px 8px 6px 0;border-bottom:2px solid var(--ink)}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.red{color:var(--red);font-weight:600}
+.bar{position:relative;height:14px;background:var(--soft);margin-top:4px}
+.bar .v{position:absolute;inset:0 auto 0 0;background:light-dark(#9a9a9a,#6a6a6a)}
+.bar .v.r{background:var(--red)}
+.bar .c,.bar .f{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bar .f{background:var(--red)}
+.prow{padding:10px 0;border-bottom:1px solid var(--line)}
+.prow .h{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.prow .h b{font-weight:600}
+.small{font-size:13px;color:var(--mut)}
+.train{display:flex;flex-direction:column}
+.tr{padding:10px 0;border-bottom:1px solid var(--line)}
+.tr .h{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.feed{list-style:none;margin:0;padding:0;font-size:14px}
+.feed li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.feed time{color:var(--mut);font-variant-numeric:tabular-nums}
+.feed li.r span{color:var(--red);font-weight:600}
+.hq{list-style:none;margin:0;padding:0;font-size:14px}
+.hq li{padding:8px 0;border-bottom:1px solid var(--line)}
+footer{border-top:2px solid var(--ink);margin-top:28px;padding:16px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.levels{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:0 0 8px}
+.levels b{color:var(--ink)}
+.jr{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.jr button{font-weight:500}
+.jr button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.jr button:disabled{opacity:.45;cursor:default}
+.st{cursor:pointer}
+.st[aria-current=true]{box-shadow:inset 0 0 0 3px var(--ink);background:var(--soft)}
+.st .tb{all:unset;cursor:pointer;font:inherit}
+.st .tb:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.act{font-size:13px;line-height:1.4;min-height:54px;border-top:1px solid var(--line);padding-top:6px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline;background:var(--ink)}
+.dot.idle{background:var(--line)}.dot.wait{background:none;outline:2px solid var(--ink);outline-offset:-2px}.dot.stop{background:var(--red)}
+.qc{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);font-size:14px}
+.qc b{font-family:Archivo;font-stretch:112%}
+.tk.rw{background:var(--bg);color:var(--red);outline:2px solid var(--red);outline-offset:-2px}
+.tk.joe{width:28px;height:28px;margin:-14px 0 0 -14px;line-height:28px;font-size:13px;background:var(--red);color:#fff}
+.tk.joe.wait{background:var(--bg);color:var(--red);outline:3px solid var(--red);outline-offset:-3px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.file{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+@media(max-width:520px){.file{grid-template-columns:minmax(0,1fr)}}
+.file h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.file p,.file ul{margin:0;font-size:14px}.file ul{padding-left:18px}.file li{margin-bottom:3px}
+.desk{list-style:none;margin:0;padding:0}
+.desk li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.desk .h{display:flex;justify-content:space-between;gap:10px}
+.desk .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.desk .acts button{min-height:44px;padding:0 12px;font-size:14px}
+.joe{border:2px solid var(--red);padding:12px 14px;margin:0 0 16px}
+.joe ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;font-size:13px}
+.joe ol li{padding:4px 8px;border:1px solid var(--line)}
+.joe ol li.d{background:var(--soft);color:var(--mut)}
+.joe ol li.c{border:2px solid var(--red);font-weight:600}
+@media(max-width:700px){.line{min-width:0}.stations{grid-template-columns:minmax(0,1fr)}.st{min-height:0}.rail{display:none}.swipe{display:none}}
+.kind{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.kind::before{content:"";display:inline-block;width:10px;height:10px;background:var(--ink)}
+.kind.p::before{border-radius:50%;background:none;border:2px solid var(--ink);width:8px;height:8px}
+.hum{font-size:13px;line-height:1.4;color:var(--ink)}
+.hum a,.who a{color:inherit}
+.whois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;border:1px solid var(--line);padding:10px 12px;margin:0 0 14px;font-size:14px}
+@media(max-width:600px){.whois{grid-template-columns:minmax(0,1fr)}}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prof{border:2px solid var(--ink);padding:16px 18px 18px;margin:0 0 22px;scroll-margin-top:12px}
+.prof.p{border-style:solid;border-color:var(--ink);border-radius:18px}
+.prof:target{box-shadow:0 0 0 4px var(--red)}
+.prof h3{margin:6px 0 2px;font-family:Archivo;font-stretch:112%;font-size:24px}
+.prof .meta{font-size:13px;color:var(--mut);margin:0 0 12px}
+.pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 26px}
+@media(max-width:900px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pg{grid-template-columns:minmax(0,1fr)}}
+.pg h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.pg p,.pg ul{margin:0;font-size:14px}.pg ul{padding-left:18px}.pg li{margin-bottom:3px}
+.pg code{font-size:12px}
+.hist{font-size:13px;color:var(--mut);border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.matrix td:nth-child(4){color:var(--red)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="top">
+<div>
+<h1>Employee book</h1>
+<p class="sub">Agent factory · car insurance claim · illustrative profiles</p>
+</div>
+<div class="ctl"><a href="agent-factory-control-room.html">See them at work in the control room</a></div>
+</div>
+</header>
+
+<p class="runs" style="font-size:15px;color:var(--ink);max-width:70ch">Every worker on the car insurance claim journey has a profile here, digital or human. A digital employee's profile is its signed persona: the role it may play, the training it is bound by, the score it earned, the leash it runs on and the person it answers to. A person's profile says what only they may decide and which digital employees they oversee. Joe, the customer, is not an employee and has no profile.</p>
+
+<div class="whois"><div><span class="kind">Digital</span> <b>Digital employee</b>: an agent released as a signed persona at a level from L0 to L4. It acts only within its leash, and every upward step is signed by the claims team lead. Square frames.</div><div><span class="kind p">Person</span> <b>Person</b>: a member of the claims, fraud, payments or quality team. People sign off, decide what agents may not, and own the outcome. Rounded frames.</div></div>
+
+<section aria-labelledby="h-split">
+<h2 id="h-split">What is human and what is not</h2>
+<p class="runs">Station by station on the claim journey. The last column holds the decisions that stay with a person whatever an agent's score, because they are irreversible, adverse to the customer, or a matter of accountability.</p>
+<table class="stack matrix">
+<thead><tr><th>Station</th><th>The digital employee does</th><th>A person does</th><th>Only a person may</th></tr></thead>
+<tbody id="split"></tbody>
+</table>
+<p class="note">Across the journey: only a person declines a claim, releases money, calls a car a write-off, decides fraud, promotes an agent or changes its training. Agents recommend; the authority store and the dispatch check enforce the line.</p>
+</section>
+
+<section aria-labelledby="h-all">
+<h2 id="h-all">Everyone on the journey</h2>
+<div class="flt" role="group" aria-label="Show">
+<button type="button" data-f="all" aria-pressed="true">Everyone</button>
+<button type="button" data-f="d" aria-pressed="false">Digital employees</button>
+<button type="button" data-f="p" aria-pressed="false">People</button>
+</div>
+<table class="stack">
+<thead><tr><th>Who</th><th>Kind</th><th>Works at</th><th>Level or authority</th><th>Answers to</th></tr></thead>
+<tbody id="idx"></tbody>
+</table>
+</section>
+
+<section aria-labelledby="h-prof">
+<h2 id="h-prof">Profiles</h2>
+<div id="profiles"></div>
+</section>
+
+<footer>
+<p style="margin:0">Proposed design, not adopted. Names, versions, clause ids, scores and dates are illustrative; no profile describes a real agent or person. Persona signing (cosign), Agent Skills for binding rules, Inspect AI under METR Hawk for sealed tests and the Agent Governance Toolkit for the leash are options from the open-source note of 22 December 2026 (PR 17); the ladder, certification, provenance tags and the authority store stay custom. Related: <a href="agent-factory-control-room.html">control room</a>, <a href="agent-factory.html">platform mockups</a>, <a href="agent-factory-explainer.html">whiteboard explainer</a>.</p>
+</footer>
+</div>
+
+<script>
+{
+const LV=["L0 Training","L1 Shadow","L2 Supervised","L3 Sampled","L4 Autonomous"];
+const D=[
+ {id:"claim-taker",name:"Claim Taker",ver:"claim-taker v4.2",st:"1 · Take the report",lv:4,boss:"claims-handler",
+  purpose:"Take the customer's first report of an accident by chat or phone and open a complete claim.",
+  may:["Record the accident and the other driver's details","Ask for photos and check they are readable","Open the claim and tell the customer what happens next"],
+  not:["Say whether the claim will be paid","Give legal advice","Change policy details"],
+  rules:["CL-REP-01 Ask for photos of all damage before ending the contact","CL-REP-04 Collect the other driver's details where there was one","CL-COM-02 Use the plain-language script for next steps"],
+  tools:"claims CLI (open, attach), photo intake API",
+  cert:97.5,now:97.9,floor:95,test:"Sealed test of 420 reports (QA): 61% collected, 24% fabricated and sampled by a claims expert, 15% adversarial.",
+  alone:"Everything it may do; 1% of contacts spot-checked by the quality reviewer.",appr:"Nothing.",tight:"Live score under 95%, or a complaint about a contact.",
+  hist:"L2 in March · L3 in May · L4 in September, each signed by the claims team lead."},
+ {id:"cover-checker",name:"Cover Checker",ver:"cover-checker v3.0",st:"2 · Check the policy",lv:3,boss:"claims-handler",
+  purpose:"Confirm the policy was in force on the day, what it covers and the deductible, and quote the clause.",
+  may:["Read the policy record and payment history","Confirm cover and the deductible with the clause behind it"],
+  not:["Tell a customer they are not covered","Waive a deductible"],
+  rules:["CL-POL-03 Check the policy was active on the accident date","CL-POL-07 Quote the clause behind every answer","CL-POL-12 Hire car up to 14 days (new; re-test running)"],
+  tools:"policy CLI (read only)",
+  cert:96.0,now:96.4,floor:94,test:"Sealed test of 300 policy cases (QA), including lapsed, mid-term changes and named-driver exclusions.",
+  alone:"Covered claims; 5% checked afterwards.",appr:"Every 'not covered', by a claims handler.",tight:"Live score under 94%.",
+  hist:"L2 in April · L3 in July."},
+ {id:"damage-assessor",name:"Damage Assessor",ver:"damage-assessor v2.6",st:"3 · Assess the damage",lv:2,boss:"claims-handler",
+  purpose:"Estimate the cost of repair from the photos and, where available, the garage's notes.",
+  may:["Estimate parts and labour from photos","Ask the customer for another photo"],
+  not:["Call a car a write-off","Estimate above $3,000 without a human assessor"],
+  rules:["CL-DMG-02 Estimates over $3,000 go to a human assessor","CL-DMG-05 Ask for another photo if the damage is unclear","CL-DMG-09 Use the approved parts price list"],
+  tools:"photo analysis service, parts price CLI",
+  cert:92.0,now:93.1,floor:90,test:"Sealed test of 250 estimates (QA), scored against final garage invoices.",
+  alone:"Nothing yet; it is Supervised.",appr:"Every estimate, by a claims handler; over $3,000, by a human assessor.",tight:"Live score under 90%, or estimates drifting from final invoices.",
+  hist:"L1 in June · L2 in October. Request for L3 blocked: its live score is measured on estimates after people edited them, so independent reviewers must first score the unedited ones."},
+ {id:"fraud-checker",name:"Fraud Checker",ver:"fraud-checker v3.1",st:"4 · Check for fraud",lv:2,boss:"fraud-investigator",red:true,
+  purpose:"Look for signs of fraud in photos, dates and claim history, and stop the claim when it finds one.",
+  may:["Compare photos with earlier claims","Check photo dates against the accident date","Stop a claim and send it to the fraud team"],
+  not:["Decline a claim","Accuse or contact the customer about fraud"],
+  rules:["CL-FRD-01 Flag photos used in an earlier claim","CL-FRD-03 Flag photos dated before the accident","CL-FRD-08 Report suspected fraud within one hour (mandatory; no test or guard yet, which blocks any promotion)"],
+  tools:"photo match service, claims history CLI (read only)",
+  cert:88.0,now:84.2,floor:86,test:"Sealed test of 380 cases (QA), 20% adversarial; 60 edited-photo examples being added.",
+  alone:"Nothing; moved back to Supervised on Monday.",appr:"Every result: a claims handler signs each clear result, and the fraud investigator takes every flag.",tight:"Already tightened: live score 84.2% fell under its 86% floor after a new photo-editing trick.",
+  hist:"L2 in May · L3 in August · moved back to L2 on 21 December by the score rule, without waiting for a meeting."},
+ {id:"claims-decider",name:"Claims Decider",ver:"claims-decider v2.2",st:"5 · Decide the claim",lv:3,boss:"claims-handler",
+  purpose:"Put cover, estimate and fraud result together and approve the claim, or recommend what a person should decide.",
+  may:["Approve claims up to $1,500","Write the decision in plain words"],
+  not:["Decline a claim","Approve above $1,500"],
+  rules:["CL-DEC-01 Every decline is written by a person","CL-DEC-04 Explain the decision in plain words","CL-DEC-06 Approval limit $1,500 at L3"],
+  tools:"claims CLI (decide, within limit)",
+  cert:95.2,now:95.8,floor:93,test:"Sealed test of 310 decisions (QA), checked by two claims handlers independently.",
+  alone:"Approvals up to $1,500; 5% checked afterwards.",appr:"Approvals above $1,500, and every decline.",tight:"Live score under 93%, or a customer appeal that succeeds.",
+  hist:"L2 in July · L3 in November with a $1,500 limit."},
+ {id:"repair-booker",name:"Repair Booker",ver:"repair-booker v1.9",st:"6 · Book the repair",lv:3,boss:"claims-handler",
+  purpose:"Book an approved garage near the customer and a hire car if the policy includes one.",
+  may:["Book approved garages","Book a hire car when the policy covers it"],
+  not:["Use a garage that is not approved","Extend a hire car beyond the policy"],
+  rules:["CL-REP-11 Approved garages within 20 miles","CL-POL-12 Hire car up to 14 days (new; re-test running)"],
+  tools:"garage network API, hire car API",
+  cert:95.0,now:95.6,floor:93,test:"Sealed test of 200 bookings (QA).",
+  alone:"Bookings; 5% checked afterwards.",appr:"Bookings over 20 miles away.",tight:"Live score under 93%.",
+  hist:"L2 in June · L3 in September."},
+ {id:"payments-clerk",name:"Payments Clerk",ver:"payments-clerk v1.1",st:"7 · Pay and close",lv:1,boss:"payments-officer",
+  purpose:"Prepare the payment to the garage and the closing message to the customer.",
+  may:["Prepare the payment","Draft the closing message"],
+  not:["Release money"],
+  rules:["CL-PAY-01 A person releases every payment","CL-PAY-03 Hold any payment if bank details changed after approval"],
+  tools:"payments CLI (prepare only)",
+  cert:99.1,now:99.0,floor:null,test:"Sealed test of 500 payments (QA). Money cannot be taken back, so the gate stays even at a high score.",
+  alone:"Nothing; it shadows the payments officer and its answer is logged.",appr:"Every payment.",tight:"Any payment error.",
+  hist:"L1 in October. The human gate on releasing money is permanent: it is a ceiling, not a level."}
+];
+const P=[
+ {id:"claims-team-lead",name:"Claims team lead",at:"Owns the journey",auth:"Signs every promotion and training change",boss:"Head of claims",
+  role:"Accountable for the car claim journey and for all seven digital employees on it.",
+  only:["Sign a promotion from one level to the next","Approve a change to training before it goes live","Restart an agent after it has been stopped"],
+  over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"],
+  sees:"Weekly scores against floors, the training queue, every demotion as it happens."},
+ {id:"claims-handler",name:"Claims handler",at:"Stations 2 to 6",auth:"Approves, rejects or sends back",boss:"Claims team lead",
+  role:"Signs off what the agents recommend at the policy, damage, decision and repair stations, and writes every decline.",
+  only:["Tell a customer they are not covered","Decline a claim","Approve above an agent's limit"],
+  over:["claim-taker","cover-checker","damage-assessor","claims-decider","repair-booker"],
+  sees:"The desk: claims waiting for a person, each with the recommendation and evidence."},
+ {id:"human-assessor",name:"Human assessor",at:"Station 3, over $3,000",auth:"Final say on large repairs",boss:"Claims team lead",
+  role:"Inspects larger damage, in person or by video, and sets the estimate.",
+  only:["Estimate above $3,000","Call a car a write-off"],
+  over:["damage-assessor"],
+  sees:"Estimates over the limit, with the agent's draft and the photos."},
+ {id:"fraud-investigator",name:"Fraud investigator",at:"Station 4, every flag",auth:"Only person who may decline for fraud",boss:"Fraud team lead",
+  role:"Investigates every claim the Fraud Checker stops and decides whether it is fraud.",
+  only:["Decide that a claim is fraudulent","Contact the customer about suspected fraud"],
+  over:["fraud-checker"],
+  sees:"Stopped claims with the photo evidence and history; adds new fraud patterns as training."},
+ {id:"payments-officer",name:"Payments officer",at:"Station 7",auth:"Releases every payment",boss:"Finance",
+  role:"Releases each payment the Payments Clerk prepares, and re-checks bank details that changed.",
+  only:["Release money","Approve a payment after bank details changed"],
+  over:["payments-clerk"],
+  sees:"Prepared payments, held payments and the clerk's logged answers."},
+ {id:"quality-reviewer",name:"Quality reviewer",at:"After closing, 5% sample",auth:"Independent of the claims team",boss:"Quality assurance",
+  role:"Samples closed claims and spot-checks contacts, and scores agents' work against the truth. This is the live score that can move an agent back a level.",
+  only:["Score live work for proficiency","Send a defect back to the station that caused it"],
+  over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"],
+  sees:"Sampled claims, defects by station, live score against floor."},
+ {id:"evaluation-owner",name:"Evaluation owner",at:"Sealed tests",auth:"Owns the sealed tests",boss:"Quality assurance",
+  role:"Keeps the sealed tests that certify each agent, rotates them every 90 days and caps fabricated cases at a quarter of any test.",
+  only:["Change a sealed test","Certify a score for promotion"],
+  over:["claim-taker","cover-checker","damage-assessor","fraud-checker","claims-decider","repair-booker","payments-clerk"],
+  sees:"Test coverage per rule; rules with no test, which block promotion."}
+];
+const SPLIT=[
+ ["1 · Take the report","Takes the report, asks for photos, opens the claim","Spot-checks 1% of contacts","Promise payment"],
+ ["2 · Check the policy","Confirms cover and deductible with the clause","Confirms every 'not covered'","Tell a customer they are not covered"],
+ ["3 · Assess the damage","Drafts the estimate from photos","Signs every estimate; assesses over $3,000","Call a car a write-off"],
+ ["4 · Check for fraud","Compares photos and dates; stops suspicious claims","Signs each clear result; investigates every flag","Decide fraud; decline for fraud"],
+ ["5 · Decide the claim","Approves up to $1,500 alone","Signs approvals above $1,500","Decline a claim"],
+ ["6 · Book the repair","Books garage and hire car","Approves bookings over 20 miles","—"],
+ ["7 · Pay and close","Shadows: prepares its own answer, which is logged","Does the payment work and releases every payment","Release money"]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const nm=id=>(D.find(d=>d.id===id)||P.find(p=>p.id===id)||{name:id}).name;
+const ln=id=>(D.some(d=>d.id===id)||P.some(p=>p.id===id))?`<a href="#${id}">${esc(nm(id))}</a>`:esc(id);
+const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+$("split").innerHTML=SPLIT.map(r=>`<tr><td data-l="Station"><b>${esc(r[0])}</b></td><td data-l="Agent does"><span class="kind">Digital</span> ${esc(r[1])}</td><td data-l="Person does"><span class="kind p">Person</span> ${esc(r[2])}</td><td data-l="Only a person">${esc(r[3])}</td></tr>`).join("");
+const rows=[...D.map(d=>({k:"d",h:`<tr data-k="d"><td data-l="Who"><b><a href="#${d.id}">${esc(d.name)}</a></b></td><td data-l="Kind"><span class="kind">Digital</span></td><td data-l="Works at">Station ${esc(d.st)}</td><td data-l="Level"${d.red?' class="red"':""}>${LV[d.lv]}${d.red?", moved back":""}</td><td data-l="Answers to">${ln(d.boss)}</td></tr>`})),
+ ...P.map(p=>({k:"p",h:`<tr data-k="p"><td data-l="Who"><b><a href="#${p.id}">${esc(p.name)}</a></b></td><td data-l="Kind"><span class="kind p">Person</span></td><td data-l="Works at">${esc(p.at)}</td><td data-l="Authority">${esc(p.auth)}</td><td data-l="Answers to">${esc(p.boss)}</td></tr>`}))];
+$("idx").innerHTML=rows.map(r=>r.h).join("");
+const bar=d=>{const lo=80,sc=v=>((v-lo)/(100-lo)*100).toFixed(1)+"%",bad=d.floor!=null&&d.now<d.floor;return `<div class="bar" aria-hidden="true"><div class="v${bad?" r":""}" style="width:${sc(d.now)}"></div><div class="c" style="left:${sc(d.cert)}"></div>${d.floor!=null?`<div class="f" style="left:${sc(d.floor)}"></div>`:""}</div>`};
+$("profiles").innerHTML=D.map(d=>{const bad=d.floor!=null&&d.now<d.floor;return `<article class="prof" id="${d.id}" data-k="d">
+<span class="kind">Digital employee</span><h3>${esc(d.name)}</h3>
+<p class="meta">Persona <code>${esc(d.ver)}</code>, signed · station ${esc(d.st)} · <span${bad?' class="red"':""}>${LV[d.lv]}</span> · answers to ${ln(d.boss)} (person)</p>
+<p style="margin:0 0 14px;font-size:15px">${esc(d.purpose)}</p>
+<div class="pg">
+<div><h4>Role: may</h4>${ul(d.may)}<h4 style="margin-top:10px">May not</h4>${ul(d.not)}</div>
+<div><h4>Training: rules it is bound by</h4>${ul(d.rules)}<h4 style="margin-top:10px">Tools</h4><p>${esc(d.tools)}</p></div>
+<div><h4>Proficiency</h4><p${bad?' class="red"':""}>${d.now.toFixed(1)}% on live claims</p><p class="small">Certified ${d.cert.toFixed(1)}%${d.floor!=null?`; moves back a level under ${d.floor}%`:""}.</p>${bar(d)}<p class="small" style="margin-top:8px">${esc(d.test)}</p></div>
+<div><h4>Leash: alone</h4><p>${esc(d.alone)}</p></div>
+<div><h4>Leash: needs a person</h4><p>${esc(d.appr)}</p></div>
+<div><h4>Leash: what tightens it</h4><p>${esc(d.tight)}</p></div>
+</div>
+<p class="hist">Level history: ${esc(d.hist)}</p>
+</article>`}).join("")+P.map(p=>`<article class="prof p" id="${p.id}" data-k="p">
+<span class="kind p">Person</span><h3>${esc(p.name)}</h3>
+<p class="meta">${esc(p.at)} · answers to ${esc(p.boss)}</p>
+<p style="margin:0 0 14px;font-size:15px">${esc(p.role)}</p>
+<div class="pg">
+<div><h4>Only this person may</h4>${ul(p.only)}</div>
+<div><h4>Digital employees overseen</h4><ul>${p.over.map(o=>`<li>${ln(o)}</li>`).join("")}</ul></div>
+<div><h4>What they see</h4><p>${esc(p.sees)}</p></div>
+</div>
+</article>`).join("");
+document.querySelectorAll(".flt button").forEach(b=>b.addEventListener("click",()=>{const f=b.dataset.f;document.querySelectorAll(".flt button").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll("[data-k]").forEach(el=>{el.hidden=f!=="all"&&el.dataset.k!==f})}));
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+}
+</script>
+</body>
+</html>

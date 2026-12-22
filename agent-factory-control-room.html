@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent factory control room</title>
-<meta name="claude:search" content="A simulated control room for an agent factory. Digital employees work along an assembly line of tasks while panels show their roles, training, proficiency against certified scores and the leash that limits what each may do. Cases move between stations, wait for human approval, and are blocked by guards; the viewer can pause the simulation or stop all agent actions. Resembles an operations or plant control room dashboard.">
+<title>Agent factory control room: car insurance claim</title>
+<meta name="claude:search" content="A simulated control room, or plant, for an agent factory, following a car insurance claim after a minor accident through seven stations: take the report, check the policy, assess the damage, check for fraud, decide, book the repair, pay and close. Each station shows its digital employee and the person who signs off, what the agent is doing now, and a queue of claim cards. A desk lists the claims waiting for a person with approve, reject and send back actions. Panels show the employee file, the leash, proficiency scores, training and roles, with digital employees and people marked apart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&amp;family=Archivo:wght@400;500;600&amp;display=swap">
 <style>
@@ -84,6 +84,48 @@ footer{border-top:2px solid var(--ink);margin-top:28px;padding:16px 0 40px;font-
 footer a{color:var(--ink)}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.levels{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:0 0 8px}
+.levels b{color:var(--ink)}
+.jr{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.jr button{font-weight:500}
+.jr button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.jr button:disabled{opacity:.45;cursor:default}
+.st{cursor:pointer}
+.st[aria-current=true]{box-shadow:inset 0 0 0 3px var(--ink);background:var(--soft)}
+.st .tb{all:unset;cursor:pointer;font:inherit}
+.st .tb:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.act{font-size:13px;line-height:1.4;min-height:54px;border-top:1px solid var(--line);padding-top:6px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:baseline;background:var(--ink)}
+.dot.idle{background:var(--line)}.dot.wait{background:none;outline:2px solid var(--ink);outline-offset:-2px}.dot.stop{background:var(--red)}
+.qc{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);font-size:14px}
+.qc b{font-family:Archivo;font-stretch:112%}
+.tk.rw{background:var(--bg);color:var(--red);outline:2px solid var(--red);outline-offset:-2px}
+.tk.joe{width:28px;height:28px;margin:-14px 0 0 -14px;line-height:28px;font-size:13px;background:var(--red);color:#fff}
+.tk.joe.wait{background:var(--bg);color:var(--red);outline:3px solid var(--red);outline-offset:-3px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.file{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px}
+@media(max-width:520px){.file{grid-template-columns:minmax(0,1fr)}}
+.file h4{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.file p,.file ul{margin:0;font-size:14px}.file ul{padding-left:18px}.file li{margin-bottom:3px}
+.desk{list-style:none;margin:0;padding:0}
+.desk li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.desk .h{display:flex;justify-content:space-between;gap:10px}
+.desk .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.desk .acts button{min-height:44px;padding:0 12px;font-size:14px}
+.joe{border:2px solid var(--red);padding:12px 14px;margin:0 0 16px}
+.joe ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0;padding:0;font-size:13px}
+.joe ol li{padding:4px 8px;border:1px solid var(--line)}
+.joe ol li.d{background:var(--soft);color:var(--mut)}
+.joe ol li.c{border:2px solid var(--red);font-weight:600}
+@media(max-width:700px){.line{min-width:0}.stations{grid-template-columns:minmax(0,1fr)}.st{min-height:0}.rail{display:none}.swipe{display:none}}
+.kind{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.kind::before{content:"";display:inline-block;width:10px;height:10px;background:var(--ink)}
+.kind.p::before{border-radius:50%;background:none;border:2px solid var(--ink);width:8px;height:8px}
+.hum{font-size:13px;line-height:1.4;color:var(--ink)}
+.hum a,.who a{color:inherit}
+.whois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;border:1px solid var(--line);padding:10px 12px;margin:0 0 14px;font-size:14px}
+@media(max-width:600px){.whois{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -93,176 +135,235 @@ footer a{color:var(--ink)}
 <div class="top">
 <div>
 <h1>Control room</h1>
-<p class="sub">Agent factory · non-ACAT transfer journey · simulated shift, illustrative figures</p>
+<p class="sub">Agent factory · simulated shift · illustrative figures</p>
 </div>
 <div class="ctl">
 <button id="pause" type="button">Pause simulation</button>
-<button id="kill" class="kill" type="button" aria-pressed="false">Stop all agent actions</button>
+<button id="kill" class="kill" type="button" aria-pressed="false">Stop the whole line</button>
 </div>
 </div>
 </header>
-<p class="banner" id="banner" role="status">All agent actions are stopped by the manager. Cases at agent stations hold; humans continue. Resuming needs no new promotion, because the leash only narrowed authority.</p>
+<p class="banner" id="banner" role="status">The line is stopped by the manager. Digital employees hold their claims; people keep working. Restarting needs no new promotion, because stopping only narrowed what the agents may do.</p>
 
-<div class="kpis" aria-label="Shift figures">
-<div class="kpi"><div class="num" id="k-flight">0</div><div class="lab">Cases on the line</div></div>
+<p class="levels"><span><b>Journey</b>: what the customer goes through, start to finish</span><span><b>Assembly line</b>: one station per task</span><span><b>Digital employee</b>: who does the task, its training, its score and its leash</span></p>
+<div class="whois"><div><span class="kind">Digital</span> <b>Digital employee</b>: an agent with a signed role, its own training, a test score and a leash. Square marks.</div><div><span class="kind p">Person</span> <b>Person</b>: a member of the claims team who signs off, takes what agents may not do, or does the work while an agent shadows. Round marks. <a href="agent-factory-employees.html">Employee book</a></div></div>
+<div class="jr" role="group" aria-label="Journeys">
+<button type="button" aria-pressed="true">Car insurance claim</button>
+<button type="button" disabled>Windscreen chip repair</button>
+<button type="button" disabled>Home water leak</button>
+</div>
+<h2 style="font-size:clamp(24px,3.4vw,34px)">Car insurance claim: from report to repaired</h2>
+<p class="runs" style="font-size:14px">Joe dents his rear bumper in a car park, sends photos and wants it fixed and paid for. Target: settled within 3 days, paid correctly, and no need for Joe to call back.</p>
+
+<div class="kpis" aria-label="Journey figures">
+<div class="kpi"><div class="num" id="k-flight">0</div><div class="lab">Claims open</div></div>
 <div class="kpi"><div class="num" id="k-done">0</div><div class="lab">Settled this shift</div></div>
+<div class="kpi"><div class="num" id="k-cycle">–</div><div class="lab">Days to settle, median (target 3)</div></div>
 <div class="kpi"><div class="num" id="k-share">0%</div><div class="lab">Task steps done by agents</div></div>
-<div class="kpi"><div class="num" id="k-wait">0</div><div class="lab">Waiting for a human</div></div>
-<div class="kpi"><div class="num" id="k-guard">0</div><div class="lab">Guard and dispatch blocks</div></div>
-<div class="kpi alert"><div class="num">1</div><div class="lab">Drift alert open</div></div>
+<div class="kpi"><div class="num" id="k-wait">0</div><div class="lab">Waiting for a person</div></div>
+<div class="kpi alert"><div class="num" id="k-rw">0</div><div class="lab">Sent back for rework</div></div>
 </div>
 
 <section aria-labelledby="h-line">
+<div class="joe" id="joe" aria-live="polite"></div>
 <h2 id="h-line">The assembly line</h2>
-<p class="runs">Each station is one task, staffed by a digital employee at its certified level. Solid frame: the agent acts. Dashed frame: a human does the work while the agent shadows or practises. Runs on (proposed): Temporal for durable cases and approval queues.</p>
+<p class="runs">Each claim is a card moving from station to station; Joe's is the red one. Each station shows its digital employee and what it is doing now. Solid frame: the agent does the work. Dashed frame: a person does it while the agent shadows. Tap a station to open the employee's file. Runs on (proposed): Temporal for claims in progress and approval queues.</p>
 <div class="scroll">
 <div class="line" id="line">
 <div class="stations" id="stations"></div>
 <div class="rail" id="rail" aria-hidden="true"></div>
 </div>
 </div>
-<div class="legend"><span><i></i>case being worked</span><span><i class="w"></i>waiting for human approval</span><span><i class="r"></i>blocked, sent to the human queue</span><span>Swipe the line sideways on a phone</span></div>
+<div class="qc"><b>Quality check</b><span>An independent reviewer samples 5% of closed claims. A defect goes back to the station that caused it.</span><span>Sampled <b id="qc-n">0</b> · defects <b id="qc-d">0</b></span></div>
+<div class="legend"><span><i></i>working</span><span><i class="w"></i>waiting for a person</span><span><i class="r"></i>stopped</span><span><i style="background:var(--line)"></i>idle</span><span class="swipe">Swipe the line sideways on a phone</span></div>
 </section>
+
+<div class="two">
+<section aria-labelledby="h-file">
+<h2 id="h-file">Employee file</h2>
+<div id="file" aria-live="polite"></div>
+</section>
+<section aria-labelledby="h-desk">
+<h2 id="h-desk">Your desk</h2>
+<p class="runs">Only the claims that need a person, with the employee's recommendation and evidence. If you leave one, the person on shift for that sign-off picks it up.</p>
+<ul class="desk" id="desk"></ul>
+</section>
+</div>
 
 <div class="grid">
-<section aria-labelledby="h-roles">
-<h2 id="h-roles">Roles</h2>
-<p class="runs">Signed personas in Compass. Runs on (proposed): persona.yaml signed with cosign; policy text bound as Agent Skills.</p>
-<table class="stack">
-<thead><tr><th>Digital employee</th><th>Role</th><th>Accountable owner</th><th>State</th></tr></thead>
-<tbody id="roles"></tbody>
-</table>
-</section>
-
 <section aria-labelledby="h-leash">
 <h2 id="h-leash">The short leash</h2>
-<p class="runs">Every action is checked at dispatch: authority, policy, case revision, approval. Runs on (proposed): Agent Governance Toolkit with a durable approval store, agentgateway, SPIRE, OPA.</p>
+<p class="runs">Before any action takes effect it is checked against the employee's current level, the current rules, the latest version of the claim and any approval. Runs on (proposed): Agent Governance Toolkit with a durable approval store, agentgateway, SPIRE, OPA.</p>
 <ul class="feed" id="feed" aria-live="polite"></ul>
 </section>
-
 <section aria-labelledby="h-prof">
 <h2 id="h-prof">Proficiency</h2>
-<p class="runs">Production sample against the certified score (black mark) and the demotion floor (red mark). Runs on (proposed): Inspect AI under METR Hawk for holdouts; Langfuse for traces and labelling.</p>
+<p class="runs">Score on live claims checked by independent reviewers, against the certified score (black mark) and the floor that moves an employee back a level (red mark). Runs on (proposed): Inspect AI under METR Hawk for sealed tests; Langfuse for traces and labelling.</p>
 <div id="prof"></div>
-<p class="small" style="margin-top:10px">Promotion CR-0417 (Document Verifier, verify documents, L2 to L3): <span class="red">blocked, independent labels on L2 proposals pending.</span> Approved-unchanged rate 97.8% is a workload signal, not a correctness label.</p>
 </section>
-
 <section aria-labelledby="h-train">
 <h2 id="h-train">Training</h2>
-<p class="runs">Policy, procedures and worked examples written by people. Each change re-certifies the tasks it touches.</p>
+<p class="runs">Rules, procedures and worked examples written by the claims team. Each change re-tests the tasks it touches before it goes live.</p>
 <div class="train" id="train"></div>
-<h3 style="font-size:16px;margin:18px 0 6px">Human queue</h3>
-<ul class="hq" id="hq"><li class="small">Nothing waiting yet.</li></ul>
+</section>
+<section aria-labelledby="h-roles" style="grid-column:1/-1">
+<h2 id="h-roles">Roles: digital and human</h2>
+<p class="runs">Each digital employee is a signed persona. The claims team lead owns all seven and signs every promotion. Runs on (proposed): persona.yaml signed with cosign; rules bound as Agent Skills.</p>
+<table class="stack">
+<thead><tr><th>Who</th><th>Kind</th><th>Task</th><th>Level or authority</th><th>State</th></tr></thead>
+<tbody id="roles"></tbody>
+</table>
 </section>
 </div>
 
 <footer>
-<p style="margin:0">Proposed design, not adopted. The tools named under each panel come from the open-source options note of 22 December 2026 (PR 17); holdout sealing, provenance tags, clause ids, signed certification, the L0 to L4 ladder, remit-lead promotions, score-driven demotion and the authority store stay custom. Every figure on this page is simulated. Related: <a href="agent-factory.html">platform mockups</a>, <a href="agent-factory-explainer.html">whiteboard explainer</a>.</p>
+<p style="margin:0">Proposed design, not adopted. The tools named under each panel come from the open-source options note of 22 December 2026 (PR 17); sealed tests, provenance tags, clause ids, signed certification, the L0 to L4 ladder, owner-signed promotions, score-driven demotion and the authority store stay custom. The journey is a generic example; every figure on this page is simulated. Related: <a href="agent-factory.html">platform mockups</a>, <a href="agent-factory-explainer.html">whiteboard explainer</a>.</p>
 </footer>
 </div>
 
 <script>
 {
-const LV=["L0 Draft","L1 Shadow","L2 Supervised","L3 Sampled","L4 Autonomous"];
-const MODE={0:"Practice only. A human does the work.",1:"Shadows a human; output compared, never applied.",2:"Proposes; a human approves before it takes effect.",3:"Acts alone; 5% reviewed afterwards.",4:"Acts alone; 1% spot checks."};
+const LV=["L0 Training","L1 Shadow","L2 Supervised","L3 Sampled","L4 Autonomous"];
 const ST=[
- {id:"T1",task:"Intake and triage",emp:"Intake Analyst v2.1",lv:4,work:1.1},
- {id:"T2",task:"Verify documents",emp:"Document Verifier v1.4",lv:2,work:1.5},
- {id:"T3",task:"Match accounts",emp:"Intake Analyst v2.1",lv:3,work:1.1},
- {id:"T4",task:"Resolve exceptions",emp:"Exception Resolver v1.2",lv:2,work:2.2,note:"Demoted from L3 on drift"},
- {id:"T5",task:"Instruct transfer",emp:"Transfer Instructor v1.0",lv:1,work:2.6,note:"Irreversible: capped at L2",gate:true},
- {id:"T6",task:"Notify client",emp:"Client Notifier v0.9",lv:0,work:2.0},
- {id:"H",task:"Confirm settlement",emp:"Operations analyst",lv:-1,work:1.8,note:"Close gate, human only",gate:true}
-];
-const ROLES=[
- ["Intake Analyst v2.1","Triage requests; match accounts","Remit lead, Transfers Ops","Working: L4 and L3"],
- ["Document Verifier v1.4","Verify every document in the packet","Remit lead, Transfers Ops","Working: L2, promotion blocked"],
- ["Exception Resolver v1.2","Propose fixes for mismatches","Remit lead, Transfers Ops","Working: L2 after demotion"],
- ["Transfer Instructor v1.0","Prepare the transfer instruction","Remit lead, Asset Movement","Shadowing: L1"],
- ["Client Notifier v0.9","Draft client status messages","Remit lead, Client Service","In training: L0, no reviewer named"]
-];
-const PROF=[
- ["Intake Analyst · triage",98.1,97.6,96],
- ["Intake Analyst · match accounts",95.0,95.4,93],
- ["Document Verifier · verify",96.4,96.9,94],
- ["Exception Resolver · resolve",94.0,88.9,92],
- ["Transfer Instructor · instruct (shadow)",93.2,93.0,null]
+ {id:"claim-taker",hid:"quality-reviewer",hname:"Quality reviewer",htxt:'spot-checks 1% of calls',task:"Take the report",emp:"Claim Taker",lv:4,work:1.0,may:"Record the accident, ask for photos, open the claim",not:"Promise the claim will be paid",rules:["Ask for photos of all damage before ending the call","Collect the other driver's details if there was one"],alone:"Everything it may do. 1% of calls spot-checked.",appr:"Nothing.",tight:"Live score under 95%, or a complaint about a call.",cert:97.5,now:97.9,floor:95,doing:c=>`Taking the report for claim ${c}: rear bumper, car park, 2 photos so far.`},
+ {id:"cover-checker",hid:"claims-handler",hname:"Claims handler",htxt:'confirms every "not covered"',task:"Check the policy",emp:"Cover Checker",lv:3,work:1.0,may:"Confirm cover and the deductible, with the policy clause",not:"Tell a customer they are not covered",rules:["Check the policy was active on the day","Quote the clause behind every answer"],alone:"Covered claims. 5% checked afterwards.",appr:"Any 'not covered'.",tight:"Live score under 94%.",cert:96.0,now:96.4,floor:94,doing:c=>`Claim ${c}: policy active on the day, comprehensive cover, deductible $250.`},
+ {id:"damage-assessor",hid:"claims-handler",hname:"Claims handler",htxt:'signs every estimate; a <a href="agent-factory-employees.html#human-assessor">human assessor</a> takes those over $3,000',task:"Assess the damage",emp:"Damage Assessor",lv:2,work:1.6,may:"Estimate the repair from photos and garage notes",not:"Call a car a write-off",rules:["Estimates over $3,000 go to a human assessor","Ask for another photo if the damage is unclear"],alone:"Nothing yet; it is Supervised.",appr:"Every estimate, by a claims handler. Over $3,000, a human assessor.",tight:"Live score under 90%, or estimates drifting from final invoices.",cert:92.0,now:93.1,floor:90,doing:c=>`Looking at photo ${1+(c%5)} of 5 on claim ${c}. Bumper dented, estimate so far $1,150.`},
+ {id:"fraud-checker",hid:"fraud-investigator",hname:"Fraud investigator",htxt:'takes every flag; a claims handler signs each clear result',task:"Check for fraud",emp:"Fraud Checker",lv:2,work:1.3,may:"Compare photos, dates and history with past claims",not:"Decline a claim",rules:["Flag photos used in an earlier claim","Flag photos dated before the accident"],alone:"Nothing; moved back to Supervised on Monday.",appr:"Every result. Every flag goes to the fraud team.",tight:"Already tightened: score 84.2% under its 86% floor after a new photo-editing trick.",cert:88.0,now:84.2,floor:86,doing:c=>`Comparing claim ${c}'s photos and dates with past claims.`},
+ {id:"claims-decider",hid:"claims-handler",hname:"Claims handler",htxt:'signs approvals over $1,500 and writes every decline',task:"Decide the claim",emp:"Claims Decider",lv:3,work:1.6,may:"Approve claims up to $1,500",not:"Decline a claim, or approve above $1,500",rules:["Every decline is written by a person","Explain the decision in plain words"],alone:"Approvals up to $1,500. 5% checked afterwards.",appr:"Approvals above $1,500, and every decline.",tight:"Live score under 93%, or a successful customer appeal.",cert:95.2,now:95.8,floor:93,doing:c=>`Claim ${c}: covered, $1,150 estimate, no fraud flag. Approving.`},
+ {id:"repair-booker",hid:"claims-handler",hname:"Claims handler",htxt:'approves bookings over 20 miles',task:"Book the repair",emp:"Repair Booker",lv:3,work:1.1,may:"Book an approved garage and a hire car if covered",not:"Use a garage that is not approved",rules:["Approved garages within 20 miles","Hire car only if the policy includes one"],alone:"Bookings. 5% checked afterwards.",appr:"Bookings over 20 miles away.",tight:"Live score under 93%.",cert:95.0,now:95.6,floor:93,doing:c=>`Booking claim ${c} at an approved garage for Thursday 9:00.`},
+ {id:"payments-clerk",hid:"payments-officer",hname:"Payments officer",htxt:'does the work and releases every payment',task:"Pay and close",emp:"Payments Clerk",lv:1,work:1.8,gate:true,may:"Prepare the payment and the closing message",not:"Release money",rules:["A person releases every payment","Hold any payment if bank details changed after approval"],alone:"Nothing; it shadows a person. Money cannot be taken back, so a human gate stays.",appr:"Every payment.",tight:"Any payment error.",cert:99.1,now:99.0,floor:null,doing:c=>`Shadowing: a person pays the garage for claim ${c}; its own answer is logged.`}
 ];
 const TRAIN=[
- {name:"PP-112 v6: cheques over $25,000 to a supervisor",who:"SME, Transfers Ops · Compliance reviewed",p:38,run:"Regression on 580 cases"},
- {name:"SOP-031 v3: signature comparison steps",who:"SME, Transfers Ops · draft",p:0,run:"Awaiting owner approval"},
- {name:"PP-112 clause 5: fraud escalation within one hour",who:"Mandatory · no scorer, no guard yet",p:0,run:"Blocks promotion",red:true},
- {name:"Override cases for adjudication",who:"From approvals, edits and rejections",p:55,run:"41 cases this week"}
+ {name:"New rule: hire car up to 14 days (was 10)",who:"Claims team · approved by the team lead",p:30,run:"Re-testing Cover Checker and Repair Booker"},
+ {name:"60 new examples of edited damage photos",who:"Fraud team · added to practice and to the next sealed test",p:65,run:"Retraining Fraud Checker"},
+ {name:"Plain-language guide for decision letters, v2",who:"Customer service · draft",p:0,run:"Awaiting the team lead"},
+ {name:"Rule with no test yet: report suspected fraud within one hour",who:"Mandatory · no test and no guard yet",p:0,run:"Blocks any promotion",red:true}
 ];
+const STEPS=["Report","Policy","Damage","Fraud","Decision","Repair","Payment"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-$("stations").innerHTML=ST.map((s,i)=>{const human=s.lv<2;return `<div class="st${human?" human":""}${s.gate?" gate":""}" id="st${i}">
-<div class="tk-id">${s.id}</div><h3>${esc(s.task)}</h3><div class="who">${esc(s.emp)}</div>
-${s.lv>=0?`<div class="lad" aria-label="${LV[s.lv]}">${[0,1,2,3,4].map(k=>`<i class="${k<=s.lv?"f":""}"></i>`).join("")}</div><div class="lv">${LV[s.lv]}</div><div class="mode">${MODE[s.lv]}${s.note?"<br>"+esc(s.note):""}</div>`:`<div class="mode">${esc(s.note)}</div>`}
-<div class="q"><span>Queue</span><b id="q${i}">0</b></div></div>`}).join("");
-$("roles").innerHTML=ROLES.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td${/blocked|no reviewer|demotion/.test(r[3])?' class="red"':""}>${esc(r[3])}</td></tr>`).join("");
-$("prof").innerHTML=PROF.map(p=>{const lo=85,sc=v=>((v-lo)/(100-lo)*100).toFixed(1)+"%",bad=p[3]!=null&&p[2]<p[3];return `<div class="prow"><div class="h"><b>${esc(p[0])}</b><span${bad?' class="red"':""}>${p[2].toFixed(1)}% · certified ${p[1].toFixed(1)}%</span></div><div class="bar"><div class="v${bad?" r":""}" style="width:${sc(p[2])}"></div><div class="c" style="left:${sc(p[1])}"></div>${p[3]!=null?`<div class="f" style="left:${sc(p[3])}"></div>`:""}</div></div>`}).join("")+`<p class="note">Scale 85% to 100%.</p>`;
+let sel=2;
+$("stations").innerHTML=ST.map((s,i)=>`<div class="st${s.lv<2?" human":""}${s.gate?" gate":""}" id="st${i}" data-i="${i}">
+<div class="tk-id">Station ${i+1}</div><h3><button type="button" class="tb" data-i="${i}">${esc(s.task)}</button></h3><div class="who"><span class="kind">Digital</span> <a href="agent-factory-employees.html#${s.id}">${esc(s.emp)}</a>${s.lv<2?" <span class=\"small\">shadowing</span>":""}</div>
+<div class="lad" aria-label="${LV[s.lv]}">${[0,1,2,3,4].map(k=>`<i class="${k<=s.lv?"f":""}"></i>`).join("")}</div><div class="lv">${LV[s.lv]}</div>
+<div class="act" id="a${i}"></div>
+<div class="hum"><span class="kind p">Person</span> <a href="agent-factory-employees.html#${s.hid}">${esc(s.hname)}</a> ${s.htxt}</div>
+<div class="q"><span>Queue</span><b id="q${i}">0</b></div></div>`).join("");
+document.querySelectorAll(".st").forEach(el=>el.addEventListener("click",()=>pick(+el.dataset.i)));
+function pick(i){sel=i;document.querySelectorAll(".st").forEach((el,k)=>el.setAttribute("aria-current",k===i));const s=ST[i],bad=s.floor!=null&&s.now<s.floor;
+ $("file").innerHTML=`<p class="runs" style="font-size:15px;color:var(--ink)"><span class="kind">Digital</span> <b>${esc(s.emp)}</b> · station ${i+1}, ${esc(s.task)} · ${LV[s.lv]}</p><div class="file">
+<div><h4>Role</h4><p>May: ${esc(s.may)}.</p><p style="margin-top:4px">May not: ${esc(s.not)}.</p></div>
+<div><h4>Training</h4><ul>${s.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+<div><h4>Proficiency</h4><p${bad?' class="red"':""}>${s.now.toFixed(1)}% on live claims</p><p class="small">Certified ${s.cert.toFixed(1)}%${s.floor!=null?`; moves back a level under ${s.floor}%`:""}.</p></div>
+<div><h4>Leash</h4><p>Alone: ${esc(s.alone)}</p><p style="margin-top:4px">Needs approval: ${esc(s.appr)}</p><p class="small" style="margin-top:4px">Tightens if: ${esc(s.tight)}</p></div></div><p style="margin:14px 0 0;font-size:14px"><a href="agent-factory-employees.html#${s.id}">Open the full profile in the employee book</a> · answers to the <a href="agent-factory-employees.html#${s.hid}">${esc(s.hname.toLowerCase())}</a> (person)</p>`}
+document.querySelectorAll(".tb").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();pick(+b.dataset.i)}));
+pick(sel);
+const PEOPLE=[["claims-team-lead","Claims team lead","Owns the journey and all seven digital employees","Signs every promotion and every training change"],["claims-handler","Claims handler","Sign-offs at stations 2 to 6","Approves, rejects or sends back"],["human-assessor","Human assessor","Estimates over $3,000","Final say on large repairs"],["fraud-investigator","Fraud investigator","Every fraud flag","Only person who may decline for fraud"],["payments-officer","Payments officer","Pay and close","Releases every payment"],["quality-reviewer","Quality reviewer","5% of closed claims","Independent; scores agents against the truth"]];
+function drawRoles(){$("roles").innerHTML=ST.map(s=>{const bad=s.floor!=null&&s.now<s.floor;return `<tr><td data-l="Who"><b><a href="agent-factory-employees.html#${s.id}">${esc(s.emp)}</a></b></td><td data-l="Kind"><span class="kind">Digital</span></td><td data-l="Task">${esc(s.task)}</td><td data-l="Level">${LV[s.lv]}</td><td data-l="State"${bad?' class="red"':""}>${bad?"Below floor, moved back a level":s.lv<2?"Shadowing a person":"Working"}</td></tr>`}).join("")+PEOPLE.map(p=>`<tr><td data-l="Who"><b><a href="agent-factory-employees.html#${p[0]}">${esc(p[1])}</a></b></td><td data-l="Kind"><span class="kind p">Person</span></td><td data-l="Task">${esc(p[2])}</td><td data-l="Authority">${esc(p[3])}</td><td data-l="State">On shift</td></tr>`).join("")}
+drawRoles();
+$("prof").innerHTML=ST.map(s=>{const lo=80,sc=v=>((v-lo)/(100-lo)*100).toFixed(1)+"%",bad=s.floor!=null&&s.now<s.floor;return `<div class="prow"><div class="h"><b>${esc(s.emp)}</b><span${bad?' class="red"':""}>${s.now.toFixed(1)}% · certified ${s.cert.toFixed(1)}%</span></div><div class="bar"><div class="v${bad?" r":""}" style="width:${sc(s.now)}"></div><div class="c" style="left:${sc(s.cert)}"></div>${s.floor!=null?`<div class="f" style="left:${sc(s.floor)}"></div>`:""}</div></div>`}).join("")+`<p class="note">Scale 80% to 100%. Damage Assessor's request to move up to L3 is blocked until independent reviewers have scored its estimates before people edited them.</p>`;
 function drawTrain(){$("train").innerHTML=TRAIN.map(t=>`<div class="tr"><div class="h"><b>${esc(t.name)}</b><span${t.red?' class="red"':""}>${esc(t.run)}</span></div><div class="small">${esc(t.who)}</div>${t.p?`<div class="bar"><div class="v" style="width:${t.p.toFixed(0)}%"></div></div>`:""}</div>`).join("")}
 drawTrain();
 
 const rail=$("rail"),reduce=matchMedia("(prefers-reduced-motion: reduce)");
-let cases=[],next=88210,clock=9*3600+12*60,playing=!reduce.matches,killed=false,done=0,agentSteps=0,allSteps=0,guards=0,spawnT=0,fraudT=14,feed=[],hq=[];
-const fmt=s=>{s=Math.floor(s);return String(Math.floor(s/3600)%24).padStart(2,"0")+":"+String(Math.floor(s/60)%60).padStart(2,"0")};
+let cases=[],next=4100,clock=9*3600+5*60,simT=0,playing=!reduce.matches,killed=false,done=0,agentSteps=0,allSteps=0,rw=0,qcN=0,qcD=0,spawnT=0,feed=[],cycles=[],joe=null,joeLog=[],joeWait=0,deskSig="";
+const fmt=s=>String(Math.floor(s/3600)%24).padStart(2,"0")+":"+String(Math.floor(s/60)%60).padStart(2,"0");
 function log(msg,red){feed.unshift({t:fmt(clock),msg,red});feed=feed.slice(0,8);$("feed").innerHTML=feed.map(f=>`<li class="${f.red?"r":""}"><time>${f.t}</time><span>${esc(f.msg)}</span></li>`).join("")}
-function toHuman(c,why){c.ph="blk";c.t=0;hq.unshift(`Case ${c.id}: ${why}`);hq=hq.slice(0,5);$("hq").innerHTML=hq.map(h=>`<li>${esc(h)}</li>`).join("")}
+function jl(c,msg){if(c===joe){joeLog.unshift(fmt(clock)+"  "+msg);joeLog=joeLog.slice(0,4)}}
 function cx(i){const el=$("st"+i);return el.offsetLeft+el.offsetWidth/2}
-function spawn(){const c={id:next++,st:0,ph:"work",t:0,exc:Math.random()<0.4,big:Math.random()<0.18,el:document.createElement("div")};c.el.className="tk";c.el.textContent=String(c.id).slice(-2);rail.appendChild(c.el);cases.push(c);}
-function agentAt(i){return ST[i].lv>=2}
+function spawn(isJoe){const c={id:next++,st:0,ph:"work",t:0,born:simT,amt:isJoe?1150:[650,900,1150,1400,2100,2600,4800][Math.floor(Math.random()*7)],nc:!isJoe&&Math.random()<0.06,fr:!isJoe&&Math.random()<0.08,bank:!isJoe&&Math.random()<0.05,el:document.createElement("div")};
+ c.name=isJoe?"Joe's claim":"Claim "+c.id;c.el.className="tk";c.el.textContent=isJoe?"J":String(c.id).slice(-2);rail.appendChild(c.el);cases.push(c);if(isJoe){joe=c;joeLog=[];jl(c,"Joe reports a dented rear bumper and sends 2 photos.")}}
+const agentAt=i=>ST[i].lv>=2;
+function wait(c,why,rec,ev,dur){c.ph="wait";c.t=0;c.wd=dur;c.why=why;c.rec=rec;c.ev=ev;jl(c,why)}
+function advance(c){c.appr=0;c.why="";const n=c.st+1;if(n>=ST.length){close(c);return}c.ph="move";c.from=c.st;c.to=n;c.t=0;jl(c,`Done: ${ST[c.st].task.toLowerCase()}. Moving to ${ST[n].task.toLowerCase()}.`)}
+function back(c,to,msg){c.rw=1;rw++;c.ph="move";c.from=c.st;c.to=to;c.t=0;c.appr=0;c.why="";jl(c,msg)}
+function stop(c,why,rec,ev){c.neg=1;c.ph="blk";c.t=0;c.wd=9;c.why=why;c.rec=rec;c.ev=ev;jl(c,why)}
+function close(c){
+ if(!c.rw&&c!==joe&&Math.random()<0.05){qcN++;if(Math.random()<0.6){qcD++;back(c,2,"");log(`Quality check found the wrong bumper part on ${c.name}'s estimate. Sent back to Assess the damage.`,true);return}}
+ c.ph="gone";c.el.remove();done++;cycles.push((simT-c.born)/9);if(cycles.length>40)cycles.shift();
+ if(c===joe){jl(c,"Garage paid, car fixed, Joe told. Claim closed.");joe.closedAt=simT}}
+function approver(c){return c.st===2&&c.amt>3000?"Human assessor":ST[c.st].hname}
+function decide(c,how){ // desk action by the viewer, or by the person on shift if the viewer leaves it
+ const who=how.by||("The "+approver(c).toLowerCase());
+ const end=m=>{log(m,true);jl(c,"Closed by a person: the customer is told by a person.");c.ph="gone";c.el.remove()};
+ if(how.a==="approve"){
+  if(c.neg){end(`${who} agreed with ${ST[c.st].emp} on ${c.name}: ${c.rec} The claim is declined and the customer is told by a person.`);return}
+  log(`${who} approved ${c.name} at ${ST[c.st].task}.`);advance(c)}
+ else if(how.a==="reject"){
+  if(c.neg){c.neg=0;c.nc=0;c.fr=0;log(`${who} overruled ${ST[c.st].emp} on ${c.name}. The claim continues; the case becomes a training example.`);jl(c,"A person overruled the agent; the claim continues.");advance(c);return}
+  end(`${who} rejected ${ST[c.st].emp}'s recommendation on ${c.name} and takes the claim over.`)}
+ else{const to=Math.max(0,c.st-1);c.neg=0;log(`${who} sent ${c.name} back to ${ST[to].task}.`);back(c,to,`Sent back to ${ST[to].task.toLowerCase()} by a person.`)}}
 function step(dt){
- clock+=dt*40;spawnT-=dt;fraudT-=dt;
- if(spawnT<=0){spawn();spawnT=1.6+Math.random()*1.2}
- TRAIN[0].p=Math.min(100,TRAIN[0].p+dt*0.9);if(TRAIN[0].p>=100&&!TRAIN[0].fin){TRAIN[0].fin=1;TRAIN[0].run="Regression passed; awaiting switch";log("PP-112 v6 regression passed for both personas. Switch to v6 is atomic once approved.");}
- TRAIN[3].p=TRAIN[3].p>=100?20:TRAIN[3].p+dt*0.6;
+ simT+=dt;clock+=dt*40;spawnT-=dt;
+ if(!joe||(joe.closedAt&&simT-joe.closedAt>12)||joe.ph==="gone"&&!joe.closedAt){spawn(true);spawnT=1.2}
+ if(spawnT<=0){spawn(false);spawnT=1.5+Math.random()*1.3}
+ TRAIN[0].p=Math.min(100,TRAIN[0].p+dt*0.8);if(TRAIN[0].p>=100&&!TRAIN[0].fin){TRAIN[0].fin=1;TRAIN[0].run="Re-test passed; goes live on approval";log("Hire car rule re-test passed for Cover Checker and Repair Booker. It switches over in one step once the team lead approves.")}
+ TRAIN[1].p=TRAIN[1].p>=100?40:TRAIN[1].p+dt*0.5;
  for(const c of cases){
-  if(c.ph==="gone")continue;
-  const s=ST[c.st];
+  if(c.ph==="gone")continue;const s=ST[c.st];
   if(c.ph==="move"){c.t+=dt/0.7;if(c.t>=1){c.st=c.to;c.ph="work";c.t=0}continue}
-  if(c.ph==="blk"){c.t+=dt;if(c.t>2.5){c.ph="gone";c.el.remove()}continue}
-  if(c.ph==="work"){
-   if(killed&&agentAt(c.st))continue;
-   c.t+=dt/(s.work*(agentAt(c.st)?1:1.6));
-   if(c.t>=1){
-    allSteps++;if(agentAt(c.st))agentSteps++;
-    if(c.st===1&&c.big&&!c.g12){c.g12=1;guards++;c.ph="wait";c.t=0;c.wd=3.5;log(`G-12 fired on case ${c.id}: amount over $25,000. Routed to a supervisor.`);continue}
-    if(s.lv===2&&!c.appr){c.ph="wait";c.t=0;c.wd=1.5+Math.random()*2.5;c.appr=1;continue}
-    advance(c)}
-   continue}
-  if(c.ph==="wait"){c.t+=dt;if(c.t>=c.wd){c.appr=0;
-    if(c.st===3&&c.flag){guards++;toHuman(c,"fraud flag arrived after approval; dispatch blocked.");log(`Dispatch blocked on case ${c.id}: fraud flag arrived after approval. Routed to a human; decision recorded in Atlas.`,true);continue}
-    advance(c)}}
+  if(c.ph==="blk"||c.ph==="wait"){c.t+=dt;if(c.t>=c.wd)decide(c,{a:c.ph==="blk"&&Math.random()<0.4?"reject":"approve"});continue}
+  if(killed&&agentAt(c.st))continue;
+  c.t+=dt/(s.work*(agentAt(c.st)?1:1.6));
+  if(c.t<1)continue;
+  if(!c.counted){allSteps++;if(agentAt(c.st))agentSteps++;c.counted=1}
+  if(c.st===1&&c.nc){stop(c,"Cover Checker thinks the policy had lapsed. A person confirms before the customer is told.","Not covered: policy lapsed on 2 December.","Policy record, payment history");continue}
+  if(c.st===2&&!c.appr){c.appr=1;if(c.amt>3000)wait(c,`Estimate $${c.amt.toLocaleString()} is over its $3,000 limit. Waiting for a human assessor.`,`Repair estimate $${c.amt.toLocaleString()}`,"5 photos, garage notes",7);else wait(c,`Estimate $${c.amt.toLocaleString()}. Waiting for sign-off.`,`Repair estimate $${c.amt.toLocaleString()}`,"5 photos, parts list",3+Math.random()*3);continue}
+  if(c.st===3&&c.fr){stop(c,"Photo date is earlier than the accident. Stopped and sent to a person.","Possible fraud: photo taken 9 days before the accident date.","Photo metadata, claim history");log(`Fraud Checker stopped ${c.name}: photo date is earlier than the accident. Sent to the fraud team.`,true);continue}
+  if(c.st===3&&!c.appr){c.appr=1;wait(c,"Recommends clear. Waiting for sign-off.","No fraud signs","Photo dates, past claims",2+Math.random()*2.5);continue}
+  if(c.st===4&&c.amt>1500&&!c.appr){c.appr=1;wait(c,`Recommends approval of $${c.amt.toLocaleString()}, over its $1,500 limit. Waiting for sign-off.`,`Approve $${c.amt.toLocaleString()}`,"Cover, estimate, fraud result",4+Math.random()*3);continue}
+  if(c.st===6&&c.bank){c.bank=0;wait(c,"Payment held: bank details changed after approval. Needs a fresh approval.","Pay garage after re-checking bank details","Bank change log",5);log(`Payment on ${c.name} held: bank details changed after approval.`,true);continue}
+  c.counted=0;advance(c)
  }
- if(fraudT<=0){const c=cases.find(c=>c.st===3&&c.ph==="wait"&&!c.flag);if(c){c.flag=1;fraudT=22+Math.random()*10}else fraudT=3}
- if(Math.random()<dt*0.04){guards++;log("Approval returned for review: case revision changed after the reviewer approved.")}
- if(Math.random()<dt*0.03){log("Spot check passed on Intake Analyst, triage. Production sample stays above the certified score.")}
- cases=cases.filter(c=>c.ph!=="gone");
+ if(Math.random()<dt*0.03)log("Spot check passed on Claim Taker. Its live score stays above its certified score.");
+ cases=cases.filter(c=>c.ph!=="gone"||c===joe);
 }
-function advance(c){let n=c.st+1;if(n===3&&!c.exc)n=4;if(n>=ST.length){c.ph="gone";c.el.remove();done++;return}c.ph="move";c.from=c.st;c.to=n;c.t=0}
+function stationText(i){
+ const here=cases.filter(c=>c.st===i&&c.ph!=="move"&&c.ph!=="gone");
+ const pri=here.find(c=>c.ph==="blk")||here.find(c=>c.ph==="wait")||here.find(c=>c.ph==="work");
+ if(killed&&agentAt(i))return ["stop",here.length?"Stopped by the manager. Holding "+here.length+" claim"+(here.length>1?"s":"")+".":"Stopped by the manager."];
+ if(!pri)return ["idle","Idle."];
+ const nm=pri===joe?"Joe's claim":pri.id;
+ if(pri.ph==="blk")return ["stop",pri.why];
+ if(pri.ph==="wait")return ["wait",pri.why];
+ return ["work",ST[i].doing(nm)];
+}
+function drawJoe(){
+ if(!joe){return}
+ const cur=joe.ph==="gone"?7:joe.ph==="move"?joe.to:joe.st;
+ const state=joe.ph==="gone"?"Closed":joe.ph==="wait"?"Waiting for a person":joe.ph==="blk"?"Stopped":joe.ph==="move"?"Moving":"Being worked";
+ $("joe").innerHTML=`<div class="h" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>Follow Joe's claim · $1,150 rear bumper</b><span class="${joe.ph==="wait"||joe.ph==="blk"?"red":""}">${state}</span></div>
+<ol>${STEPS.map((s,k)=>`<li class="${k<cur?"d":k===cur?"c":""}">${s}</li>`).join("")}</ol>
+<div class="small">${joeLog.map(esc).join("<br>")}</div>`}
+function drawDesk(){
+ const items=cases.filter(c=>c.ph==="wait"||c.ph==="blk").sort((a,b)=>(b===joe)-(a===joe)||b.t-a.t).slice(0,4);
+ const sig=items.map(c=>c.id+c.ph+c.st).join("|");if(sig===deskSig)return;deskSig=sig;
+ $("desk").innerHTML=items.length?items.map(c=>`<li><div class="h"><b>${esc(c.name)} · ${esc(ST[c.st].task)}</b><span class="${c.ph==="blk"?"red":"small"}">${c.ph==="blk"?"Stopped by the agent":"Sign-off"}</span></div>
+<div>${esc(ST[c.st].emp)} recommends: ${esc(c.rec)}</div><div class="small">Evidence: ${esc(c.ev)}</div><div class="small"><span class="kind p">Person</span> ${esc(approver(c))} on shift takes it if you leave it.${c.neg?" Approve agrees with the recommendation.":""}</div>
+<div class="acts"><button type="button" data-c="${c.id}" data-a="approve">Approve</button><button type="button" data-c="${c.id}" data-a="reject">Reject</button><button type="button" data-c="${c.id}" data-a="back">Send back</button></div></li>`).join(""):`<li class="small">Nothing needs a person right now.</li>`}
+$("desk").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;const c=cases.find(x=>x.id===+b.dataset.c&&(x.ph==="wait"||x.ph==="blk"));if(!c)return;decide(c,{a:b.dataset.a,by:"You"});deskSig="";render()});
 function render(){
- const counts=ST.map(()=>0),slot=ST.map(()=>0);
+ const slot=ST.map(()=>0);
  for(const c of cases){if(c.ph==="gone")continue;let x,y;
   if(c.ph==="move"){const u=c.t<.5?2*c.t*c.t:1-(-2*c.t+2)**2/2;x=cx(c.from)+(cx(c.to)-cx(c.from))*u;y=26}
-  else{counts[c.st]++;const k=slot[c.st]++;x=cx(c.st)+((k%4)-1.5)*26;y=26+Math.floor(k/4)*30;if(c.ph==="blk")y=70}
+  else{const k=c===joe?0:1+slot[c.st]++;x=cx(c.st)+((k%4)-1.5)*26;y=26+Math.floor(k/4)*30;if(c.ph==="blk")y=70}
   c.el.style.transform=`translate(${x}px,${y}px)`;c.el.style.visibility=y>80?"hidden":"visible";
-  c.el.className="tk"+(c.ph==="wait"?" wait":"")+(c.ph==="blk"?" blk":"")}
- counts.forEach((n,i)=>{$("q"+i).textContent=n;$("st"+i).classList.toggle("paused",killed&&agentAt(i))});
- $("k-flight").textContent=cases.filter(c=>c.ph!=="blk").length;$("k-done").textContent=done;
+  c.el.className="tk"+(c===joe?" joe":"")+(c.ph==="wait"?" wait":"")+(c.ph==="blk"?" blk":"")+(c.rw&&c.ph==="work"?" rw":"")}
+ ST.forEach((s,i)=>{const n=cases.filter(c=>c.st===i&&c.ph!=="move"&&c.ph!=="gone").length;$("q"+i).textContent=n;const [k,t]=stationText(i);$("a"+i).innerHTML=`<span class="dot ${k==="work"?"":k}"></span>${esc(t)}`;$("st"+i).classList.toggle("paused",killed&&agentAt(i))});
+ const open=cases.filter(c=>c.ph!=="gone");
+ $("k-flight").textContent=open.length;$("k-done").textContent=done;
+ const sc=[...cycles].sort((a,b)=>a-b);$("k-cycle").textContent=sc.length?sc[sc.length>>1].toFixed(1):"–";
  $("k-share").textContent=(allSteps?Math.round(agentSteps/allSteps*100):0)+"%";
- $("k-wait").textContent=cases.filter(c=>c.ph==="wait"||c.ph==="blk"||(c.ph==="work"&&!agentAt(c.st))).length;
- $("k-guard").textContent=guards;
- drawTrain();
+ $("k-wait").textContent=open.filter(c=>c.ph==="wait"||c.ph==="blk").length;
+ $("k-rw").textContent=rw;$("qc-n").textContent=qcN;$("qc-d").textContent=qcD;
+ drawTrain();drawJoe();drawDesk();
 }
-let last=0,acc=0;
-function frame(ts){if(!playing){last=0;return}const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;step(dt);acc+=dt;render();requestAnimationFrame(frame)}
-function warm(){for(let i=0;i<260;i++)step(0.1);render()}
-log("Exception Resolver demoted from L3 to L2 on resolve exceptions: production sample 88.9% against a floor of 92%. New actions wait for approval.",true);
-warm();
+let last=0;
+function frame(ts){if(!playing){last=0;return}const dt=last?Math.min(0.1,(ts-last)/1000):0;last=ts;step(dt);render();requestAnimationFrame(frame)}
+log("Fraud Checker moved back from L3 to L2: its live score fell to 84.2%, under the 86% floor. Every result now waits for sign-off.",true);
+for(let i=0;i<120;i++)step(0.1);render();
 $("pause").onclick=()=>{playing=!playing;$("pause").textContent=playing?"Pause simulation":"Resume simulation";if(playing)requestAnimationFrame(frame)};
-$("kill").onclick=()=>{killed=!killed;$("kill").setAttribute("aria-pressed",killed);$("kill").textContent=killed?"Resume agent actions":"Stop all agent actions";$("banner").classList.toggle("on",killed);log(killed?"Manager stopped all agent actions. Agent stations hold; human stations continue.":"Manager resumed agent actions at their current levels.",killed);render()};
+$("kill").onclick=()=>{killed=!killed;$("kill").setAttribute("aria-pressed",killed);$("kill").textContent=killed?"Restart the line":"Stop the whole line";$("banner").classList.toggle("on",killed);log(killed?"Manager stopped the whole line. Digital employees hold their claims; people keep working.":"Manager restarted the line at each employee's current level.",killed);render()};
 if(!playing)$("pause").textContent="Resume simulation";
 addEventListener("resize",render);
 if(playing)requestAnimationFrame(frame);
