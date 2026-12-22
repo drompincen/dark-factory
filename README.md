@@ -64,3 +64,7 @@ Start with the anchor concepts: [`architecture/CONCEPTS.md`](architecture/CONCEP
 ## Deployment
 
 The presentation is deployed automatically to GitHub Pages on every push to `main` via GitHub Actions (`.github/workflows/pages.yml`).
+
+## License
+
+Released under the [MIT License](LICENSE). The typefaces embedded in some pages (Barlow, IBM Plex Sans, EMS Tech) remain under the SIL Open Font License 1.1.
