@@ -543,6 +543,10 @@ addEventListener("resize",()=>place(cur.st));
 setInterval(()=>{if(!paused&&!away)ambient()},6000);
 
 // ---- guided levels ----
+// some previews show the page inside a frame that has no address of its own; links then open the live site
+const FR=location.protocol==="about:";
+if(FR)document.addEventListener("click",e=>{const a=e.target.closest('a[href$=".html"]');if(a){a.target="_blank";a.rel="noopener";a.href="https://drompincen.github.io/dark-factory/"+a.getAttribute("href").split("/").pop()}},true);
+
 const I={
  chat:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
  mag:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',wrench:'<path d="M14.5 5.5a4 4 0 0 0 4.9 4.9L10 19.8a2 2 0 0 1-2.8-2.8l9.4-9.4"/>',
@@ -617,14 +621,18 @@ function drawFile(){const w=W[fsel],ai=w.k==="ai";
 <h4>Digital workers they check or teach</h4><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${w.over.map(o=>`<button type="button" class="btn" data-p="${o}" style="display:flex;align-items:center;gap:8px">${av(o,1)}${esc(W[o].name)}</button>`).join("")}</div></section>
 <section class="panel"><h3>People stay in charge</h3><p class="hint">Only people may decline a claim, release money, call a car a write-off, decide fraud, promote a digital worker or change what it is taught.</p></section>`}
 }
-$("lvl4").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;fsel=b.dataset.p;drawLand();history.replaceState(null,"","#workforce/"+fsel);$("file").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("lvl4").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;fsel=b.dataset.p;drawLand();addr("workforce/"+fsel);$("file").scrollIntoView({behavior:"smooth",block:"nearest"})});
 // router
 let started=false;
-function route(){const h=location.hash.slice(1),[a,b]=h.split("/");const n={journeys:1,journey:2,work:3,workforce:4,monitor:5,loop:6}[a]||1;
+let at=location.hash.slice(1);
+const addr=h=>{at=h;if(!FR)try{history.replaceState(null,"","#"+h)}catch(e){/* the address is a convenience only */}};
+// inside such a frame a "#" link would leave the page, so move between the steps here
+if(FR)document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a&&!e.defaultPrevented){e.preventDefault();at=a.getAttribute("href").slice(1);route()}});
+function route(){const h=FR?at:location.hash.slice(1),[a,b]=h.split("/");const n={journeys:1,journey:2,work:3,workforce:4,monitor:5,loop:6}[a]||1;
  for(let k=1;k<=6;k++)$("lvl"+k).classList.toggle("on",k===n);
  document.querySelectorAll(".steps a").forEach(x=>{if(+x.dataset.l===n)x.setAttribute("aria-current","step");else x.removeAttribute("aria-current")});
  away=n!==3;
- if(n===3){if(!started){started=true;pick(SC[b]?b:"joe")}else{place(cur.st);run()}}
+ if(n===3){if(!started){started=true;pick(SC[b]?b:"joe")}else if(SC[b]&&b!==curKey)pick(b);else{place(cur.st);run()}}
  if(n===4){if(b&&W[b])fsel=b;drawLand()}
  if(!b||n!==4)scrollTo(0,0)}
 // ---- level 5: monitoring ----

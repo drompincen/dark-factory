@@ -245,6 +245,9 @@ const DK=[
  {id:"k4",c:"Omar Said",sub:"Front end, $6,100",kind:"rule",age:"12 min",say:"The bonnet, lamp and radiator are damaged. It is over my $3,000 limit.",fix:[["Bonnet and lamp",3400],["Radiator",1500],["Labour",1200]],hint:"The car is worth about $14,000, so it is not a write-off.",blur:0,ev:["8 photos","Garage inspection booked","Cover confirmed, $500 deductible"]}
 ];
 const TS={da:[250,60,24,16,71,2],ct:[420,61,24,15,38,0],cc:[300,66,22,12,55,0],fc:[380,56,24,20,12,1],cd:[310,70,18,12,64,0],rb:[200,72,18,10,44,0],pc:[500,80,10,10,29,0]};
+// some previews show the page inside a frame that has no address of its own; links then open the live site
+const FR=location.protocol==="about:";
+if(FR)document.addEventListener("click",e=>{const a=e.target.closest('a[href$=".html"]');if(a){a.target="_blank";a.rel="noopener";a.href="https://drompincen.github.io/dark-factory/"+a.getAttribute("href").split("/").pop()}},true);
 const $=s=>document.querySelector(s);
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const usd=n=>"$"+Number(n).toLocaleString("en-US");
@@ -383,7 +386,7 @@ const bar=me&&S.ws!=="people"&&j?`<div class="jbar"><b class="s">${E(j.t)}</b><o
 $("#main").innerHTML=bar+V[S.ws]()+`<footer class="foot">Proposed design, not adopted. All people, claims and figures are invented, and nothing here is connected to a real system. Changes you make last until you reload.</footer>`;
 if(keep)scrollTo(0,y);else scrollTo(0,0);
 document.title=(S.ws==="people"?"Control room":WS[S.ws][0]+" · Control room")}
-function hash(){const h=(S.me||"none")+"/"+S.ws;if(location.hash.slice(1)!==h)history.pushState(null,"","#"+h)}
+function hash(){const h=(S.me||"none")+"/"+S.ws;if(!FR&&location.hash.slice(1)!==h)try{history.pushState(null,"","#"+h)}catch(e){/* the address is a convenience only */}}
 let tt;function toast(m,p){const t=$("#toast");t.innerHTML=`<span>${E(m)}</span>${p&&p!==S.me?`<button data-as="${p}" data-next="1">Open as ${E(first(p))}</button>`:""}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,9000)}
 const ready=p=>{const k=WK.find(x=>holder(x)===p);if(!k)return;if(p==="owen"){const r=RU.find(r=>r.w===k&&r.s==="draft");if(r)S.tr=r.id}if(p==="nadia")S.ps=k;if(p==="elena")S.ts=k;if(p==="kenji")S.rel=k};
 const setv=str=>str&&str.split(",").forEach(x=>{const i=x.indexOf(":"),v=x.slice(i+1);S[x.slice(0,i)]=x.slice(0,i)==="qr"?+v:v});
