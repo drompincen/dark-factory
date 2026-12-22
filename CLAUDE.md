@@ -24,6 +24,7 @@ Read [`architecture/CONCEPTS.md`](architecture/CONCEPTS.md) first. It defines th
 | `command-center-explainer.html` | Animated explainer of the whole system | Current |
 | `data-model.html` | Entity-relationship view of concepts, stores, tabs and dialogs | Current, in review |
 | `architecture/SCHEMA.md` | Sample schema contracts (DuckDB DDL, JSON Schema, Java shape) and open questions | Sample, in review |
+| `agent-factory/STANDARD.md` | Agent factory standard: journey taxonomy, ontology, controlled lists and the evaluation envelope | Proposed, in review |
 | `INDEX.md` | Index for expert review, simulation results and known failures | Reference |
 | `index.html`, `executive-animation.html`, `autonomous-delivery.html` | Concept pages for the site | Published |
 | `agent-factory.html`, `agent-factory-explainer.html`, `agent-factory-control-room.html`, `agent-factory/DESIGN.md` | Agent factory mockups, animated explainer, control room and design note: persona, journeys and tasks, policy, proficiency, leash | Proposed |

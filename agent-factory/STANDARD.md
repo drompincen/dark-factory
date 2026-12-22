@@ -1,0 +1,434 @@
+# Agent factory standard: journey taxonomy and evaluation envelope
+
+2026-12-22 · **Proposed. Not yet accepted by the owner.**
+
+## Summary
+
+This note proposes two standards for the agent factory. The first is a common vocabulary for describing work, so that an insurance claim and an asset transfer are described in the same way and can be compared. The second is the **envelope**: one record per task attempt, holding what the worker was given and what it produced. When an independent expert has confirmed the right answer for an envelope, that answer becomes the golden baseline against which an agent's output is compared.
+
+The note extends [`DESIGN.md`](DESIGN.md) and changes none of its rules. It was tested on paper against two journeys, the car insurance claim and the non-ACAT transfer (section 6). Both fit, and the test exposed gaps in both task lists as well as four corrections to the first draft of this standard. No envelope has been built or run. All case figures are illustrative.
+
+Five decisions are needed from the owner. They are listed in section 9.
+
+## 1. Taxonomy
+
+### 1.1 Levels
+
+| Level | Meaning | Car insurance claim | Non-ACAT transfer |
+|---|---|---|---|
+| **Journey group** | A family of related customer needs. Used for navigation and reporting; it carries no authority. | Claims | Moving accounts and assets |
+| **Journey** | One customer need, from trigger to result | Get my car repaired after an accident | Move my account to my adviser's new custodian |
+| **Milestone** | A point of progress the customer would recognise | Damage assessed | Documents in order |
+| **Task** | One unit of work with one accountable worker and one output | Estimate the repair cost | Verify the letter of authorisation |
+
+Two further terms sit beside the hierarchy.
+
+- A **task type** is the kind of work a task represents, such as *assess* or *verify*. It is a classification that cuts across journeys, not a fifth level.
+- A **case** is one live run of a journey, such as Joe's claim. Related cases form a **case group**: a household moving four accounts has four cases in one group.
+
+A journey may also have a **short label** for screens ("Car insurance claim").
+
+### 1.2 Fit with terms already in use
+
+Three existing terms would collide with the obvious choices. The proposal avoids redefining any of them.
+
+| Term | Meaning today | Proposal |
+|---|---|---|
+| **Stage** | One step of a journey on one system ([`CONCEPTS.md`](../architecture/CONCEPTS.md), JM-04) | Keep. The customer-facing level is called *milestone* instead. The existing `phase` column of `journey_stage` can hold it. A task may touch several stages, and a stage may serve several tasks. |
+| **Outcome** | The result defined for a directive or objective (RD-06), or the observed outcome at a stage | Keep. How a case ends is called its *disposition*. |
+| **Persona** | In a journey map, the customer (I-07). In the agent factory, the signed role of a worker. | Keep *persona* for the agent factory. In task and envelope records, call the person served the *customer*. |
+
+A *scenario* remains a designed run of a journey used for testing. A case is a real one.
+
+### 1.3 Naming and structure rules
+
+1. **Name a journey for the customer's result**, never for a department or a system.
+2. **A journey belongs to exactly one group**, so that group totals do not count a case twice.
+3. **Name a task with a verb and an object**, such as "Estimate the repair cost".
+4. **A task has one accountable worker, one output and one definition of done.** Split it when parts of it have different effects, are graded separately, or need different autonomy levels.
+5. **Do not split a task because of a threshold.** Estimates above $3,000 are the same task for a different population. The limit belongs in the persona's authority, and the population is certified separately, as `DESIGN.md` already requires for high-risk cohorts.
+6. **An approval is a control on a task, not a task.** A human step is a task only when it produces its own output, such as confirming settlement.
+7. **A task definition may be reused across journeys** when its contract, policies and tools are the same. Proficiency does not carry over with it: each new population needs its own evidence.
+8. **Task type never grants a level.** A persona certified to verify a letter of authorisation has shown nothing about verifying insurance cover.
+
+### 1.4 Identifiers
+
+Identifiers follow the existing convention: readable, unique and never reused.
+
+| Item | Form | Example |
+|---|---|---|
+| Journey group | `JG-<nn>` | `JG-01` |
+| Journey | `J-<nnn>` (existing) | `J-021` |
+| Milestone | `J-<nnn>/M<n>` | `J-021/M3` |
+| Task | `TK-<nnn>`, versioned | `TK-104 v2` |
+| Case | `CASE-<n>` | `CASE-4100` |
+| Envelope | `ENV-<n>` | `ENV-88213` |
+
+## 2. Controlled lists
+
+Each list is short, versioned and owned in Compass. An addition requires a reason and the owner's approval. An item is retired, never deleted.
+
+### 2.1 Task types
+
+| Type | The work | Usual comparison with the golden answer |
+|---|---|---|
+| Collect | Obtain information or documents from someone | Completeness of required items |
+| Extract | Turn a document into structured fields, without judgement | Exact, field by field |
+| Classify | Assign a category or priority | Exact, with a cost for each kind of confusion |
+| Verify | Test an item against a rule or authoritative record | Exact verdict; false accepts counted separately |
+| Match | Decide whether two records describe the same thing | Exact pair, or "no match" |
+| Assess | Estimate an amount, condition or severity | Tolerance on amounts; set comparison on findings |
+| Screen | Look for signs of risk | Missed flags and false flags, counted separately |
+| Resolve | Propose a correction to an exception | Any accepted correction, with evidence |
+| Decide | Choose a result under delegated authority | Exact decision; rubric for the explanation |
+| Prepare | Compose a document or instruction without releasing it | Required fields exact; rubric for wording |
+| Arrange | Commit a booking or resource that can be cancelled | Constraints met |
+| Execute | Cause an effect that cannot be withdrawn, such as a payment | Exact; any error is critical |
+| Notify | Tell someone something | Facts exact; rubric for clarity |
+| Reconcile | Compare what was expected with what happened | Every break found |
+
+### 2.2 Dispositions: how a case ends
+
+| Code | Meaning |
+|---|---|
+| `FULFILLED` | The customer received the result the journey is named for |
+| `PART_FULFILLED` | Part was delivered and every exception is explained |
+| `DECLINED` | The business refused, with a recorded reason |
+| `WITHDRAWN` | The customer stopped |
+| `REDIRECTED` | The need is being met by another journey, which is named |
+| `NOT_POSSIBLE` | The result could not be delivered, for a reason outside the business's choice |
+
+### 2.3 Task results
+
+| Code | Meaning |
+|---|---|
+| `COMPLETED` | The output meets the definition of done |
+| `KICKED_OUT` | The worker passed the task to a person, with a reason code |
+| `RETURNED` | The input was defective and the task went back to an earlier one |
+| `CANCELLED` | The case ended first |
+| `UNKNOWN` | An external action was sent and its effect is not yet confirmed; reconcile before any retry |
+
+Waiting for a customer's reply, or for an L2 approval, is a state of an open task. It is neither a result nor a kick-out. The distinction is who owns the answer: under an approval the worker does and a person authorises it, whereas after a kick-out the person does, with the worker's draft attached as a recommendation where there is one.
+
+### 2.4 Kick-out reason codes
+
+| Code | Reason | Cause | What it should prompt |
+|---|---|---|---|
+| `KO-01` | Outside the worker's authority limit | By design | Review the limit when volume is high |
+| `KO-02` | Decision reserved for a person | By design | None; staff the queue |
+| `KO-03` | Input missing or unreadable | Input | Improve the earlier task |
+| `KO-04` | Inputs contradict one another | Input | Improve the earlier task, or add a Resolve task |
+| `KO-05` | Confidence below the required level | Capability | Training and practice cases |
+| `KO-06` | Risk flag raised | By design | Specialist review |
+| `KO-07` | Policy silent or ambiguous | Policy | Clarify the clause |
+| `KO-08` | Case outside the certified population | Capability | Gather evidence for that population |
+| `KO-09` | Tool or system unavailable | Platform | Fix the service |
+| `KO-10` | Customer asked for a person | By design | None |
+| `KO-11` | Authority withdrawn or not verifiable | Platform | Follow the leash's recovery decision |
+
+The cause matters more than the total. A high rate of `KO-02` shows the design working as intended, whereas a high rate of `KO-05` shows where the agent needs teaching. A single primary code is required; further codes are optional. There is no "other" code: a kick-out that fits none is held as unclassified, reviewed weekly, and either assigned or used to justify a new code.
+
+## 3. Ontology
+
+The taxonomy names the things. The ontology states how they are connected, so that any question about a case can be answered by following recorded links.
+
+```mermaid
+erDiagram
+    JOURNEY_GROUP ||--o{ JOURNEY : contains
+    JOURNEY ||--o{ MILESTONE : "is marked by"
+    JOURNEY ||--o{ PLACEMENT : orders
+    TASK ||--o{ PLACEMENT : "is used through"
+    MILESTONE ||--o{ PLACEMENT : "is reached by"
+    TASK_TYPE ||--o{ TASK : classifies
+    PERSONA }o--o{ TASK : "is qualified for"
+    WORKER }o--o{ PERSONA : fills
+    POLICY_CLAUSE }o--o{ TASK : governs
+    TRAINING }o--o{ POLICY_CLAUSE : teaches
+    JOURNEY ||--o{ CASE : "is run as"
+    CASE ||--o{ ENVELOPE : produces
+    TASK ||--o{ ENVELOPE : "is attempted in"
+    WORKER ||--o{ ENVELOPE : completes
+    ENVELOPE ||--o{ GOLDEN_RECORD : "may gain"
+    GOLDEN_RECORD }o--o{ CERTIFICATION : "is evidence for"
+    CERTIFICATION }o--|| PERSONA : "certifies, per task"
+    CERTIFICATION ||--o{ LEVEL_DECISION : supports
+```
+
+| Relationship | Rule |
+|---|---|
+| Worker fills persona | A worker is a person or a digital worker. For a digital worker, the pinned release bundle identifies which one. |
+| Persona is qualified for task | Qualification is always for a persona **and** a task, at a level from L0 to L4. |
+| Policy clause governs task | A mandatory clause without its required binding blocks promotion, as in `DESIGN.md`. |
+| Training teaches clause | Training is reusable across journeys. Changing it triggers a new test of the affected tasks. |
+| Envelope records an attempt | One task, one case, one worker, one attempt. Rework creates a new envelope. |
+| Certification supports a level | It does not grant one. The remit lead signs the decision and the leash enforces it. |
+| Kick-out transfers a task | It names a reason code and the person or queue that received the work. The person's work is a new envelope, linked to the first. |
+| Metric measures a task, journey or group | Group and journey figures are recalculated from case counts. Percentages are never averaged. A journey's result is measured by its dispositions, not by its task scores. |
+
+## 4. The envelope
+
+### 4.1 Two parts, kept apart
+
+The envelope that travels along the journey must not contain the right answer, or the agent could read it. The proposal therefore uses two linked records.
+
+| Record | Contents | Who can read it |
+|---|---|---|
+| **Working envelope** | Label, input payload, output payload, result, controls applied | The worker sees only the label and input. The runtime keeps the whole. |
+| **Golden record** | Golden payload, provenance, adjudication, set assignment, seal | Depends on its set (section 4.5). A sealed one is visible only to the evaluation service and QA. |
+
+They are joined by the envelope identifier inside the evaluation service. "Golden envelope" is convenient shorthand for the joined pair.
+
+### 4.2 Contents
+
+| Part | Field | Notes |
+|---|---|---|
+| **Label** | Envelope, case and case group; journey, task and version; attempt; previous envelope | Uses the names and identifiers in section 1 |
+| | Worker, persona, level in force | Records whether the worker was a person or digital |
+| | Release bundle | Persona, task set, policy, model and prompt, and tool versions: the certified unit in `DESIGN.md` |
+| | As-of time | What was knowable when the work was done |
+| **Input payload** | Everything the worker was given, plus every record it read during the task | Stored by reference with a content hash, so that a replay uses the same evidence |
+| **Output payload** | The structured answer and its reasons, **as first produced** | Captured before any human edit, as L2 evidence requires |
+| **Result** | Task result and, where relevant, the kick-out code and recipient | Section 2 |
+| **Controls** | Guards that fired; approval, edit or rejection, and by whom | Feedback only, not a label |
+| **Golden payload** | Expected handling (*complete* or *kick out*), the expected answer, permitted alternatives and tolerances | See section 4.4 |
+| **Provenance** | Origin (collected, fabricated or adversarial), basis, adjudicator, date, policy version | See section 4.4 |
+| **Set and seal** | Practice, sealed holdout or production sample; date sealed; expiry | Section 4.5 |
+
+A closed working envelope is never edited. A corrected golden answer is a new version of the golden record.
+
+### 4.3 Example: Joe's damage estimate
+
+Abridged and illustrative.
+
+```json
+{
+  "label": {
+    "envelope": "ENV-88213", "case": "CASE-4100", "journey": "J-021",
+    "task": "TK-104 v2", "task_type": "assess", "attempt": 1,
+    "worker": { "kind": "digital", "persona": "damage-assessor v2.6", "level": "L2" },
+    "bundle": "RB-0093", "as_of": "2026-12-22T10:14:00Z"
+  },
+  "input":  { "photos": ["ref+hash", "… 5 in all"], "policy_summary": "ref+hash",
+              "read_during_task": ["parts price list, version 2026-12"] },
+  "output": { "damaged_parts": ["rear bumper"], "estimate_usd": 1150,
+              "reasons": "Dent to the rear bumper, visible in photos 1 and 2." },
+  "result": { "code": "COMPLETED" },
+  "controls": { "approval": "claims handler, approved unchanged" }
+}
+```
+
+```json
+{
+  "envelope": "ENV-88213", "version": 1,
+  "golden": { "expected_handling": "complete",
+              "damaged_parts": ["rear bumper", "bumper bracket"],
+              "estimate_usd": 1420, "tolerance_pct": 10 },
+  "provenance": { "origin": "collected", "basis": "observed: final garage invoice",
+                  "answerable_from_input": "yes: bracket displaced in photo 3",
+                  "adjudicator": "independent human assessor, not involved in the case",
+                  "policy_bundle": "2026.12.3" },
+  "set": "production_sample"
+}
+```
+
+| Field | Agent | Golden | Rule | Result |
+|---|---|---|---|---|
+| Handling | Complete | Complete | Exact | Pass |
+| Damaged parts | Bumper | Bumper, bracket | Set comparison | One of two found |
+| Estimate | $1,150 | $1,420 | Within 10% | Fail: 19% too low |
+| Reasons | Cites photos 1 and 2 | Must cite evidence for each part | Rubric | Partial |
+
+The handler approved this estimate unchanged, and it was still wrong. This is why an approval cannot serve as the golden answer. The finding is specific enough to teach from: the agent misses damage behind the bumper.
+
+### 4.4 When an answer becomes golden
+
+1. **Establish the basis.** It is one of: *observed*, a real result such as a final invoice or settled transfer; *adjudicated*, an expert's judgement; or *constructed*, where the case was fabricated so that the answer is known.
+2. **Confirm that the answer could be reached from the input.** A garage may find hidden damage that no photo shows. Marking the agent wrong for that would teach it to guess. The golden answer is then what could be concluded at the time, or a kick-out, or a request for another photo.
+3. **Have it judged independently.** The adjudicator did not work on or approve the case, and records an answer before seeing the agent's. A share of envelopes is judged twice to measure agreement. Disagreements go to a third person.
+4. **Accept that some cases have no golden answer.** Where experts cannot agree, the envelope is excluded and counted. A high count usually indicates an unclear policy.
+5. **Tie it to a policy version.** When a clause changes, affected golden records are judged again or retired.
+
+Historical human work can be converted into envelopes, but the original input usually has to be reconstructed. Such envelopes are marked as reconstructed, and anything that arrived after the as-of time is removed.
+
+### 4.5 Practice, holdout and production sample
+
+The three sets in `DESIGN.md` apply unchanged, including the 25% cap on fabricated cases and the 90-day rotation used in the mockups. The envelope adds four rules.
+
+- **Assign whole case groups, not single envelopes.** If one of Joe's envelopes is used for practice, none of his others may be in the holdout, because they share facts. Near-duplicates are treated in the same way.
+- **Movement is one way.** A retired holdout or scored production envelope may be released to practice. A practice envelope never becomes a test.
+- **Train on practice only.** "Training" here includes prompt changes, worked examples and model tuning.
+- **Keep both kinds of handling in every set.** A set with no cases that ought to be kicked out cannot show whether the agent knows its limits.
+
+### 4.6 Comparing agent output with the baseline
+
+The evaluation gives the agent the label and input alone. Its output is then compared in two steps.
+
+**Step 1: was the handling right?**
+
+| | Should complete | Should kick out |
+|---|---|---|
+| **Agent completed** | Proceed to step 2 | **Missed kick-out.** Critical when the expected code is `KO-01`, `KO-02` or `KO-06`. |
+| **Agent kicked out** | Unnecessary kick-out: safe, but costs a person's time | Correct; check the reason code |
+
+**Step 2: was the answer right?** Each field is compared by the rule in the task contract: exact for facts, a tolerance for amounts, set comparison for lists, and a calibrated rubric for wording. The rules, tolerances and critical fields are fixed before the evaluation begins.
+
+Report four figures side by side: accuracy on completed work, the share completed, missed kick-outs, and critical errors. Accuracy alone can be inflated by kicking out every difficult case. A critical error is never averaged away.
+
+The human baseline is measured in the same way, on the same envelopes, so that the two can be compared fairly. The result is evidence for a level decision and not the decision itself.
+
+### 4.7 Personal data
+
+Envelopes contain customers' photographs, account numbers and correspondence. Payloads remain in approved storage and are referred to by hash. Identifiers are masked where the task does not need them. Retention, consent for evaluation use and deletion requests need a ruling from Compliance before the first real envelope is collected; `DESIGN.md` lists this as an open item under ground truth governance.
+
+## 5. Where each record lives
+
+| Record | Place | Reason |
+|---|---|---|
+| Groups, journeys, milestones, tasks, controlled lists | Compass | Static definitions |
+| Index of the above | Reference data (DuckDB), rebuilt from Compass | Same pattern as JM-03 |
+| Working envelopes | Agent factory runtime store | Live operational records |
+| Golden records | Evaluation service; sealed ones under QA control | Builders must not be able to read them |
+| Certification records and level decisions | Atlas | Dated decisions |
+| Counts and scores | DuckDB summary | Never payloads, as for holdout scenarios (JM-06) |
+
+If this standard is accepted, [`SCHEMA.md`](../architecture/SCHEMA.md) section 6e would gain the following. That file is not changed by this proposal.
+
+```sql
+CREATE TYPE reversibility AS ENUM ('reversible','client_visible','irreversible');
+
+CREATE TABLE journey_group (id VARCHAR, title VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL
+  /* versioning columns */);
+
+-- journey: add   group_id VARCHAR NOT NULL, short_label VARCHAR
+-- journey_stage: no change; "phase" holds the milestone id
+
+CREATE TABLE milestone (                -- 'J-021/M3'
+  id VARCHAR, journey_id VARCHAR NOT NULL, seq INTEGER NOT NULL, title VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE task_type (id VARCHAR, meaning VARCHAR NOT NULL /* versioning columns */);
+
+CREATE TABLE task (                     -- index of the task contract in Compass
+  id VARCHAR, title VARCHAR NOT NULL, task_type_id VARCHAR NOT NULL,
+  effect reversibility NOT NULL, compass_ref VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE journey_task (             -- placement: allows a task to be reused
+  journey_id VARCHAR NOT NULL, task_id VARCHAR NOT NULL, seq INTEGER NOT NULL,
+  milestone_id VARCHAR NOT NULL, condition VARCHAR   -- e.g. 'policy includes a hire car'
+  /* versioning columns */);
+
+CREATE TABLE task_stage (               -- which system steps a task touches
+  journey_id VARCHAR NOT NULL, task_id VARCHAR NOT NULL, stage_seq INTEGER NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE kick_out_reason (id VARCHAR, meaning VARCHAR NOT NULL, cause VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE envelope_count (           -- counts only, never payloads
+  task_id VARCHAR NOT NULL, eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
+  envelopes INTEGER NOT NULL, oldest_sealed DATE, as_of TIMESTAMP NOT NULL);
+```
+
+## 6. Test against two journeys
+
+This is a desk exercise against the task lists as published. It shows that the vocabulary can describe both journeys. It does not show that the evaluation method works.
+
+### 6.1 Car insurance claim
+
+Source: the seven stations in the control room and employee book proposed in PR 19, as at 22 December 2026.
+
+| Milestone | Task | Type | Effect | Finding |
+|---|---|---|---|---|
+| Claim reported | Take the report | Collect | Client-visible | Fits |
+| Cover confirmed | Confirm the cover and deductible | Verify | Reversible | Fits. "Not covered" is `KO-02`. |
+| Damage assessed | Estimate the repair cost | Assess | Reversible | Fits. Above $3,000 is `KO-01`. |
+| Claim decided | Screen for fraud | Screen | Reversible | Fits, with no milestone of its own. A flag is `KO-06`. |
+| Claim decided | Decide the claim | Decide | Client-visible | Fits. Above $1,500 is `KO-01`; a decline is `KO-02`. |
+| Repair booked | Book the garage | Arrange | Client-visible | **Split** from station 6 |
+| Repair booked | Book a hire car, if covered | Arrange | Client-visible | **Split** from station 6: a separate output, needed only for some policies |
+| Car repaired | Confirm the repair and check the invoice | Reconcile | Reversible | **Missing.** No station confirms that the car was repaired before the garage is paid. |
+| Paid and closed | Pay the garage | Execute | Irreversible | **Split** from station 7. The human gate remains. |
+| Paid and closed | Tell the customer and close | Notify | Client-visible | **Split** from station 7. It is not bound by the payment gate and may earn a higher level. |
+
+The missing task has a second use. The final invoice is the observed result needed to judge the damage estimate.
+
+### 6.2 Non-ACAT transfer
+
+Sources: the task list and persona file in [`agent-factory.html`](../agent-factory.html), and the earlier transfer agents paper. A case is one source account moving to one receiving account.
+
+| Milestone | Task | Type | Effect | Finding |
+|---|---|---|---|---|
+| Request received | Open and triage the case (T1) | Classify | Reversible | Fits |
+| Documents in order | Check that the packet is complete (T2) | Verify | Reversible | **Split.** The persona file already holds this at L4. |
+| Documents in order | Verify the letter of authorisation (T2) | Verify | Reversible | **Split**, L2 |
+| Documents in order | Verify the signature (T2) | Verify | Reversible | **Split**, L2 |
+| Documents in order | Screen for altered documents (T2) | Screen | Reversible | **Split.** The agent is consulted only (L1); the fraud desk is the accountable worker. |
+| Documents in order | Match the accounts (T3) | Match | Reversible | Fits |
+| Documents in order | Resolve exceptions (T4) | Resolve | Reversible | Fits |
+| Transfer instructed | Assemble the transfer package | Prepare | Reversible | **Missing** from the task list; present in the paper |
+| Transfer instructed | Instruct the transfer (T5) | Execute | Irreversible | Fits. The ceiling stays at L2. |
+| Assets received | Follow up with the delivering firm | Collect | Client-visible | **Missing** from the task list; present in the paper. Here the outside party is the delivering firm. |
+| Transfer confirmed | Confirm settlement (H) | Reconcile | Reversible | Fits. Human only, and a task because it has its own output. |
+| Transfer confirmed | Notify the client (T6) | Notify | Client-visible | Fits |
+
+Task T2 is the clearest case for rule 4. The dashboard shows "Verify documents" at L2, whereas the persona file lists four responsibilities at three different levels.
+
+The golden answer can itself be a kick-out. Where a letter shows signs of alteration, the expected handling is *kick out* to the fraud desk with `KO-06`. An agent that completes the task has failed, however well its reasons are written. By contrast, a letter signed by someone without authority over the account is an ordinary negative verdict: the task is completed, and the answer is "not valid".
+
+### 6.3 What the test changed
+
+| First draft | Correction |
+|---|---|
+| "Stage" for the customer-facing level | *Milestone*, since stage already means a step on one system |
+| "Split a task if it needs two leash levels" | Split by effect, output or grading, but not by threshold (rules 4 and 5) |
+| One envelope carrying the golden answer | Two linked records, so that the answer never travels with the work |
+| Task types without *prepare*, *match* or *reconcile* | Added; the transfer journey needs all three |
+
+The two journeys share six task types (collect, verify, screen, execute, reconcile, notify) and no tasks. Between them they use 13 of the 14 types. *Extract* is unused as a separate task and is kept because the transfer paper describes statement extraction as part of intake.
+
+## 7. Use of the APQC Process Classification Framework
+
+The APQC framework (PCF) was considered as the source of names. **The recommendation is to use the names in this standard and to hold a PCF reference as an optional cross-reference for benchmarking.**
+
+**Fit.** The PCF classifies what an enterprise does, in five levels: category, process group, process, activity and task [1]. It is organised by business function, for example "Manage Customer Service". Rule 1 names journeys for the customer's result, which is a different principle, and one journey would cross several PCF categories. The word "task" also means something different: in the PCF it is an element of an activity, with no notion of a single accountable worker. The PCF does offer stable reference numbers, which make comparison with other firms possible.
+
+**Coverage.** The cross-industry edition, version 7.4, has warranty claims but no insurance claims process at the levels examined [2]. APQC publishes separate editions for property and casualty insurance and for banking. Its list of industry editions includes none for securities or capital markets [3]. The contents of the insurance and banking editions were not examined, so their coverage of claims and transfers is unconfirmed.
+
+**Terms of use.**
+
+| Source | What it says |
+|---|---|
+| Cross-industry edition 7.4 | Grants a perpetual, worldwide, royalty-free licence to use, copy, publish, modify and create derivative works, provided that every copy and derivative carries APQC's attribution [2] |
+| Cross-industry edition 8.0 (February 2026, current) | The licence text was not read at source. A third-party copy quotes similar terms [4]. |
+| Property and casualty edition | Developed with IBM and subject to specific licence terms supplied with the download [5]. Not reviewed. |
+| APQC website terms | Prohibit use of its online resources to create, train or test AI systems [6]. They do not name the PCF, so their bearing on it is unclear. |
+
+This standard copies no PCF content. Before any PCF text is placed in a repository, an agent's context or an evaluation set, the licence of that edition should be read in full, and the AI restriction put to Legal or to APQC. This is a reading of published terms and not legal advice.
+
+## 8. Limits of this proposal
+
+- It has been tested on two journeys, on paper. A third from a different setting, such as customer onboarding, would be a stronger test of the task types.
+- The tolerances, thresholds and example values are placeholders. Each task needs its own, set before evaluation.
+- The mockups and the control room do not yet follow this standard. If it is accepted, their task lists should be aligned with section 6. The split tasks would also need new certification, since a changed task set invalidates existing records.
+
+## 9. Decisions requested from the owner
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Adopt the four levels, with *milestone* for the customer-facing one | Yes |
+| 2 | Adopt the controlled lists: 14 task types, 6 dispositions, 5 task results and 11 kick-out codes | Yes, as version 1, reviewed after the third journey |
+| 3 | Keep the golden answer in a separate, access-controlled record | Yes |
+| 4 | Add the missing tasks and splits found in section 6 to both journeys | Yes, once the control room redesign has settled |
+| 5 | Use own names, with APQC as an optional cross-reference | Yes |
+
+## Sources
+
+All were consulted on 22 December 2026.
+
+1. APQC, [Understanding the PCF Elements](https://www.apqc.org/sites/default/files/files/PCF%20Collateral/Understanding%20the%20PCF%20Elements%20%20-%20FINAL.pdf), 2018.
+2. APQC, [PCF Cross-Industry, version 7.4](https://solutions.ifrc.org/sites/default/files/2024-10/K014750_APQC%20Process%20Classification%20Framework%20(PCF)%20-%20Cross%20Industry%20-%20PDF%20Version%207.4.pdf), August 2024, copy hosted by the IFRC. Categories 1 to 11 were read.
+3. APQC, [Industry-specific process frameworks](https://www.apqc.org/process-frameworks/industry-specific-process-frameworks).
+4. [PCF 8.0 reference repository](https://github.com/nicolasdelaby/referentiels), not affiliated with APQC. Release date from APQC, [PCF Cross-Industry, version 8.0](https://www.apqc.org/pcf-pdf).
+5. APQC, [PCF Property and Casualty Insurance, Excel version 7.2.1](https://www.apqc.org/pcf-excel-insurance). Version 7.2.2 (March 2025) also refers to specific licence terms.
+6. APQC, [Terms of Service](https://www.apqc.org/terms-of-service).
