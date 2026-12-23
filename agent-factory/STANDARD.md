@@ -1,14 +1,16 @@
-# Agent factory standard: journey taxonomy and evaluation envelope
+# Agent factory standard: journeys, envelopes, procedures and handover
 
-2026-12-22 · **Proposed. Not yet accepted by the owner.**
+2026-12-22, extended 2026-12-23 · **Proposed. Not yet accepted by the owner.**
 
 ## Summary
 
-This note proposes two standards for the agent factory. The first is a common vocabulary for describing work, so that an insurance claim and an asset transfer are described in the same way and can be compared. The second is the **envelope**: one record per task attempt, holding what the worker was given and what it produced. When an independent expert has confirmed the right answer for an envelope, that answer becomes the golden baseline against which an agent's output is compared.
+This note proposes four standards for the agent factory. The first is a common vocabulary for describing work, so that an insurance claim and an asset transfer are described in the same way and can be compared. The second is the **envelope**: one record per task attempt, holding what the worker was given and what it produced. When an independent expert has confirmed the right answer for an envelope, that answer becomes the golden baseline against which an agent's output is compared.
 
-The note extends [`DESIGN.md`](DESIGN.md) and changes none of its rules. It was tested on paper against two journeys, the car insurance claim and the non-ACAT transfer (section 6). Both fit, and the test exposed gaps in both task lists as well as four corrections to the first draft of this standard. No envelope has been built or run. All case figures are illustrative.
+The third is the **procedure**: how one digital employee divides a task among sub-agents, written so that it can run on either approved platform. The fourth is the **handover**: how a case passes from one worker to the next without being lost.
 
-Five decisions are needed from the owner. They are listed in section 9.
+The note extends [`DESIGN.md`](DESIGN.md) and changes none of its rules. It proposes one addition to them: the certified unit should also name the platform an agent runs on (section 5.5). The taxonomy was tested on paper against two journeys, the car insurance claim and the non-ACAT transfer (section 8). Both fit, and the test exposed gaps in both task lists as well as four corrections to the first draft of this standard. The procedure and handover sections were checked against published platform documentation but not tested. Nothing described here has been built or run, and all case figures are illustrative.
+
+Eight decisions are needed from the owner. They are listed in section 11.
 
 ## 1. Taxonomy
 
@@ -30,13 +32,15 @@ A journey may also have a **short label** for screens ("Car insurance claim").
 
 ### 1.2 Fit with terms already in use
 
-Three existing terms would collide with the obvious choices. The proposal avoids redefining any of them.
+Several terms already carry a meaning, or could be confused with one another. The proposal avoids redefining any of them.
 
 | Term | Meaning today | Proposal |
 |---|---|---|
 | **Stage** | One step of a journey on one system ([`CONCEPTS.md`](../architecture/CONCEPTS.md), JM-04) | Keep. The customer-facing level is called *milestone* instead. The existing `phase` column of `journey_stage` can hold it. A task may touch several stages, and a stage may serve several tasks. |
 | **Outcome** | The result defined for a directive or objective (RD-06), or the observed outcome at a stage | Keep. How a case ends is called its *disposition*. |
 | **Persona** | In a journey map, the customer (I-07). In the agent factory, the signed role of a worker. | Keep *persona* for the agent factory. In task and envelope records, call the person served the *customer*. |
+| **Golden path** | The approved platform on which an agent is built: Claude Agent SDK or Strands (David, 2026-12-23) | Keep. It is unrelated to the *golden record*, which holds a right answer. |
+| **Step** | In the control room, a point in a journey | Within a procedure, always write *procedure step*. It is part of one task and is never a task itself. |
 
 A *scenario* remains a designed run of a journey used for testing. A case is a real one.
 
@@ -78,6 +82,8 @@ Identifiers follow the existing convention: readable, unique and never reused.
 | Task | `TK-<nnn>`, versioned | `TK-104 v2` |
 | Case | `CASE-<n>` | `CASE-4100` |
 | Envelope | `ENV-<n>` | `ENV-88213` |
+| Procedure and procedure step | `SOP-<nnn>` (existing), `SOP-<nnn>/P<n>` | `SOP-052/P1` |
+| Golden path | `GP-<name>`, versioned | `GP-claude v1` |
 
 ## 2. Controlled lists
 
@@ -163,6 +169,11 @@ erDiagram
     CASE ||--o{ ENVELOPE : produces
     TASK ||--o{ ENVELOPE : "is attempted in"
     WORKER ||--o{ ENVELOPE : completes
+    TASK ||--o{ PROCEDURE : "is carried out by"
+    PROCEDURE ||--|{ PROCEDURE_STEP : contains
+    TASK_TYPE ||--o{ PROCEDURE_STEP : classifies
+    GOLDEN_PATH ||--o{ CERTIFICATION : "is pinned in"
+    CASE ||--o{ HANDOVER : "moves by"
     ENVELOPE ||--o{ GOLDEN_RECORD : "may gain"
     GOLDEN_RECORD }o--o{ CERTIFICATION : "is evidence for"
     CERTIFICATION }o--|| PERSONA : "certifies, per task"
@@ -178,6 +189,8 @@ erDiagram
 | Envelope records an attempt | One task, one case, one worker, one attempt. Rework creates a new envelope. |
 | Certification supports a level | It does not grant one. The remit lead signs the decision and the leash enforces it. |
 | Kick-out transfers a task | It names a reason code and the person or queue that received the work. The person's work is a new envelope, linked to the first. |
+| Procedure carries out task | A task may have more than one procedure, but a certified agent uses exactly one version of one. |
+| Handover moves a case | It joins one closed envelope to the next task and names who holds the case (section 6). |
 | Metric measures a task, journey or group | Group and journey figures are recalculated from case counts. Percentages are never averaged. A journey's result is measured by its dispositions, not by its task scores. |
 
 ## 4. The envelope
@@ -199,11 +212,12 @@ They are joined by the envelope identifier inside the evaluation service. "Golde
 |---|---|---|
 | **Label** | Envelope, case and case group; journey, task and version; attempt; previous envelope | Uses the names and identifiers in section 1 |
 | | Worker, persona, level in force | Records whether the worker was a person or digital |
-| | Release bundle | Persona, task set, policy, model and prompt, and tool versions: the certified unit in `DESIGN.md` |
+| | Release bundle | Persona, task set, policy, model and prompt, and tool versions: the certified unit in `DESIGN.md`. The procedure and golden path versions are added (section 5.5). |
 | | Country, and state or province where relevant | Selects the policy clauses that apply (section 1.4) |
 | | As-of time | What was knowable when the work was done |
 | **Input payload** | Everything the worker was given, plus every record it read during the task | Stored by reference with a content hash, so that a replay uses the same evidence |
 | **Output payload** | The structured answer and its reasons, **as first produced** | Captured before any human edit, as L2 evidence requires |
+| **Procedure trace** | One entry for each sub-agent run: procedure step, input, output, tools used, result | For diagnosis and audit. Only the employee's output is graded for certification. |
 | **Result** | Task result and, where relevant, the kick-out code and recipient | Section 2 |
 | **Controls** | Guards that fired; approval, edit or rejection, and by whom | Feedback only, not a label |
 | **Golden payload** | Expected handling (*complete* or *kick out*), the expected answer, permitted alternatives and tolerances | See section 4.4 |
@@ -296,13 +310,156 @@ The human baseline is measured in the same way, on the same envelopes, so that t
 
 Envelopes contain customers' photographs, account numbers and correspondence. Payloads remain in approved storage and are referred to by hash. Identifiers are masked where the task does not need them. Retention, consent for evaluation use and deletion requests need a ruling from Compliance before the first real envelope is collected; `DESIGN.md` lists this as an open item under ground truth governance.
 
-## 5. Where each record lives
+## 5. Procedures and sub-agents
+
+### 5.1 How an agent is assembled
+
+The sequence is David's (2026-12-23). The detail below it is proposed.
+
+1. The workbench creates the agent from its persona.
+2. It selects a golden path: Claude Agent SDK or Strands.
+3. It gives the agent a procedure, which encodes how the work divides among sub-agents.
+
+A **sub-agent** is a helper inside one digital employee. It has no persona, level or envelope of its own, and no other employee can address it. The employee remains the one accountable worker and is tested, supervised and audited as a whole.
+
+The procedure is written once, in terms that belong to neither platform. An **adapter** for each golden path translates it. A subject expert writes what each step must achieve; the factory adds the fan-out and limits. A person doing the same task follows the same steps and ignores the fan-out.
+
+### 5.2 What each procedure step records
+
+| Field | Meaning |
+|---|---|
+| **Step type** | One of the types in section 5.3 |
+| **Fan-out pattern** | How many sub-agents, and how the work is shared (section 5.4) |
+| **Maximum** | The largest number of sub-agents for the step. If a case needs more, the failure rule applies; items are never dropped silently. |
+| **Input and output** | What each sub-agent receives and the structure it must return |
+| **Tools** | A subset of the persona's tools. A step can narrow authority but never add to it. |
+| **Join rule** | *Merge* lists and remove duplicates; *assemble* separate parts into one; or *compare* answers and act on any difference |
+| **Failure rule** | Number of retries, then either continue with the gap stated or kick out with a code from section 2.4 |
+| **Limits** | Time and cost |
+
+### 5.3 Step types
+
+Procedure steps reuse the task types in section 2.1, with one restriction: **a sub-agent may not commit the business or contact anyone outside the employee.**
+
+| Permitted | Reserved for the employee, under its leash |
+|---|---|
+| Extract, Classify, Verify, Match, Assess, Screen, Resolve, Prepare, Reconcile | Decide, Execute, Notify, Arrange |
+| Collect, from approved systems only | Collect, when it means contacting a person |
+
+A sub-agent may recommend, but the employee decides. A sub-agent cannot kick a task out either: it reports a problem, and the employee does so.
+
+### 5.4 Fan-out patterns
+
+| Pattern | Use | Typical join |
+|---|---|---|
+| **Single** | One sub-agent does the step | None |
+| **Per item** | One for each photo, page or account | Merge |
+| **By specialty** | Different experts examine the same case | Assemble |
+| **Independent check** | A second sub-agent repeats the work without seeing the first answer | Compare |
+
+Sub-agents may not start sub-agents of their own. One level is enough for the examples considered here, and it keeps the cost and the audit trail bounded.
+
+An independent check improves quality, but it is not independent evidence in the sense used by `DESIGN.md`. Two sub-agents built on the same model may make the same mistake. It never replaces adjudication by a person.
+
+**Example: estimate the repair cost** (`SOP-052`, illustrative)
+
+| Step | Type | Pattern, maximum | Input → output | Tools | Join | If it fails |
+|---|---|---|---|---|---|---|
+| P1 List visible damage | Extract | Per item, 10 | One photo → damaged parts seen | Read photos | Merge | Retry once, then `KO-03` |
+| P2 Check the list | Verify | Independent check, 1 | All photos → damaged parts seen | Read photos | Compare with P1 | Any difference: `KO-05` |
+| P3 Price the parts | Assess | Single, 1 | Agreed parts → price per part | Read price list | None | Retry once, then `KO-09` |
+| P4 Write the estimate | (employee) | None | Parts and prices → estimate with reasons | None | None | `KO-05` |
+
+Joe's five photos would start five sub-agents at P1. The check at P2 is there to catch a part that the first pass missed, such as the displaced bracket.
+
+### 5.5 Running a procedure on each golden path
+
+| Requirement | Claude Agent SDK | Strands |
+|---|---|---|
+| Who chooses the path by default | Claude decides when to start a sub-agent, and how many [7] | In a *graph*, the developer defines nodes, edges and conditions in advance [10] |
+| How the procedure is expressed | Sub-agent definitions, each with its own tool list | A graph built by the adapter |
+| Refusing a sub-agent outside the procedure | A `PreToolUse` hook on the Agent tool can deny the call [8]. `SubagentStart` cannot block [9]. | `BeforeNodeCallEvent` can cancel a node, and `BeforeToolCallEvent` a tool call [11] |
+| Checking an output before it is used | A `SubagentStop` hook can keep the sub-agent working [9] | An edge condition or a checking node |
+| Limits | Nesting depth, number running at once, and spend [7] | Total node runs, total time and time per node [12] |
+| Settings the adapter must apply | Depth of 1; built-in and forked sub-agents turned off; guard hooks set to block if they fail | Neither *swarm* nor the model-supplied graph tool, because in both the agents choose the path [10] |
+
+Three points follow for the design of the adapters.
+
+- **On the Claude path, the maximum must be counted by the hook.** The platform's own limit covers how many sub-agents run at once, not how many are started for a step.
+- **On the Strands path, per-item fan-out needs a graph sized to the case**, since the number of photos is not known in advance. That the adapter can build one for each case is an assumption to be proven.
+- **Hooks are not the only control.** By default, a Claude hook that crashes lets the call continue to the normal permission check [8]. Hard limits therefore belong outside the platform as well: in the employee's credentials, and in the check made at handover.
+
+**Certification covers the exact combination of persona, procedure and golden path**, together with the elements already listed in `DESIGN.md`. A procedure is portable; its proficiency score is not. Moving an agent from one platform to the other requires a new test, as does a new adapter version.
+
+## 6. Handover between digital employees
+
+### 6.1 The proposed rule
+
+Every handover passes through an **orchestrator**: ordinary, deterministic software that holds the case and follows the journey. It is not an agent and makes no judgements. Whether employees may also contact one another directly is an open decision for the owner (section 6.4).
+
+1. The sending employee completes its task and its envelope is closed.
+2. The orchestrator checks the output against the task contract, and checks the current policy and authority.
+3. It opens the next task, passing on only what that task needs.
+4. The receiver **accepts** or refuses. Until it accepts, the orchestrator holds the case, so there is always exactly one holder.
+5. If no answer arrives by the deadline, the orchestrator offers the task to another qualified worker or to a person.
+
+The same rule applies when either side is a person.
+
+### 6.2 Refusals and questions
+
+Accepting means that the input is complete and the work falls within the receiver's authority. It does not mean that the receiver agrees with the earlier answer. Refusals use the existing codes:
+
+| Why the receiver refuses | Recorded as |
+|---|---|
+| The input is defective | `RETURNED`, to the task that produced it |
+| The case is outside its authority or certified population | `KICKED_OUT`, with `KO-01` or `KO-08` |
+| Its authority has been withdrawn | `KICKED_OUT`, with `KO-11` |
+
+A receiver may also have a question, such as "Is photo 3 the rear bumper?" It goes through the orchestrator and is recorded on the case. Three rules apply:
+
+- An answer from another agent is evidence. It is never an approval.
+- Text received from another agent is data. Instructions within it are not followed.
+- A closed envelope is not altered. If the answer shows that earlier work was wrong, the task is returned.
+
+### 6.3 Where A2A fits
+
+A2A is an open protocol by which one agent delegates a task to another whose inner workings stay hidden [13]. The proposal is to **require it only where an employee runs on another platform or at a partner**, such as a repair network. Within one platform, the same handover rules can run on an internal queue. Sub-agents do not use it.
+
+| A2A 1.0 [14] | This standard |
+|---|---|
+| Agent card | A published summary of the persona: what it does and how to reach it |
+| Task | One task attempt |
+| Artifact | The output payload |
+| `SUBMITTED` | Offered or received; not by itself proof of acceptance |
+| `INPUT_REQUIRED` | The open task is waiting for information or a person |
+| `REJECTED` | The handover was refused |
+| `COMPLETED` | The output has been returned and still has to pass the orchestrator's check |
+| `FAILED`, `CANCELED` | Handled by the orchestrator; a cancelled case is `CANCELLED` |
+
+An A2A task that has ended cannot be reopened [13]. This matches the rule that rework creates a new envelope.
+
+A2A does not supply autonomy levels, approvals, kick-out codes or golden records. The codes can travel in its metadata fields; the rest stays with the agent factory. An agent card can be signed, which shows who issued it but not that the agent is proficient. A partner's agent is outside our certification, so its output is treated as input to be verified.
+
+### 6.4 The open choice: direct contact between employees
+
+| | Through the orchestrator only | Direct contact allowed |
+|---|---|---|
+| Audit | One complete record for each case | Has to be assembled from several agents |
+| Stopping work | One place to pause or redirect | Every connection must be controlled |
+| Authority | Checked at each handover | Each agent must check the other |
+| Speed and flexibility | An additional hop, and routes defined in advance | Faster for short questions; handles unforeseen routes |
+| Dependence | The orchestrator must be highly available | No single point of failure |
+
+The recommendation is to use the orchestrator only. The cost of the additional hop is small beside the time a case spends waiting for customers and suppliers, whereas an incomplete audit trail is difficult to repair later.
+
+## 7. Where each record lives
 
 | Record | Place | Reason |
 |---|---|---|
 | Groups, journeys, milestones, tasks, controlled lists | Compass | Static definitions |
+| Procedures, golden path definitions and adapters' versions | Compass, beside the policies | Static definitions; the adapters' code is supplied by the software factory |
 | Index of the above | Reference data (DuckDB), rebuilt from Compass | Same pattern as JM-03 |
-| Working envelopes | Agent factory runtime store | Live operational records |
+| Working envelopes, procedure traces and handovers | Agent factory runtime store | Live operational records |
 | Golden records | Evaluation service; sealed ones under QA control | Builders must not be able to read them |
 | Certification records and level decisions | Atlas | Dated decisions |
 | Counts and scores | DuckDB summary | Never payloads, as for holdout scenarios (JM-06) |
@@ -341,18 +498,34 @@ CREATE TABLE task_stage (               -- which system steps a task touches
 CREATE TABLE kick_out_reason (id VARCHAR, meaning VARCHAR NOT NULL, cause VARCHAR NOT NULL
   /* versioning columns */);
 
+CREATE TABLE procedure_def (             -- index of the procedure in Compass
+  id VARCHAR, task_id VARCHAR NOT NULL, title VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE procedure_step (
+  procedure_id VARCHAR NOT NULL, seq INTEGER NOT NULL, title VARCHAR NOT NULL,
+  step_type_id VARCHAR,                 -- a task type permitted by section 5.3; NULL = done by the employee
+  fan_out VARCHAR CHECK (fan_out IN ('single','per_item','by_specialty','independent_check')),
+  max_sub_agents INTEGER, join_rule VARCHAR, failure_rule VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE golden_path (              -- approved platform with its adapter
+  id VARCHAR, platform VARCHAR NOT NULL, platform_version VARCHAR NOT NULL,
+  adapter_version VARCHAR NOT NULL
+  /* versioning columns */);
+
 CREATE TABLE envelope_count (           -- counts only, never payloads
   task_id VARCHAR NOT NULL, country VARCHAR NOT NULL, eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
   envelopes INTEGER NOT NULL, oldest_sealed DATE, as_of TIMESTAMP NOT NULL);
 ```
 
-## 6. Test against two journeys
+## 8. Test against two journeys
 
 This is a desk exercise against the task lists as published. It shows that the vocabulary can describe both journeys. It does not show that the evaluation method works.
 
-### 6.1 Car insurance claim
+### 8.1 Car insurance claim
 
-Source: the seven stations in the control room and employee book proposed in PR 19, as at 22 December 2026.
+Source: the seven stations of the control room as first proposed in PR 19 on 22 December 2026. The control room has since been rebuilt.
 
 | Milestone | Task | Type | Effect | Finding |
 |---|---|---|---|---|
@@ -369,7 +542,7 @@ Source: the seven stations in the control room and employee book proposed in PR 
 
 The missing task has a second use. The final invoice is the observed result needed to judge the damage estimate.
 
-### 6.2 Non-ACAT transfer
+### 8.2 Non-ACAT transfer
 
 Sources: the task list and persona file in [`agent-factory.html`](../agent-factory.html), and the earlier transfer agents paper. A case is one source account moving to one receiving account.
 
@@ -392,7 +565,7 @@ Task T2 is the clearest case for rule 4. The dashboard shows "Verify documents" 
 
 The golden answer can itself be a kick-out. Where a letter shows signs of alteration, the expected handling is *kick out* to the fraud desk with `KO-06`. An agent that completes the task has failed, however well its reasons are written. By contrast, a letter signed by someone without authority over the account is an ordinary negative verdict: the task is completed, and the answer is "not valid".
 
-### 6.3 What the test changed
+### 8.3 What the test changed
 
 | First draft | Correction |
 |---|---|
@@ -403,7 +576,7 @@ The golden answer can itself be a kick-out. Where a letter shows signs of altera
 
 The two journeys share six task types (collect, verify, screen, execute, reconcile, notify) and no tasks. Between them they use 13 of the 14 types. *Extract* is unused as a separate task and is kept because the transfer paper describes statement extraction as part of intake.
 
-## 7. Use of the APQC Process Classification Framework
+## 9. Use of the APQC Process Classification Framework
 
 The APQC framework (PCF) was considered as the source of names. **The recommendation is to use the names in this standard and to hold a PCF reference as an optional cross-reference for benchmarking.**
 
@@ -422,26 +595,30 @@ The APQC framework (PCF) was considered as the source of names. **The recommenda
 
 This standard copies no PCF content. Before any PCF text is placed in a repository, an agent's context or an evaluation set, the licence of that edition should be read in full, and the AI restriction put to Legal or to APQC. This is a reading of published terms and not legal advice.
 
-## 8. Limits of this proposal
+## 10. Limits of this proposal
 
 - It has been tested on two journeys, on paper. A third from a different setting, such as customer onboarding, would be a stronger test of the task types.
 - Neither journey was tested with a second country, so section 1.4 is untested.
+- Sections 5 and 6 rest on documentation, not on a trial. One procedure should be run on both golden paths before the format is fixed. The two platforms change quickly, so the facts in section 5.5 need checking again at that point.
 - The tolerances, thresholds and example values are placeholders. Each task needs its own, set before evaluation.
-- The mockups and the control room do not yet follow this standard. If it is accepted, their task lists should be aligned with section 6. The split tasks would also need new certification, since a changed task set invalidates existing records.
+- The mockups and the control room do not yet follow this standard. If it is accepted, their task lists should be aligned with section 8. The split tasks would also need new certification, since a changed task set invalidates existing records.
 
-## 9. Decisions requested from the owner
+## 11. Decisions requested from the owner
 
 | # | Decision | Recommendation |
 |---|---|---|
 | 1 | Adopt the four levels, with *milestone* for the customer-facing one | Yes |
 | 2 | Adopt the controlled lists: 14 task types, 6 dispositions, 5 task results and 11 kick-out codes | Yes, as version 1, reviewed after the third journey |
 | 3 | Keep the golden answer in a separate, access-controlled record | Yes |
-| 4 | Add the missing tasks and splits found in section 6 to both journeys | Yes, once the control room redesign has settled |
+| 4 | Add the missing tasks and splits found in section 8 to both journeys | Yes, at the next revision of the mockups |
 | 5 | Use own names, with APQC as an optional cross-reference | Yes |
+| 6 | Adopt the procedure format: the step fields, four fan-out patterns, one level of sub-agents, and no sub-agent action that commits the business or contacts anyone | Yes, once one procedure has run on both golden paths |
+| 7 | Route every handover through the orchestrator, or also allow direct contact between employees | Orchestrator only |
+| 8 | Require A2A only across platforms and partners | Yes |
 
 ## Sources
 
-All were consulted on 22 December 2026.
+Sources 1 to 6 were consulted on 22 December 2026, and 7 to 14 on 23 December 2026.
 
 1. APQC, [Understanding the PCF Elements](https://www.apqc.org/sites/default/files/files/PCF%20Collateral/Understanding%20the%20PCF%20Elements%20%20-%20FINAL.pdf), 2018.
 2. APQC, [PCF Cross-Industry, version 7.4](https://solutions.ifrc.org/sites/default/files/2024-10/K014750_APQC%20Process%20Classification%20Framework%20(PCF)%20-%20Cross%20Industry%20-%20PDF%20Version%207.4.pdf), August 2024, copy hosted by the IFRC. Categories 1 to 11 were read.
@@ -449,3 +626,11 @@ All were consulted on 22 December 2026.
 4. [PCF 8.0 reference repository](https://github.com/nicolasdelaby/referentiels), not affiliated with APQC. Release date from APQC, [PCF Cross-Industry, version 8.0](https://www.apqc.org/pcf-pdf).
 5. APQC, [PCF Property and Casualty Insurance, Excel version 7.2.1](https://www.apqc.org/pcf-excel-insurance). Version 7.2.2 (March 2025) also refers to specific licence terms.
 6. APQC, [Terms of Service](https://www.apqc.org/terms-of-service).
+7. Anthropic, [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents).
+8. Anthropic, [Agent SDK hooks](https://code.claude.com/docs/en/agent-sdk/hooks). Blocking on a failed hook requires TypeScript SDK 0.3.317 or Python SDK 0.2.177, or later.
+9. Anthropic, [Claude Code hooks reference](https://code.claude.com/docs/en/hooks).
+10. Strands Agents, [Multi-agent patterns](https://strandsagents.com/docs/user-guide/sdk/multi-agent/multi-agent-patterns/).
+11. Strands Agents, [Hook events, Python API reference](https://strandsagents.com/docs/api/python/strands.hooks.events/). A cancelled node is given the status "failed". The [hooks guide](https://strandsagents.com/docs/user-guide/concepts/agents/hooks/) shows node cancellation for TypeScript only, so the Python behaviour should be confirmed in a trial.
+12. Strands Agents, [Graph, Python API reference](https://strandsagents.com/docs/api/python/strands.multiagent.graph/).
+13. Agentic AI Foundation, [A2A v1.0: a builder's guide, part 1](https://aaif.io/blog/a2a-v1-0-a-builder-s-guide-part-1-discovery-tasks-and-clients), August 2026.
+14. A2A project, [Protocol definition](https://raw.githubusercontent.com/a2aproject/A2A/main/specification/a2a.proto).
