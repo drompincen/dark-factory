@@ -18,6 +18,8 @@ The agent factory releases a persona, not a model. A persona (scope) is bound to
 
 The link that makes the system controllable is the policy clause. Each clause the humans write is compiled into up to three artefacts: text in the agent's context, a scorer in the evaluation service, and a guard in the runtime. Policy authors explicitly classify clauses as mandatory or advisory. A mandatory clause without the required binding blocks promotion for the affected task; it does not become advisory. Report tested coverage (applicable mandatory clauses with a passing check) separately from enforcement coverage (clauses requiring live enforcement with a verified guard or human gate), with critical gaps listed first. For PP-112 §5, preventing closure while a fraud flag is open and proving timely escalation are separate controls.
 
+A proposed extension, not yet accepted, defines the journey and task vocabulary and the envelope that carries evaluation evidence: [`STANDARD.md`](STANDARD.md).
+
 ## How the evaluation service controls release
 
 **The certified unit.** Certification attaches to a pinned combination: persona version, task set version, policy bundle version, model and prompt pin, and tool or CLI versions. A change to any element invalidates the record for the affected tasks and queues a regression run. For a routine upgrade, the old combination may continue only while its certificate, policy and execution authority remain valid. At the effective time of a mandatory policy change, suspend affected actions that cannot comply under the active bundle and route them to a human. Switch bundles atomically; never grandfather a revoked action.
