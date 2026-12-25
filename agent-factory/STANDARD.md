@@ -1,32 +1,36 @@
 # Agent factory standard: journeys, envelopes, procedures and handover
 
-2026-12-22, extended 2026-12-23 · **Proposed. Not yet accepted by the owner.**
+2026-12-22, extended 2026-12-23 and 2026-12-25 · **Proposed. Not yet accepted by the owner.**
 
 ## Summary
 
-This note proposes four standards for the agent factory. The first is a common vocabulary for describing work, so that an insurance claim and an asset transfer are described in the same way and can be compared. The second is the **envelope**: one record per task attempt, holding what the worker was given and what it produced. When an independent expert has confirmed the right answer for an envelope, that answer becomes the golden baseline against which an agent's output is compared.
+The factory can produce a digital employee for any division: one may work in insurance operations and another as a QA tester in an engineering group (David, 2026-12-25). This note proposes four standards that all of them share, and a **domain pack** in which each division supplies its own content (section 1.6).
+
+The first standard is a common vocabulary for describing work, so that an insurance claim, an asset transfer and a software test are described in the same way. The second is the **envelope**: one record per task attempt, holding what the worker was given and what it produced. When an independent expert has confirmed the right answer for an envelope, that answer becomes the golden baseline against which an agent's output is compared.
 
 The third is the **procedure**: how one digital employee divides a task among sub-agents, written so that it can run on either approved platform. The fourth is the **handover**: how a case passes from one worker to the next without being lost.
 
-The note extends [`DESIGN.md`](DESIGN.md) and changes none of its rules. It proposes one addition to them: the certified unit should also name the platform an agent runs on (section 5.5). The taxonomy was tested on paper against two journeys, the car insurance claim and the non-ACAT transfer (section 8). Both fit, and the test exposed gaps in both task lists as well as four corrections to the first draft of this standard. The procedure and handover sections were checked against published platform documentation but not tested. Nothing described here has been built or run, and all case figures are illustrative.
+The note extends [`DESIGN.md`](DESIGN.md) and changes none of its rules. It proposes one addition to them: the certified unit should also name the platform an agent runs on (section 5.5). The taxonomy was tested on paper against three journeys: the car insurance claim, the non-ACAT transfer and the testing of a software release (section 8). All three can be described with it. The first two exposed gaps in their own task lists; the third exposed places where the draft had assumed a customer or an insurer, and these have been corrected. The procedure and handover sections were checked against published platform documentation but not tested. Nothing described here has been built or run, and all case figures are illustrative.
 
-Eight decisions are needed from the owner. They are listed in section 11.
+Ten decisions are needed from the owner. They are listed in section 11.
 
 ## 1. Taxonomy
 
 ### 1.1 Levels
 
-| Level | Meaning | Car insurance claim | Non-ACAT transfer |
+| Level | Meaning | Car insurance claim | Software release test |
 |---|---|---|---|
-| **Journey group** | A family of related customer needs. Used for navigation and reporting; it carries no authority. | Claims | Moving accounts and assets |
-| **Journey** | One customer need, from trigger to result | Get my car repaired after an accident | Move my account to my adviser's new custodian |
-| **Milestone** | A point of progress the customer would recognise | Damage assessed | Documents in order |
-| **Task** | One unit of work with one accountable worker and one output | Estimate the repair cost | Verify the letter of authorisation |
+| **Journey group** | A family of related needs. Used for navigation and reporting; it carries no authority. | Claims | Releasing software |
+| **Journey** | One need of the party served, from trigger to result | Get my car repaired after an accident | Establish whether a change is ready to release |
+| **Milestone** | A point of progress the party served would recognise | Damage assessed | Tests run |
+| **Task** | One unit of work with one accountable worker and one output | Estimate the repair cost | Sort the failed tests |
+
+The **party served** is whoever needs the result. It may be a customer, a colleague or another team. A domain pack may use its own word, such as *customer* or *requesting team*.
 
 Two further terms sit beside the hierarchy.
 
 - A **task type** is the kind of work a task represents, such as *assess* or *verify*. It is a classification that cuts across journeys, not a fifth level.
-- A **case** is one live run of a journey, such as Joe's claim. Related cases form a **case group**: a household moving four accounts has four cases in one group.
+- A **case** is one live run of a journey, such as Joe's claim or the test of one release candidate. Related cases form a **case group**: a household moving four accounts has four cases in one group.
 
 A journey may also have a **short label** for screens ("Car insurance claim").
 
@@ -36,9 +40,11 @@ Several terms already carry a meaning, or could be confused with one another. Th
 
 | Term | Meaning today | Proposal |
 |---|---|---|
-| **Stage** | One step of a journey on one system ([`CONCEPTS.md`](../architecture/CONCEPTS.md), JM-04) | Keep. The customer-facing level is called *milestone* instead. The existing `phase` column of `journey_stage` can hold it. A task may touch several stages, and a stage may serve several tasks. |
+| **Stage** | One step of a journey on one system ([`CONCEPTS.md`](../architecture/CONCEPTS.md), JM-04) | Keep. The level that the party served would recognise is called *milestone* instead. The existing `phase` column of `journey_stage` can hold it. A task may touch several stages, and a stage may serve several tasks. |
 | **Outcome** | The result defined for a directive or objective (RD-06), or the observed outcome at a stage | Keep. How a case ends is called its *disposition*. |
-| **Persona** | In a journey map, the customer (I-07). In the agent factory, the signed role of a worker. | Keep *persona* for the agent factory. In task and envelope records, call the person served the *customer*. |
+| **Persona** | In a journey map, the customer (I-07). In the agent factory, the signed role of a worker. | Keep *persona* for the agent factory. In task and envelope records, use *party served*, or the domain pack's word for it. |
+| **Journey** | A map of how people use the systems, which missions must not disturb (JM-01, L-06) | Keep, and extend to internal work such as testing. A journey described only by tasks, with no stage map in Compass, takes no part in the regression guard. |
+| **QA** | The independent function that owns sealed holdouts and adjudication (`DESIGN.md`) | Keep. A *QA tester* is a persona that tests software. It has no access to holdouts and no part in certifying digital employees. It is also distinct from the *checkers* in a mission crew ([`ROLES.md`](../architecture/ROLES.md)). |
 | **Golden path** | The approved platform on which an agent is built: Claude Agent SDK or Strands (David, 2026-12-23) | Keep. It is unrelated to the *golden record*, which holds a right answer. |
 | **Step** | In the control room, a point in a journey | Within a procedure, always write *procedure step*. It is part of one task and is never a task itself. |
 
@@ -46,7 +52,7 @@ A *scenario* remains a designed run of a journey used for testing. A case is a r
 
 ### 1.3 Naming and structure rules
 
-1. **Name a journey for the customer's result**, never for a department or a system.
+1. **Name a journey for the result the party served wants**, never for a department or a system. Name it so that an unwelcome answer can still be a success: a release test that finds a serious defect has done its job.
 2. **A journey belongs to exactly one group**, so that group totals do not count a case twice.
 3. **Name a task with a verb and an object**, such as "Estimate the repair cost".
 4. **A task has one accountable worker, one output and one definition of done.** Split it when parts of it have different effects, are graded separately, or need different autonomy levels.
@@ -68,7 +74,9 @@ A country is not a level in the taxonomy and does not create a separate journey.
 | An additional or omitted task | A condition on the task's place in the journey, such as "only in Canada". The journey remains one. |
 | Proof of proficiency | Where local clauses, documents or language change the work, the country is a separate population and needs its own evidence (rule 7). A level earned in one country does not extend to such a country automatically. |
 
-The same approach serves states, provinces and other local variations. A separate journey is justified only when the customer's need or the result differs. Reports may be filtered by country, but it is not a step in navigation.
+Country is one example of a **case attribute**: a fact about the case that selects policies and defines a population. States and provinces work in the same way. Each domain pack declares the attributes that matter to it. For software testing they might be the product, the type of system and the sensitivity of its data; country may not matter at all.
+
+A separate journey is justified only when the need or the result differs. Reports may be filtered by country, but it is not a step in navigation.
 
 ### 1.5 Identifiers
 
@@ -76,6 +84,7 @@ Identifiers follow the existing convention: readable, unique and never reused.
 
 | Item | Form | Example |
 |---|---|---|
+| Domain pack | `DP-<name>`, versioned | `DP-insurance-ops v1` |
 | Journey group | `JG-<nn>` | `JG-01` |
 | Journey | `J-<nnn>` (existing) | `J-021` |
 | Milestone | `J-<nnn>/M<n>` | `J-021/M3` |
@@ -85,9 +94,30 @@ Identifiers follow the existing convention: readable, unique and never reused.
 | Procedure and procedure step | `SOP-<nnn>` (existing), `SOP-<nnn>/P<n>` | `SOP-052/P1` |
 | Golden path | `GP-<name>`, versioned | `GP-claude v1` |
 
+### 1.6 One common core, one pack for each division
+
+The core is the same everywhere. A division adds its own content in a domain pack and does not need to change the core.
+
+| Common core | Domain pack |
+|---|---|
+| The four levels and the rules in section 1.3 | Journey groups, journeys, milestones and tasks |
+| Task types, dispositions, task results, kick-out codes and effect classes | Finer codes beneath a core code, such as `KO-03/requirement-missing` |
+| Structure of the envelope and the golden record | Contents of the payloads, and what counts as an observed result |
+| Procedure format, fan-out patterns and handover rules | Procedures |
+| Release ladder and evaluation rules | Personas, tools, policies, case attributes, thresholds and tolerances |
+
+Four rules hold the two together.
+
+1. **A pack may add or tighten, never loosen.** It cannot permit what the core forbids.
+2. **Every finer code names its core code.** Results can then be compared across divisions without a translation table.
+3. **The remit lead of the division owns the pack.** The owner of the factory owns the core.
+4. **A journey belongs to one pack but may use a task from another.** The task keeps the policies of the pack it comes from. A claims journey, for example, may use a payment task owned by Finance.
+
+An alternative is to let each division define its own task types and kick-out reasons. It is not recommended. The limits on sub-agents (section 5.3) and the test for critical errors (section 4.6) both depend on those lists, so each division would otherwise need its own safety rules. The test in section 8.3 also found no need for it: the same lists served an engineering group once four definitions were widened.
+
 ## 2. Controlled lists
 
-Each list is short, versioned and owned in Compass. An addition requires a reason and the owner's approval. An item is retired, never deleted.
+These lists belong to the common core. Each is short, versioned and held in Compass. An addition requires a reason and the owner's approval. An item is retired, never deleted.
 
 ### 2.1 Task types
 
@@ -96,28 +126,39 @@ Each list is short, versioned and owned in Compass. An addition requires a reaso
 | Collect | Obtain information or documents from someone | Completeness of required items |
 | Extract | Turn a document into structured fields, without judgement | Exact, field by field |
 | Classify | Assign a category or priority | Exact, with a cost for each kind of confusion |
-| Verify | Test an item against a rule or authoritative record | Exact verdict; false accepts counted separately |
+| Verify | Test an item against a rule, an authoritative record or its expected behaviour | Exact verdict; false accepts counted separately |
 | Match | Decide whether two records describe the same thing | Exact pair, or "no match" |
-| Assess | Estimate an amount, condition or severity | Tolerance on amounts; set comparison on findings |
+| Assess | Estimate an amount, condition, severity or extent | Tolerance on amounts; set comparison on findings |
 | Screen | Look for signs of risk | Missed flags and false flags, counted separately |
-| Resolve | Propose a correction to an exception | Any accepted correction, with evidence |
+| Resolve | Explain an exception and propose a correction | Any accepted correction, with evidence |
 | Decide | Choose a result under delegated authority | Exact decision; rubric for the explanation |
-| Prepare | Compose a document or instruction without releasing it | Required fields exact; rubric for wording |
-| Arrange | Commit a booking or resource that can be cancelled | Constraints met |
+| Prepare | Compose a document, instruction or program without releasing it | Required fields exact; rubric for wording; a program is run and its behaviour checked |
+| Arrange | Make a booking or change that can be undone | Constraints met |
 | Execute | Cause an effect that cannot be withdrawn, such as a payment | Exact; any error is critical |
 | Notify | Tell someone something | Facts exact; rubric for clarity |
 | Reconcile | Compare what was expected with what happened | Every break found |
+
+Each task also has an **effect class**, which extends the reversibility class in `DESIGN.md`:
+
+| Effect | Meaning | Example |
+|---|---|---|
+| Contained | Affects only an isolated test environment | Load a build on a test track instance |
+| Reversible | Affects live records but can be undone | Correct an account match |
+| Visible outside | Reaches someone beyond the team doing the work, and cannot be unseen. *Client-visible* in `DESIGN.md` is one case of this. | Send a letter; file a defect |
+| Irreversible | Cannot be withdrawn | Pay the garage |
+
+**Contained effects need no approval at any level.** This follows the settled premise that no human gate stands before a push to the test track. At L2, a person approves what leaves the test environment, such as a reported result, and not each action within it. The condition is that the isolation is enforced by the environment and not left to the agent.
 
 ### 2.2 Dispositions: how a case ends
 
 | Code | Meaning |
 |---|---|
-| `FULFILLED` | The customer received the result the journey is named for |
+| `FULFILLED` | The party served received the result the journey is named for |
 | `PART_FULFILLED` | Part was delivered and every exception is explained |
-| `DECLINED` | The business refused, with a recorded reason |
-| `WITHDRAWN` | The customer stopped |
-| `REDIRECTED` | The need is being met by another journey, which is named |
-| `NOT_POSSIBLE` | The result could not be delivered, for a reason outside the business's choice |
+| `DECLINED` | The organisation refused, with a recorded reason |
+| `WITHDRAWN` | The party served stopped |
+| `REDIRECTED` | The need is being met by another journey or case, which is named |
+| `NOT_POSSIBLE` | The result could not be delivered, for a reason outside the organisation's choice |
 
 ### 2.3 Task results
 
@@ -129,7 +170,7 @@ Each list is short, versioned and owned in Compass. An addition requires a reaso
 | `CANCELLED` | The case ended first |
 | `UNKNOWN` | An external action was sent and its effect is not yet confirmed; reconcile before any retry |
 
-Waiting for a customer's reply, or for an L2 approval, is a state of an open task. It is neither a result nor a kick-out. The distinction is who owns the answer: under an approval the worker does and a person authorises it, whereas after a kick-out the person does, with the worker's draft attached as a recommendation where there is one.
+Waiting for a reply from the party served, or for an L2 approval, is a state of an open task. It is neither a result nor a kick-out. The distinction is who owns the answer: under an approval the worker does and a person authorises it, whereas after a kick-out the person does, with the worker's draft attached as a recommendation where there is one.
 
 ### 2.4 Kick-out reason codes
 
@@ -144,7 +185,7 @@ Waiting for a customer's reply, or for an L2 approval, is a state of an open tas
 | `KO-07` | Policy silent or ambiguous | Policy | Clarify the clause |
 | `KO-08` | Case outside the certified population | Capability | Gather evidence for that population |
 | `KO-09` | Tool or system unavailable | Platform | Fix the service |
-| `KO-10` | Customer asked for a person | By design | None |
+| `KO-10` | The party served asked for a person | By design | None |
 | `KO-11` | Authority withdrawn or not verifiable | Platform | Follow the leash's recovery decision |
 
 The cause matters more than the total. A high rate of `KO-02` shows the design working as intended, whereas a high rate of `KO-05` shows where the agent needs teaching. A single primary code is required; further codes are optional. There is no "other" code: a kick-out that fits none is held as unclassified, reviewed weekly, and either assigned or used to justify a new code.
@@ -155,6 +196,8 @@ The taxonomy names the things. The ontology states how they are connected, so th
 
 ```mermaid
 erDiagram
+    DOMAIN_PACK ||--o{ JOURNEY_GROUP : supplies
+    DOMAIN_PACK ||--o{ TASK : supplies
     JOURNEY_GROUP ||--o{ JOURNEY : contains
     JOURNEY ||--o{ MILESTONE : "is marked by"
     JOURNEY ||--o{ PLACEMENT : orders
@@ -213,9 +256,9 @@ They are joined by the envelope identifier inside the evaluation service. "Golde
 | **Label** | Envelope, case and case group; journey, task and version; attempt; previous envelope | Uses the names and identifiers in section 1 |
 | | Worker, persona, level in force | Records whether the worker was a person or digital |
 | | Release bundle | Persona, task set, policy, model and prompt, and tool versions: the certified unit in `DESIGN.md`. The procedure and golden path versions are added (section 5.5). |
-| | Country, and state or province where relevant | Selects the policy clauses that apply (section 1.4) |
+| | Domain pack and case attributes, such as country | Select the policy clauses that apply (sections 1.4 and 1.6) |
 | | As-of time | What was knowable when the work was done |
-| **Input payload** | Everything the worker was given, plus every record it read during the task | Stored by reference with a content hash, so that a replay uses the same evidence |
+| **Input payload** | Everything the worker was given, plus every record it read during the task | Stored by reference with a content hash, so that a replay uses the same evidence. For software, this includes the exact build, test data and environment. |
 | **Output payload** | The structured answer and its reasons, **as first produced** | Captured before any human edit, as L2 evidence requires |
 | **Procedure trace** | One entry for each sub-agent run: procedure step, input, output, tools used, result | For diagnosis and audit. Only the employee's output is graded for certification. |
 | **Result** | Task result and, where relevant, the kick-out code and recipient | Section 2 |
@@ -234,7 +277,8 @@ Abridged and illustrative.
 {
   "label": {
     "envelope": "ENV-88213", "case": "CASE-4100", "journey": "J-021",
-    "task": "TK-104 v2", "task_type": "assess", "attempt": 1, "country": "US",
+    "task": "TK-104 v2", "task_type": "assess", "attempt": 1,
+    "pack": "insurance-ops v1", "attributes": { "country": "US" },
     "worker": { "kind": "digital", "persona": "damage-assessor v2.6", "level": "L2" },
     "bundle": "RB-0093", "as_of": "2026-12-22T10:14:00Z"
   },
@@ -272,11 +316,12 @@ The handler approved this estimate unchanged, and it was still wrong. This is wh
 
 ### 4.4 When an answer becomes golden
 
-1. **Establish the basis.** It is one of: *observed*, a real result such as a final invoice or settled transfer; *adjudicated*, an expert's judgement; or *constructed*, where the case was fabricated so that the answer is known.
+1. **Establish the basis.** It is one of: *observed*, a real result such as a final invoice, a settled transfer or a confirmed defect; *adjudicated*, an expert's judgement; or *constructed*, where the case was fabricated so that the answer is known.
 2. **Confirm that the answer could be reached from the input.** A garage may find hidden damage that no photo shows. Marking the agent wrong for that would teach it to guess. The golden answer is then what could be concluded at the time, or a kick-out, or a request for another photo.
 3. **Have it judged independently.** The adjudicator did not work on or approve the case, and records an answer before seeing the agent's. A share of envelopes is judged twice to measure agreement. Disagreements go to a third person.
-4. **Accept that some cases have no golden answer.** Where experts cannot agree, the envelope is excluded and counted. A high count usually indicates an unclear policy.
-5. **Tie it to a policy version.** When a clause changes, affected golden records are judged again or retired.
+4. **Allow time for "nothing found".** That a claim was honest, or a release free of a defect, can only be shown by nothing coming to light later. The domain pack sets how long to wait, and the answer is provisional until then.
+5. **Accept that some cases have no golden answer.** Where experts cannot agree, the envelope is excluded and counted. A high count usually indicates an unclear policy.
+6. **Tie it to a policy version.** When a clause changes, affected golden records are judged again or retired.
 
 Historical human work can be converted into envelopes, but the original input usually has to be reconstructed. Such envelopes are marked as reconstructed, and anything that arrived after the as-of time is removed.
 
@@ -284,7 +329,7 @@ Historical human work can be converted into envelopes, but the original input us
 
 The three sets in `DESIGN.md` apply unchanged, including the 25% cap on fabricated cases and the 90-day rotation used in the mockups. The envelope adds four rules.
 
-- **Assign whole case groups, not single envelopes.** If one of Joe's envelopes is used for practice, none of his others may be in the holdout, because they share facts. Near-duplicates are treated in the same way.
+- **Assign whole case groups, not single envelopes.** If one of Joe's envelopes is used for practice, none of his others may be in the holdout, because they share facts. Near-duplicates are treated in the same way. In software testing, every case that concerns the same change or defect forms one group.
 - **Movement is one way.** A retired holdout or scored production envelope may be released to practice. A practice envelope never becomes a test.
 - **Train on practice only.** "Training" here includes prompt changes, worked examples and model tuning.
 - **Keep both kinds of handling in every set.** A set with no cases that ought to be kicked out cannot show whether the agent knows its limits.
@@ -306,9 +351,9 @@ Report four figures side by side: accuracy on completed work, the share complete
 
 The human baseline is measured in the same way, on the same envelopes, so that the two can be compared fairly. The result is evidence for a level decision and not the decision itself.
 
-### 4.7 Personal data
+### 4.7 Sensitive data
 
-Envelopes contain customers' photographs, account numbers and correspondence. Payloads remain in approved storage and are referred to by hash. Identifiers are masked where the task does not need them. Retention, consent for evaluation use and deletion requests need a ruling from Compliance before the first real envelope is collected; `DESIGN.md` lists this as an open item under ground truth governance.
+Envelopes contain whatever the work involves: customers' photographs, account numbers and correspondence in one division, source code, system logs and credentials in another. Credentials are never stored in an envelope. Payloads remain in approved storage and are referred to by hash. Identifiers are masked where the task does not need them. For personal data, retention, consent for evaluation use and deletion requests need a ruling from Compliance before the first real envelope is collected; `DESIGN.md` lists this as an open item under ground truth governance.
 
 ## 5. Procedures and sub-agents
 
@@ -339,12 +384,13 @@ The procedure is written once, in terms that belong to neither platform. An **ad
 
 ### 5.3 Step types
 
-Procedure steps reuse the task types in section 2.1, with one restriction: **a sub-agent may not commit the business or contact anyone outside the employee.**
+Procedure steps reuse the task types in section 2.1, with one restriction: **a sub-agent may not commit the organisation or contact anyone outside the employee.**
 
 | Permitted | Reserved for the employee, under its leash |
 |---|---|
-| Extract, Classify, Verify, Match, Assess, Screen, Resolve, Prepare, Reconcile | Decide, Execute, Notify, Arrange |
+| Extract, Classify, Verify, Match, Assess, Screen, Resolve, Prepare, Reconcile | Decide, Execute, Notify |
 | Collect, from approved systems only | Collect, when it means contacting a person |
+| Arrange, when the effect is contained (section 2.1) | Arrange, in every other case |
 
 A sub-agent may recommend, but the employee decides. A sub-agent cannot kick a task out either: it reports a problem, and the employee does so.
 
@@ -353,7 +399,7 @@ A sub-agent may recommend, but the employee decides. A sub-agent cannot kick a t
 | Pattern | Use | Typical join |
 |---|---|---|
 | **Single** | One sub-agent does the step | None |
-| **Per item** | One for each photo, page or account | Merge |
+| **Per item** | One for each photo, account or failed test | Merge |
 | **By specialty** | Different experts examine the same case | Assemble |
 | **Independent check** | A second sub-agent repeats the work without seeing the first answer | Compare |
 
@@ -423,7 +469,7 @@ A receiver may also have a question, such as "Is photo 3 the rear bumper?" It go
 
 ### 6.3 Where A2A fits
 
-A2A is an open protocol by which one agent delegates a task to another whose inner workings stay hidden [13]. The proposal is to **require it only where an employee runs on another platform or at a partner**, such as a repair network. Within one platform, the same handover rules can run on an internal queue. Sub-agents do not use it.
+A2A is an open protocol by which one agent delegates a task to another whose inner workings stay hidden [13]. The proposal is to **require it only where an employee runs on another platform or at a partner**, such as a repair network or an outside testing firm. Within one platform, the same handover rules can run on an internal queue. Sub-agents do not use it.
 
 | A2A 1.0 [14] | This standard |
 |---|---|
@@ -450,13 +496,14 @@ A2A does not supply autonomy levels, approvals, kick-out codes or golden records
 | Speed and flexibility | An additional hop, and routes defined in advance | Faster for short questions; handles unforeseen routes |
 | Dependence | The orchestrator must be highly available | No single point of failure |
 
-The recommendation is to use the orchestrator only. The cost of the additional hop is small beside the time a case spends waiting for customers and suppliers, whereas an incomplete audit trail is difficult to repair later.
+The recommendation is to use the orchestrator only. The cost of the additional hop is small beside the time a case spends waiting for other people, whereas an incomplete audit trail is difficult to repair later.
 
 ## 7. Where each record lives
 
 | Record | Place | Reason |
 |---|---|---|
-| Groups, journeys, milestones, tasks, controlled lists | Compass | Static definitions |
+| Common core | Compass, owned by the factory owner | Static definitions |
+| Domain packs | Compass, one folder for each division, owned by its remit lead | Static definitions |
 | Procedures, golden path definitions and adapters' versions | Compass, beside the policies | Static definitions; the adapters' code is supplied by the software factory |
 | Index of the above | Reference data (DuckDB), rebuilt from Compass | Same pattern as JM-03 |
 | Working envelopes, procedure traces and handovers | Agent factory runtime store | Live operational records |
@@ -467,9 +514,13 @@ The recommendation is to use the orchestrator only. The cost of the additional h
 If this standard is accepted, [`SCHEMA.md`](../architecture/SCHEMA.md) section 6e would gain the following. That file is not changed by this proposal.
 
 ```sql
-CREATE TYPE reversibility AS ENUM ('reversible','client_visible','irreversible');
+CREATE TYPE effect_class AS ENUM ('contained','reversible','visible_outside','irreversible');
 
-CREATE TABLE journey_group (id VARCHAR, title VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL
+CREATE TABLE domain_pack (id VARCHAR, title VARCHAR NOT NULL, owner_lead VARCHAR NOT NULL,
+  party_served_label VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL
+  /* versioning columns */);
+
+CREATE TABLE journey_group (id VARCHAR, pack_id VARCHAR NOT NULL, title VARCHAR NOT NULL, compass_ref VARCHAR NOT NULL
   /* versioning columns */);
 
 -- journey: add   group_id VARCHAR NOT NULL, short_label VARCHAR
@@ -482,8 +533,8 @@ CREATE TABLE milestone (                -- 'J-021/M3'
 CREATE TABLE task_type (id VARCHAR, meaning VARCHAR NOT NULL /* versioning columns */);
 
 CREATE TABLE task (                     -- index of the task contract in Compass
-  id VARCHAR, title VARCHAR NOT NULL, task_type_id VARCHAR NOT NULL,
-  effect reversibility NOT NULL, compass_ref VARCHAR NOT NULL
+  id VARCHAR, pack_id VARCHAR NOT NULL, title VARCHAR NOT NULL, task_type_id VARCHAR NOT NULL,
+  effect effect_class NOT NULL, compass_ref VARCHAR NOT NULL
   /* versioning columns */);
 
 CREATE TABLE journey_task (             -- placement: allows a task to be reused
@@ -495,7 +546,8 @@ CREATE TABLE task_stage (               -- which system steps a task touches
   journey_id VARCHAR NOT NULL, task_id VARCHAR NOT NULL, stage_seq INTEGER NOT NULL
   /* versioning columns */);
 
-CREATE TABLE kick_out_reason (id VARCHAR, meaning VARCHAR NOT NULL, cause VARCHAR NOT NULL
+CREATE TABLE kick_out_reason (id VARCHAR, meaning VARCHAR NOT NULL, cause VARCHAR NOT NULL,
+  pack_id VARCHAR, core_id VARCHAR      -- both NULL for a core code; both set for a pack's finer code
   /* versioning columns */);
 
 CREATE TABLE procedure_def (             -- index of the procedure in Compass
@@ -515,13 +567,14 @@ CREATE TABLE golden_path (              -- approved platform with its adapter
   /* versioning columns */);
 
 CREATE TABLE envelope_count (           -- counts only, never payloads
-  task_id VARCHAR NOT NULL, country VARCHAR NOT NULL, eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
+  task_id VARCHAR NOT NULL, population VARCHAR NOT NULL,   -- from the case attributes, e.g. 'country = CA'
+  eval_set VARCHAR NOT NULL, origin VARCHAR NOT NULL,
   envelopes INTEGER NOT NULL, oldest_sealed DATE, as_of TIMESTAMP NOT NULL);
 ```
 
-## 8. Test against two journeys
+## 8. Test against three journeys
 
-This is a desk exercise against the task lists as published. It shows that the vocabulary can describe both journeys. It does not show that the evaluation method works.
+This is a desk exercise against task lists, not against running agents. It shows that the vocabulary can describe all three journeys. It does not show that the evaluation method works.
 
 ### 8.1 Car insurance claim
 
@@ -529,16 +582,16 @@ Source: the seven stations of the control room as first proposed in PR 19 on 22 
 
 | Milestone | Task | Type | Effect | Finding |
 |---|---|---|---|---|
-| Claim reported | Take the report | Collect | Client-visible | Fits |
+| Claim reported | Take the report | Collect | Visible outside | Fits |
 | Cover confirmed | Confirm the cover and deductible | Verify | Reversible | Fits. "Not covered" is `KO-02`. |
 | Damage assessed | Estimate the repair cost | Assess | Reversible | Fits. Above $3,000 is `KO-01`. |
 | Claim decided | Screen for fraud | Screen | Reversible | Fits, with no milestone of its own. A flag is `KO-06`. |
-| Claim decided | Decide the claim | Decide | Client-visible | Fits. Above $1,500 is `KO-01`; a decline is `KO-02`. |
-| Repair booked | Book the garage | Arrange | Client-visible | **Split** from station 6 |
-| Repair booked | Book a hire car, if covered | Arrange | Client-visible | **Split** from station 6: a separate output, needed only for some policies |
+| Claim decided | Decide the claim | Decide | Visible outside | Fits. Above $1,500 is `KO-01`; a decline is `KO-02`. |
+| Repair booked | Book the garage | Arrange | Visible outside | **Split** from station 6 |
+| Repair booked | Book a hire car, if covered | Arrange | Visible outside | **Split** from station 6: a separate output, needed only for some policies |
 | Car repaired | Confirm the repair and check the invoice | Reconcile | Reversible | **Missing.** No station confirms that the car was repaired before the garage is paid. |
 | Paid and closed | Pay the garage | Execute | Irreversible | **Split** from station 7. The human gate remains. |
-| Paid and closed | Tell the customer and close | Notify | Client-visible | **Split** from station 7. It is not bound by the payment gate and may earn a higher level. |
+| Paid and closed | Tell the customer and close | Notify | Visible outside | **Split** from station 7. It is not bound by the payment gate and may earn a higher level. |
 
 The missing task has a second use. The final invoice is the observed result needed to judge the damage estimate.
 
@@ -557,15 +610,37 @@ Sources: the task list and persona file in [`agent-factory.html`](../agent-facto
 | Documents in order | Resolve exceptions (T4) | Resolve | Reversible | Fits |
 | Transfer instructed | Assemble the transfer package | Prepare | Reversible | **Missing** from the task list; present in the paper |
 | Transfer instructed | Instruct the transfer (T5) | Execute | Irreversible | Fits. The ceiling stays at L2. |
-| Assets received | Follow up with the delivering firm | Collect | Client-visible | **Missing** from the task list; present in the paper. Here the outside party is the delivering firm. |
+| Assets received | Follow up with the delivering firm | Collect | Visible outside | **Missing** from the task list; present in the paper. Here the outside party is the delivering firm. |
 | Transfer confirmed | Confirm settlement (H) | Reconcile | Reversible | Fits. Human only, and a task because it has its own output. |
-| Transfer confirmed | Notify the client (T6) | Notify | Client-visible | Fits |
+| Transfer confirmed | Notify the client (T6) | Notify | Visible outside | Fits |
 
 Task T2 is the clearest case for rule 4. The dashboard shows "Verify documents" at L2, whereas the persona file lists four responsibilities at three different levels.
 
 The golden answer can itself be a kick-out. Where a letter shows signs of alteration, the expected handling is *kick out* to the fraud desk with `KO-06`. An agent that completes the task has failed, however well its reasons are written. By contrast, a letter signed by someone without authority over the account is an ordinary negative verdict: the task is completed, and the answer is "not valid".
 
-### 8.3 What the test changed
+### 8.3 Software release test
+
+This journey was chosen to test the standard outside insurance and outside customer service. The party served is the remit lead who must decide whether to release. A case is one release candidate. No task list for a QA tester exists in this repository, so the one below was written for the test. **An engineering lead should correct it.**
+
+| Milestone | Task | Type | Effect | Finding |
+|---|---|---|---|---|
+| Scope agreed | Identify what the change affects | Assess | Reversible | Fits, once *assess* covers extent |
+| Tests ready | Write the missing tests | Prepare | Contained | Fits, but the output is a program. Reading it is not enough; it has to be run. |
+| Tests ready | Load the build and test data | Arrange | Contained | Did not fit. *Arrange* covered only bookings, and an L2 approval here would contradict the premise about the test track. |
+| Tests run | Run the tests | Verify | Contained | Fits, once *verify* covers expected behaviour |
+| Findings confirmed | Sort the failed tests | Classify | Reversible | Fits: product defect, faulty test or faulty environment |
+| Findings confirmed | Check for a known defect | Match | Reversible | Fits |
+| Findings confirmed | Explain the failure | Resolve | Reversible | Fits, once *resolve* covers explanation |
+| Result reported | File the defect | Notify | Visible outside | Fits. A security weakness is `KO-06` and goes to a specialist instead. |
+| Result reported | Write the test summary | Prepare | Reversible | Fits. It informs the release decision and does not make it. |
+| Release decided | Decide on the release | Decide | Visible outside | Human only: the remit lead |
+| Release confirmed | Compare live behaviour with the test result | Reconcile | Reversible | Fits. It supplies the observed result against which the testing is judged, as the invoice does for the damage estimate. |
+
+**The other lists.** All 11 kick-out codes apply without change of meaning, apart from the word "customer" in `KO-10`. An unstated requirement is `KO-03`, an unavailable environment is `KO-09`, and a result that varies from run to run is `KO-05`. The dispositions also hold. A candidate that fails its tests is `FULFILLED`, because the question was answered. One replaced by a newer build is `REDIRECTED` to the new case.
+
+**The golden answer.** For "Sort the failed tests", the golden answer is the confirmed cause of each failure, taken from the eventual fix. For "Write the missing tests", known defects are planted in a build: good tests fail on that build and pass on the sound one.
+
+### 8.4 What the tests changed
 
 | First draft | Correction |
 |---|---|
@@ -573,14 +648,19 @@ The golden answer can itself be a kick-out. Where a letter shows signs of altera
 | "Split a task if it needs two leash levels" | Split by effect, output or grading, but not by threshold (rules 4 and 5) |
 | One envelope carrying the golden answer | Two linked records, so that the answer never travels with the work |
 | Task types without *prepare*, *match* or *reconcile* | Added; the transfer journey needs all three |
+| Every journey serves a customer | It serves a *party*, which may be a colleague or a team |
+| Four task types defined too narrowly | *Verify*, *assess*, *resolve* and *arrange* widened; *prepare* now includes programs |
+| Three effect classes, with approval for each action at L2 | A fourth class, *contained*, which needs no approval |
+| Country as a required field | One of several case attributes, declared by the domain pack |
+| Golden answers available as soon as a case closes | A waiting period where the answer is "nothing found" |
 
-The two journeys share six task types (collect, verify, screen, execute, reconcile, notify) and no tasks. Between them they use 13 of the 14 types. *Extract* is unused as a separate task and is kept because the transfer paper describes statement extraction as part of intake.
+The three journeys share three task types (verify, reconcile, notify) and no tasks. Between them they use 13 of the 14 types, and the software test needed none that the other two had not already used. *Extract* is unused as a separate task and is kept because the transfer paper describes statement extraction as part of intake.
 
 ## 9. Use of the APQC Process Classification Framework
 
 The APQC framework (PCF) was considered as the source of names. **The recommendation is to use the names in this standard and to hold a PCF reference as an optional cross-reference for benchmarking.**
 
-**Fit.** The PCF classifies what an enterprise does, in five levels: category, process group, process, activity and task [1]. It is organised by business function, for example "Manage Customer Service". Rule 1 names journeys for the customer's result, which is a different principle, and one journey would cross several PCF categories. The word "task" also means something different: in the PCF it is an element of an activity, with no notion of a single accountable worker. The PCF does offer stable reference numbers, which make comparison with other firms possible.
+**Fit.** The PCF classifies what an enterprise does, in five levels: category, process group, process, activity and task [1]. It is organised by business function, for example "Manage Customer Service". Rule 1 names journeys for the result wanted by the party served, which is a different principle, and one journey would cross several PCF categories. The word "task" also means something different: in the PCF it is an element of an activity, with no notion of a single accountable worker. The PCF does offer stable reference numbers, which make comparison with other firms possible.
 
 **Coverage.** The cross-industry edition, version 7.4, has warranty claims but no insurance claims process at the levels examined [2]. APQC publishes separate editions for property and casualty insurance and for banking. Its list of industry editions includes none for securities or capital markets [3]. The contents of the insurance and banking editions were not examined, so their coverage of claims and transfers is unconfirmed.
 
@@ -597,8 +677,8 @@ This standard copies no PCF content. Before any PCF text is placed in a reposito
 
 ## 10. Limits of this proposal
 
-- It has been tested on two journeys, on paper. A third from a different setting, such as customer onboarding, would be a stronger test of the task types.
-- Neither journey was tested with a second country, so section 1.4 is untested.
+- It has been tested on three journeys, on paper. The software test used a task list written for the purpose, which is weaker evidence than a real one. Two divisions do not prove that the core suits every division; a third, such as Finance or Human Resources, would be a further test.
+- No journey was tested with a second country, so section 1.4 is untested.
 - Sections 5 and 6 rest on documentation, not on a trial. One procedure should be run on both golden paths before the format is fixed. The two platforms change quickly, so the facts in section 5.5 need checking again at that point.
 - The tolerances, thresholds and example values are placeholders. Each task needs its own, set before evaluation.
 - The mockups and the control room do not yet follow this standard. If it is accepted, their task lists should be aligned with section 8. The split tasks would also need new certification, since a changed task set invalidates existing records.
@@ -607,14 +687,16 @@ This standard copies no PCF content. Before any PCF text is placed in a reposito
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | Adopt the four levels, with *milestone* for the customer-facing one | Yes |
-| 2 | Adopt the controlled lists: 14 task types, 6 dispositions, 5 task results and 11 kick-out codes | Yes, as version 1, reviewed after the third journey |
+| 1 | Adopt the four levels, with *milestone* for the one the party served would recognise | Yes |
+| 2 | Adopt the controlled lists: 14 task types, 6 dispositions, 5 task results and 11 kick-out codes | Yes, as version 1, reviewed after a third division |
 | 3 | Keep the golden answer in a separate, access-controlled record | Yes |
-| 4 | Add the missing tasks and splits found in section 8 to both journeys | Yes, at the next revision of the mockups |
+| 4 | Add the missing tasks and splits found in section 8 to the claim and transfer journeys | Yes, at the next revision of the mockups |
 | 5 | Use own names, with APQC as an optional cross-reference | Yes |
-| 6 | Adopt the procedure format: the step fields, four fan-out patterns, one level of sub-agents, and no sub-agent action that commits the business or contacts anyone | Yes, once one procedure has run on both golden paths |
+| 6 | Adopt the procedure format: the step fields, four fan-out patterns, one level of sub-agents, and no sub-agent action that commits the organisation or contacts anyone | Yes, once one procedure has run on both golden paths |
 | 7 | Route every handover through the orchestrator, or also allow direct contact between employees | Orchestrator only |
 | 8 | Require A2A only across platforms and partners | Yes |
+| 9 | Keep one common core, including the task types and kick-out codes, and let each division supply the rest as a domain pack | Yes |
+| 10 | Treat effects contained in a test environment as needing no approval, at any level | Yes, where the environment enforces the isolation |
 
 ## Sources
 
